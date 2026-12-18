@@ -20,7 +20,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
-        <Toaster />
+        {/* Above the tab bar, which ends 83px from the bottom. */}
+        <Toaster mobileOffset={{ bottom: '96px' }} />
       </body>
     </html>
   )
