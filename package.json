@@ -10,15 +10,15 @@
     "check": "./scripts/check-build.sh && npm run test:unit && npm run typecheck",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
+    "test:install": "./scripts/install-test.sh",
     "typecheck": "tsc --noEmit && next typegen demo && tsc --noEmit -p demo",
-    "test": "./scripts/theme-equivalence.sh"
+    "test": "npm run check && npm run test:e2e && npm run test:install"
   },
   "devDependencies": {
     "@base-ui/react": "1.9.0",
     "@hugeicons/core-free-icons": "4.4.0",
     "@hugeicons/react": "1.1.10",
     "@playwright/test": "1.66.0",
-    "@tailwindcss/cli": "4.3.3",
     "@tailwindcss/postcss": "4.3.3",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
