@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { Toaster } from '@/components/ui/sonner'
+import { applySavedTint, DEFAULT_TINT, tintCss } from '@demo/tints'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -12,7 +13,11 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-tint={DEFAULT_TINT} suppressHydrationWarning>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: tintCss() }} />
+        <script dangerouslySetInnerHTML={{ __html: applySavedTint }} />
+      </head>
       <body>
         {children}
         <Toaster />

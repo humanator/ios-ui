@@ -7,6 +7,10 @@ const config: NextConfig = {
   basePath: '/ios-ui',
   trailingSlash: true,
   turbopack: { root: path.join(__dirname, '..') },
+  // Next's badge sits on top of the first tab.
+  devIndicators: false,
+  // Stops the dev server adding an AGENTS.md here.
+  agentRules: false,
 }
 
 export default config
