@@ -2,6 +2,9 @@
 
 Apple-look components for [shadcn/ui](https://ui.shadcn.com), served as a shadcn registry.
 
+**[See every component in the demo](https://humanator.github.io/ios-ui/)**, on a phone or a desktop, in any of
+Apple's tints. [Where they differ from Apple's](docs/apple-differences.md) is listed too.
+
 Made for one stack: the `base-mira` style (Base UI), Hugeicons, Tailwind 4, Next 16 and React 19,
 with the default aliases (`@/components`, `@/components/ui`, `@/lib`, `@/hooks`, and `@/lib/utils`
 for `cn`). The stylesheet must be `app/globals.css`.
@@ -70,19 +73,18 @@ values in a `prefers-color-scheme` block:
 
 /* App tint, read by the theme. */
 :root {
-  --tint: oklch(0.52 0.13 150);
-  --tint-foreground: oklch(0.99 0.01 150);
-  --tint-text: #1a7338;
+  --tint: #34c759;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --tint: oklch(0.74 0.15 150);
-    --tint-foreground: oklch(0.2 0.04 150);
-    --tint-text: var(--tint);
+    --tint: #30d158;
   }
 }
 ```
+
+That's Apple's green. The other two variables can stay unset: white on the tint, and the tint itself as the
+selected tab's text, are what Apple does.
 
 This block is safe from theme updates: re-running `npx shadcn add @ios/theme --overwrite` leaves
 `globals.css` byte for byte the same. Any app-only variables can go in the same block. Because it
@@ -149,13 +151,24 @@ is never touched.
 
 ## Development
 
+Needs npm 12 or later. npm 10 crashes while installing, so use `npx -y npm@12` in place of `npm` if that's what
+you have.
+
 ```sh
 npm install
-npm run build   # shadcn build: registry.json and registry/ to public/r
-npm run check   # fails if public/r is out of date; then runs test:unit and typecheck
-npm run test:unit   # vitest: swipe and tab-bar tests
-npm run typecheck   # tsc --noEmit
-npm test -- <path to an app repo>   # theme equivalence, see scripts/theme-equivalence.sh
+npx playwright install webkit   # once, for the browser tests
+npm run demo           # the demo, at http://localhost:3000/ios-ui
+npm run build          # shadcn build: registry.json and registry/ to public/r
+npm run check          # fails if public/r is out of date; then runs test:unit and typecheck
+npm run test:unit      # vitest
+npm run typecheck      # tsc, for the registry, tests and demo
+npm run test:e2e       # builds the demo and tests it in Safari's engine, as a phone and a desktop
+npm run test:install   # installs every item into a blank app, then builds it
+npm test               # check, test:e2e and test:install
 ```
 
-`public/r` is committed: it's what the namespace URL serves.
+`public/r` is committed: it's what the namespace URL serves. Apps install from `main`, so a change there is live
+at once.
+
+`tests/apple.ts` holds Apple's values and our known differences. When you change one, run `npx vitest run -u` to
+update [the list](docs/apple-differences.md).

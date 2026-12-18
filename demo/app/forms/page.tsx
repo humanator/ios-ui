@@ -1,0 +1,124 @@
+import { DemoPage } from '@demo/demo-page'
+import { Example } from '@demo/example'
+import { TripForm } from '@demo/trip-form'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+} from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
+
+const panel = 'rounded-group bg-card p-4'
+
+export default function FormsPage() {
+  return (
+    <DemoPage title="Forms" current="/forms">
+      <Example title="Form sheet" items="form-sheet">
+        <TripForm />
+      </Example>
+
+      <Example title="Dialog" items="dialog">
+        <Dialog>
+          <DialogTrigger render={<Button variant="outline" className="self-start" />}>Open dialog</DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Delete this list?</DialogTitle>
+              <DialogDescription>The four items on it are deleted too.</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose render={<Button variant="outline" />}>Keep it</DialogClose>
+              <DialogClose render={<Button variant="destructive" />}>Delete</DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </Example>
+
+      <Example title="Field" items="field label input">
+        <FieldGroup className={panel}>
+          <Field>
+            <FieldLabel htmlFor="city">City</FieldLabel>
+            <Input id="city" placeholder="Where to?" />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="nights">Nights</FieldLabel>
+            <Input id="nights" inputMode="numeric" defaultValue="2" />
+            <FieldDescription>Count the nights, not the days.</FieldDescription>
+          </Field>
+          <Field data-disabled="true">
+            <FieldLabel htmlFor="booking">Booking number</FieldLabel>
+            <Input id="booking" disabled defaultValue="Not booked yet" />
+          </Field>
+          <Field data-invalid="true">
+            <FieldLabel htmlFor="email">Email</FieldLabel>
+            <Input id="email" type="email" aria-invalid defaultValue="not an address" />
+            <FieldError>Enter an email address</FieldError>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="arrival">
+              Anything the hotel should know before you arrive, such as an allergy or a late check-in
+            </FieldLabel>
+            <Input id="arrival" />
+          </Field>
+        </FieldGroup>
+      </Example>
+
+      <Example title="Field layouts" items="field checkbox">
+        <div className={panel}>
+          <FieldSet>
+            <FieldLegend>Reminders</FieldLegend>
+            <FieldGroup>
+              <Field orientation="horizontal">
+                <Checkbox id="evening" />
+                <FieldContent>
+                  <FieldLabel htmlFor="evening">The evening before</FieldLabel>
+                  <FieldDescription>With the weather, and anything still left to pack.</FieldDescription>
+                </FieldContent>
+              </Field>
+              <FieldSeparator />
+              <Field orientation="responsive">
+                <FieldLabel htmlFor="reminder-email">Send to</FieldLabel>
+                <Input id="reminder-email" type="email" placeholder="name@example.com" />
+              </Field>
+            </FieldGroup>
+          </FieldSet>
+        </div>
+      </Example>
+
+      <Example title="Textarea" items="textarea">
+        <div className={`${panel} flex flex-col gap-4`}>
+          <Textarea aria-label="Notes" placeholder="Grows as you type" />
+          <Textarea aria-label="Locked notes" disabled defaultValue="Disabled" />
+          <Textarea aria-label="Short notes" aria-invalid defaultValue="Invalid" />
+        </div>
+      </Example>
+
+      <Example title="Select" items="native-select label">
+        <div className={`${panel} flex flex-col gap-4`}>
+          <Field>
+            <Label htmlFor="transport">Transport</Label>
+            <NativeSelect id="transport">
+              <option>Train</option>
+              <option>Car</option>
+              <option>Plane</option>
+            </NativeSelect>
+          </Field>
+          <NativeSelect aria-label="Seat" disabled>
+            <option>Disabled</option>
+          </NativeSelect>
+        </div>
+      </Example>
+    </DemoPage>
+  )
+}

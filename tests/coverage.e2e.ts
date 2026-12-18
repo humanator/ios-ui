@@ -1,0 +1,71 @@
+import { expect, test } from '@playwright/test'
+import registry from '../registry.json' with { type: 'json' }
+
+const pages = ['./', './lists/', './forms/', './theme/']
+
+test('every registry item is shown', async ({ page }) => {
+  const shown = new Set<string>()
+  for (const path of pages) {
+    await page.goto(path)
+    for (const el of await page.locator('[data-items]').all())
+      for (const name of (await el.getAttribute('data-items'))!.split(' ')) shown.add(name)
+  }
+  expect([...shown].sort()).toEqual(registry.items.map((i) => i.name).sort())
+})
+
+test('contrast is reported, and never fails the run', async ({ page }, testInfo) => {
+  const report: { page: string; text: string; ratio: number }[] = []
+  for (const path of pages) {
+    await page.goto(path)
+    for (const found of await page.evaluate(contrast)) report.push({ page: path, ...found })
+  }
+  report.sort((a, b) => a.ratio - b.ratio)
+  await testInfo.attach('contrast.json', { body: JSON.stringify(report, null, 2), contentType: 'application/json' })
+  expect(report.length).toBeGreaterThan(0)
+})
+
+/** The WCAG contrast ratio of each piece of visible text. Runs in the page. */
+function contrast() {
+  type Color = [number, number, number, number]
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 1
+  const context = canvas.getContext('2d', { willReadFrequently: true })!
+  // Drawing a colour turns any CSS format into red, green, blue and opacity.
+  const parse = (css: string): Color => {
+    context.clearRect(0, 0, 1, 1)
+    context.fillStyle = css
+    context.fillRect(0, 0, 1, 1)
+    const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data
+    return [r, g, b, a / 255]
+  }
+  const over = (top: Color, under: Color): Color => {
+    const a = top[3] + under[3] * (1 - top[3])
+    const mix = (i: number) => (a ? (top[i] * top[3] + under[i] * under[3] * (1 - top[3])) / a : 0)
+    return [mix(0), mix(1), mix(2), a]
+  }
+  const luminance = (color: Color) => {
+    const [r, g, b] = color.map((c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+
+  const found: { text: string; ratio: number }[] = []
+  for (const el of document.body.querySelectorAll<HTMLElement>('*')) {
+    const text = [...el.childNodes].map((n) => (n.nodeType === Node.TEXT_NODE ? n.textContent : '')).join('').trim()
+    // 1px boxes are text for screen readers only.
+    if (!text || el.getBoundingClientRect().width <= 1 || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue
+    let front = parse(getComputedStyle(el).color)
+    let back: Color = [0, 0, 0, 0]
+    // Work outwards, laying the text and its background over each ancestor, until nothing shows through.
+    for (let at: HTMLElement | null = el; at && back[3] < 1; at = at.parentElement) {
+      const style = getComputedStyle(at)
+      const background = parse(style.backgroundColor)
+      front = over(front, background)
+      back = over(back, background)
+      front[3] *= Number(style.opacity)
+      back[3] *= Number(style.opacity)
+    }
+    const [light, dark] = [luminance(front), luminance(back)].sort((a, b) => b - a)
+    found.push({ text: text.slice(0, 60), ratio: Math.round(((light + 0.05) / (dark + 0.05)) * 100) / 100 })
+  }
+  return found
+}

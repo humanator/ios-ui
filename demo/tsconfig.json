@@ -1,0 +1,18 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "incremental": true,
+    "plugins": [{ "name": "next" }],
+    "paths": {
+      "@/components/ui/*": ["../registry/ios/ui/*"],
+      "@/components/*": ["../registry/ios/blocks/*"],
+      "@/lib/*": ["../registry/ios/lib/*"],
+      "@/hooks/*": ["../registry/ios/hooks/*"],
+      "@demo/*": ["./components/*"]
+    }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
+  "exclude": ["node_modules", "out"]
+}

@@ -1,0 +1,6 @@
+/* The same imports, in the same order, as an app that installs the theme. */
+@import "tailwindcss" source("..");
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "../../registry/ios/theme/theme.css";
+@source "../../registry/ios";
