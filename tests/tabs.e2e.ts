@@ -41,4 +41,11 @@ for (const [name, path] of tabs) {
       expect(title.y).toBeGreaterThanOrEqual(bar.y + bar.height)
     }
   })
+
+  test(`${name} doesn't scroll sideways with doubled text`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'phone only')
+    await page.goto(path)
+    await page.addStyleTag({ content: 'html { font-size: 200% }' })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+  })
 }

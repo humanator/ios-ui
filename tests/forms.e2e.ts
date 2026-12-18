@@ -1,0 +1,44 @@
+import { expect, test } from '@playwright/test'
+
+test.beforeEach(({ page }) => page.goto('./forms/'))
+
+test('the form sheet is a bottom sheet on a phone and a centred dialog with a mouse', async ({ page, isMobile }) => {
+  await page.getByRole('button', { name: 'New trip' }).click()
+  const box = async () => (await page.getByRole('dialog').boundingBox())!
+  const { width, height } = page.viewportSize()!
+  if (isMobile) await expect.poll(async () => Math.round(height - (await box()).y - (await box()).height)).toBe(6)
+  else await expect.poll(async () => Math.round((await box()).x + (await box()).width / 2)).toBe(width / 2)
+})
+
+test('Save needs a name, then adds the trip', async ({ page }) => {
+  await page.getByRole('button', { name: 'New trip' }).click()
+  const sheet = page.getByRole('dialog')
+  await expect(sheet.getByRole('button', { name: 'Save' })).toBeDisabled()
+  await sheet.getByLabel('Name').fill('Coast')
+  await sheet.getByRole('button', { name: 'Save' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(page.getByTestId('saved-trip')).toHaveText('Coast')
+})
+
+test('cancelling keeps nothing', async ({ page, isMobile }) => {
+  await page.getByRole('button', { name: 'New trip' }).click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByLabel('Name').fill('Coast')
+  await sheet.getByRole('button', { name: isMobile ? 'Cancel' : 'Close' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(page.getByTestId('saved-trip')).toHaveText('None')
+  await page.getByRole('button', { name: 'New trip' }).click()
+  await expect(page.getByRole('dialog').getByLabel('Name')).toHaveValue('')
+})
+
+test('the dialog opens and closes', async ({ page }) => {
+  await page.getByRole('button', { name: 'Open dialog' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
+
+test('an invalid field shows its message', async ({ page }) => {
+  await expect(page.getByRole('textbox', { name: 'Email' })).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.getByRole('alert').filter({ hasText: 'Enter an email address' })).toBeVisible()
+})
