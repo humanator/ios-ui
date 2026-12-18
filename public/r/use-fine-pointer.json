@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-fine-pointer",
+  "title": "useFinePointer",
+  "description": "True when the primary pointer is fine (mouse).",
+  "registryDependencies": [
+    "@ios/theme"
+  ],
+  "files": [
+    {
+      "path": "registry/ios/hooks/use-fine-pointer.ts",
+      "content": "'use client'\n\nimport { useSyncExternalStore } from 'react'\n\nconst QUERY = '(hover: hover) and (pointer: fine)'\n\nfunction subscribe(onChange: () => void) {\n  const media = window.matchMedia(QUERY)\n  media.addEventListener('change', onChange)\n  return () => media.removeEventListener('change', onChange)\n}\n\n/** True with a mouse or trackpad: the same test as the `desktop:` variant in globals.css. */\nexport function useFinePointer() {\n  return useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => false)\n}\n",
+      "type": "registry:hook"
+    }
+  ],
+  "type": "registry:hook"
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "swipe",
+  "title": "Swipe helpers",
+  "description": "Decides what a horizontal swipe does.",
+  "registryDependencies": [
+    "@ios/theme"
+  ],
+  "files": [
+    {
+      "path": "registry/ios/lib/swipe.ts",
+      "content": "/** What a swiped row does when the finger lifts. Right is the leading action, left the trailing one. */\n\nconst OPENS_PAST = 40\nconst RUNS_PAST = 190\n\nexport type SwipeOutcome = 'closed' | 'lead-open' | 'trail-open' | 'lead-run' | 'trail-run'\n\nexport function swipeOutcome(dx: number, has: { lead: boolean; trail: boolean }): SwipeOutcome {\n  const side = dx > 0 ? 'lead' : 'trail'\n  const distance = Math.abs(dx)\n  if (!has[side] || distance <= OPENS_PAST) return 'closed'\n  return distance > RUNS_PAST ? `${side}-run` : `${side}-open`\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}

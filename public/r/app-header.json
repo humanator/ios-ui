@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "app-header",
+  "title": "App header",
+  "description": "Large-title header that collapses on scroll.",
+  "registryDependencies": [
+    "@ios/theme"
+  ],
+  "files": [
+    {
+      "path": "registry/ios/blocks/app-header.tsx",
+      "content": "'use client'\n\nimport { useEffect, useRef, useState, type ReactNode } from 'react'\nimport { cn } from '@/lib/utils'\n\n/**\n * Page title, with an optional line under it and an action on the right. On a phone the title is large\n * and scrolls away, leaving a small one in a bar that stays at the top with the action. With a mouse and\n * keyboard it's one row. TabBar moves between pages.\n */\nexport function AppHeader({ title, subtitle, action }: { title: string; subtitle?: ReactNode; action?: ReactNode }) {\n  const bar = useRef<HTMLDivElement>(null)\n  const largeTitle = useRef<HTMLHeadingElement>(null)\n  const [scrolled, setScrolled] = useState(false)\n\n  useEffect(() => {\n    // Scrolled once the large title is fully under the bar.\n    const observer = new IntersectionObserver(([entry]) => setScrolled(!entry.isIntersecting), {\n      rootMargin: `-${bar.current!.offsetHeight}px 0px 0px`,\n    })\n    observer.observe(largeTitle.current!)\n    return () => observer.disconnect()\n  }, [])\n\n  return (\n    <header className=\"contents desktop:flex desktop:min-h-tap desktop:items-center desktop:justify-between desktop:gap-3\">\n      <div\n        ref={bar}\n        data-scrolled={scrolled || undefined}\n        className={cn(\n          'group/bar pointer-events-none sticky top-0 z-30 -mx-4 -mt-[env(safe-area-inset-top,0px)] grid min-h-[calc(env(safe-area-inset-top,0px)+60px)] grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-[calc(env(safe-area-inset-top,0px)+10px)] pb-1.5',\n          // Content fades out under the bar.\n          'touch:before:absolute touch:before:inset-x-0 touch:before:top-0 touch:before:-bottom-5 touch:before:-z-10 touch:before:bg-linear-to-b touch:before:from-background touch:before:from-65% touch:before:to-transparent touch:before:opacity-0 touch:before:transition-opacity touch:data-scrolled:before:opacity-100',\n          'desktop:pointer-events-auto desktop:static desktop:order-last desktop:m-0 desktop:flex desktop:min-h-0 desktop:p-0'\n        )}\n      >\n        <span\n          data-slot=\"bar-title\"\n          aria-hidden\n          className=\"invisible col-start-2 truncate text-[1.0625rem]/[1.375rem] font-semibold opacity-0 transition-[opacity,visibility] group-data-scrolled/bar:visible group-data-scrolled/bar:opacity-100 motion-reduce:transition-none desktop:hidden\"\n        >\n          {title}\n        </span>\n        <div className=\"pointer-events-auto col-start-3 justify-self-end\">{action}</div>\n      </div>\n      <div className=\"flex flex-col\">\n        <h1 ref={largeTitle} className=\"text-[2.125rem]/[2.5625rem] font-bold desktop:text-2xl desktop:font-semibold\">\n          {title}\n        </h1>\n        {subtitle && <div className=\"text-[0.9375rem]/[1.25rem] font-medium text-muted-foreground desktop:text-sm\">{subtitle}</div>}\n      </div>\n    </header>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "components/app-header.tsx"
+    }
+  ],
+  "type": "registry:block"
+}
