@@ -17,5 +17,5 @@
       "@/hooks/*": ["./registry/ios/hooks/*"]
     }
   },
-  "include": ["registry/**/*.ts", "registry/**/*.tsx"]
+  "include": ["registry/**/*.ts", "registry/**/*.tsx", "tests", "playwright.config.ts"]
 }
