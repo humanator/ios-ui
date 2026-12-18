@@ -87,6 +87,58 @@ comes after the theme's import, it can also override any theme variable, such as
 If the light `--tint-text` differs from `--tint`, set it again in the dark block (usually to
 `var(--tint)`), or dark mode inherits the light value.
 
+## Items
+
+| Item | What it is |
+| --- | --- |
+| `theme` | Apple's system colours, type and variants, in `app/ios.css` |
+| `button`, `badge`, `card`, `checkbox`, `collapsible`, `dialog`, `input`, `label`, `separator`, `sonner`, `textarea`, `native-select` | The base UI pieces, restyled |
+| `field` | Form field layout |
+| `grouped-list` | Inset grouped list |
+| `form-sheet` | Bottom sheet on touch, dialog with a mouse |
+| `swipe-row` | List row with swipe actions |
+| `swipe` | Helper that decides what a horizontal swipe does |
+| `use-fine-pointer` | Hook: true when the primary pointer is a mouse |
+| `app-header` | Large-title header that collapses on scroll |
+| `tab-bar` | Floating tab bar: bottom on touch, top with a mouse |
+| `page-shell` | Page content column that leaves room for the tab bar |
+
+Install everything:
+
+```sh
+npx shadcn add @ios/theme @ios/button @ios/badge @ios/card @ios/checkbox @ios/collapsible \
+  @ios/dialog @ios/field @ios/input @ios/label @ios/separator @ios/sonner @ios/textarea \
+  @ios/native-select @ios/grouped-list @ios/form-sheet @ios/swipe-row @ios/swipe \
+  @ios/use-fine-pointer @ios/app-header @ios/tab-bar @ios/page-shell
+```
+
+Or add only what you use: each item installs the ones it depends on.
+
+### Tabs
+
+`TabBar` and `PageShell` take the app's own tabs, so nothing app-specific lives in the registry. The
+bar is sized for 2 to 4 tabs. Leave `tabs` out and `PageShell` is just a padded page.
+
+```tsx
+import { Home01Icon, Settings01Icon } from '@hugeicons/core-free-icons'
+import { PageShell } from '@/components/page-shell'
+import type { Tab } from '@/components/tab-bar'
+
+const tabs: Tab[] = [
+  { href: '/', label: 'Today', icon: Home01Icon },
+  { href: '/settings', label: 'Settings', icon: Settings01Icon },
+]
+
+export default function Page() {
+  return <PageShell tabs={tabs} current="/">...</PageShell>
+}
+```
+
+### Updating
+
+Run the same `npx shadcn add @ios/<item> --overwrite`, then review the git diff. The tint block above
+is never touched.
+
 ## Development
 
 ```sh
