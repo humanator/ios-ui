@@ -6,6 +6,19 @@ ios-ui has nowhere to see its own components. To look at one, or try it on a pho
 install it into an app. The demo shows every component in every state, so a piece can be designed,
 checked and tested here before any app uses it.
 
+## Fidelity to iOS comes first
+
+The aim is to match what Apple ships in iOS. Where that conflicts with a contrast target, Apple wins.
+
+Sources, in order:
+
+1. Apple's official iOS Figma library, for colours, sizes, spacing, corner radii, type and states.
+2. Apple's Human Interface Guidelines, for anything the library doesn't settle.
+3. The iOS simulator, to see how something moves or responds.
+
+Values are read from the library, not estimated from a picture. Where a web page can't do what iOS
+does (such as Liquid Glass bending light), the difference is written down.
+
 ## Goals
 
 - See every component on a phone and on a desktop, in light and dark, in any of Apple's tints.
@@ -62,36 +75,39 @@ Apple's twelve standard system colours, from the Human Interface Guidelines: red
 green, mint, teal, cyan, blue, indigo, purple, pink and brown. Blue is the default. The choice
 applies to every tab and is remembered on the device.
 
-Each colour sets the theme's three variables, with Apple's separate light and dark values:
+Each colour sets the theme's tint variables, with Apple's separate light and dark values:
 
 | Variable | Value |
 | --- | --- |
 | `--tint` | Apple's default value |
-| `--tint-foreground` | White where it reaches 3:1 on the tint (red, blue, indigo, purple, pink, brown). Black on the rest. |
-| `--tint-text` | Apple's increased-contrast value |
+| `--tint-foreground` | What Apple puts on a tinted button in that colour, confirmed in the Figma library |
+| `--tint-text` | Left unset, so the selected tab uses the tint itself, unless the library shows otherwise |
 
-| Colour | Light | Dark | Increased contrast, light | Increased contrast, dark |
-| --- | --- | --- | --- | --- |
-| Red | `#ff383c` | `#ff4245` | `#e9152d` | `#ff6165` |
-| Orange | `#ff8d28` | `#ff9230` | `#c55300` | `#ffa056` |
-| Yellow | `#ffcc00` | `#ffd600` | `#a16a00` | `#fedf43` |
-| Green | `#34c759` | `#30d158` | `#008932` | `#4ad968` |
-| Mint | `#00c8b3` | `#00dac3` | `#008575` | `#54dfcb` |
-| Teal | `#00c3d0` | `#00d2e0` | `#008198` | `#3bddec` |
-| Cyan | `#00c0e8` | `#3cd3fe` | `#007eae` | `#6dd9ff` |
-| Blue | `#0088ff` | `#0091ff` | `#1e6ef4` | `#5cb8ff` |
-| Indigo | `#6155f5` | `#6d7cff` | `#564ade` | `#a7aaff` |
-| Purple | `#cb30e0` | `#db34f2` | `#b02fc2` | `#ea8dff` |
-| Pink | `#ff2d55` | `#ff375f` | `#e7124d` | `#ff8ac4` |
-| Brown | `#ac7f5e` | `#b78a66` | `#956d51` | `#dba679` |
+The values below come from the Human Interface Guidelines. The Figma library confirms them before
+they're used.
+
+| Colour | Light | Dark |
+| --- | --- | --- |
+| Red | `#ff383c` | `#ff4245` |
+| Orange | `#ff8d28` | `#ff9230` |
+| Yellow | `#ffcc00` | `#ffd600` |
+| Green | `#34c759` | `#30d158` |
+| Mint | `#00c8b3` | `#00dac3` |
+| Teal | `#00c3d0` | `#00d2e0` |
+| Cyan | `#00c0e8` | `#3cd3fe` |
+| Blue | `#0088ff` | `#0091ff` |
+| Indigo | `#6155f5` | `#6d7cff` |
+| Purple | `#cb30e0` | `#db34f2` |
+| Pink | `#ff2d55` | `#ff375f` |
+| Brown | `#ac7f5e` | `#b78a66` |
 
 ## Checks
 
 **Browser tests** (Playwright, iPhone and desktop Safari, light and dark):
 
-- Text that isn't in the tint reaches 4.5:1 on every tab.
-- For all twelve tints, text on a tint fill and the selected tab's label reach 3:1. Apple's own
-  values don't reach 4.5:1 there.
+- Sizes, colours, radii and type match the values read from Apple's library, for each component that
+  has an iOS counterpart.
+- Contrast is measured and reported, but a low result doesn't fail the run.
 - Swipe rows: short swipe, long swipe, Undo, a vertical drag and a swipe from the screen edge.
 - Form sheet: a bottom sheet on a phone, a dialog with a mouse. Save and cancel both work.
 - Tabs: each opens its page and is marked as current. The bar never covers the end of a page.
@@ -103,12 +119,15 @@ Each colour sets the theme's three variables, with Apple's separate light and da
 type-checks and builds it. It also confirms that a second install changes nothing, that the app's
 tint block survives, and that dark mode still follows the device.
 
-## Known limit
+## Comparing with Apple
 
-Link buttons (`button` and `badge`) and form-sheet actions use `--tint` itself as their text colour.
-With the lighter colours that's hard to read: yellow on white is 1.5:1. The demo will show it and
-the contrast test will list those places as exceptions. The likely fix is to use `--tint-text` there,
-as the tab bar does. That changes existing components, so it's a separate decision.
+While building the demo, each component with an iOS counterpart is compared with Apple's library.
+The result is a list of differences: ours, Apple's, and whether the web forces it.
+
+Some are already known. The theme uses Apple's increased-contrast values for secondary, destructive
+and warning text, and a control outline darker than Apple's separators, to meet a contrast target
+that no longer comes first. Changing them alters existing components, so the list is reviewed and
+the fixes are a separate piece of work. Until then the tests record those differences as known.
 
 ## Publishing
 
