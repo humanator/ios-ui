@@ -80,11 +80,13 @@ Each colour sets the theme's tint variables, with Apple's separate light and dar
 | Variable | Value |
 | --- | --- |
 | `--tint` | Apple's default value |
-| `--tint-foreground` | What Apple puts on a tinted button in that colour, confirmed in the Figma library |
-| `--tint-text` | Left unset, so the selected tab uses the tint itself, unless the library shows otherwise |
+| `--tint-foreground` | White, in every colour |
+| `--tint-text` | Left unset: in the library the selected tab's icon and label are the tint itself |
 
-The values below come from the Human Interface Guidelines. The Figma library confirms them before
-they're used.
+These are the library's values, read from its Colors page. They match the Human Interface Guidelines.
+The library binds text on a filled button to its fixed white, not to a colour that varies with the
+tint. It only draws those buttons in blue and red, so white on the other ten, yellow included,
+follows that rule rather than a drawn example.
 
 | Colour | Light | Dark |
 | --- | --- | --- |
@@ -119,15 +121,46 @@ they're used.
 type-checks and builds it. It also confirms that a second install changes nothing, that the app's
 tint block survives, and that dark mode still follows the device.
 
+## What Apple's library covers
+
+| Our item | Apple's counterpart (library page) |
+| --- | --- |
+| `button` | Buttons |
+| `tab-bar` | Tab Bars, iPhone and iPad |
+| `app-header` | Toolbars, Large Title |
+| `grouped-list` | Lists, Row |
+| `swipe-row` | Lists, Row with Swipe Actions |
+| `form-sheet` | Sheets, Inspector, and Toolbars, Top - Sheet |
+| `dialog` | Alerts (on touch screens) |
+| `input` in a form sheet | Text Fields |
+| `checkbox` | Lists, the selection circle. iOS has no square checkbox |
+| `separator` | Colors, Separators |
+| `native-select` | Pop-up Buttons, but the phone draws the open menu itself |
+| `theme` | Colors, Text Styles |
+
+`card`, `collapsible`, `badge`, `textarea`, `label`, `field` and `sonner` have no page of their own
+there. They're shown and tested, but not measured against Apple. Desktop sizes aren't either, apart
+from the tab bar, which follows the iPad's.
+
 ## Comparing with Apple
 
 While building the demo, each component with an iOS counterpart is compared with Apple's library.
 The result is a list of differences: ours, Apple's, and whether the web forces it.
 
-Some are already known. The theme uses Apple's increased-contrast values for secondary, destructive
-and warning text, and a control outline darker than Apple's separators, to meet a contrast target
-that no longer comes first. Changing them alters existing components, so the list is reviewed and
-the fixes are a separate piece of work. Until then the tests record those differences as known.
+Some are already known:
+
+- The theme uses Apple's increased-contrast values for destructive and warning text in both modes,
+  and secondary text stronger than Apple's in light mode (80% against 60%). Dark secondary text
+  already matches. Control outlines are darker than Apple's separators. All of this was to meet a
+  contrast target that no longer comes first.
+- The four-tab bar is 396px wide. Apple's is 360px on a 402px screen, because its tabs shrink to
+  keep a 21px margin each side. Ours runs slightly off both edges of a 393px phone, and the demo,
+  having four tabs, shows it.
+- With no tint set, dark mode uses light mode's blue (`#0088ff`, where Apple has `#0091ff`).
+- Button heights, the checkbox, swipe button sizes and the touch dialog also differ.
+
+Changing them alters existing components, so the list is reviewed and the fixes are a separate piece
+of work. Until then the tests record those differences as known.
 
 ## Publishing
 
