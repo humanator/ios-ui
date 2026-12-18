@@ -65,3 +65,21 @@ test('shows which pointer the device has', async ({ page, isMobile }) => {
   await page.goto('./theme/')
   await expect(page.getByTestId('fine-pointer')).toHaveText(isMobile ? 'false' : 'true')
 })
+
+test('tints and colour names fit their cells at doubled text size', async ({ page }) => {
+  await page.goto('./theme/')
+  await page.addStyleTag({ content: 'html { font-size: 200% }' })
+  const labels = page.locator('fieldset label, [data-testid^="color-"] + span')
+  expect(await labels.count()).toBeGreaterThan(TINTS.length)
+  const clipped = await labels.evaluateAll((items) => items.filter((el) => {
+    const cell = el.getBoundingClientRect()
+    const swatch = el.querySelector('input')?.getBoundingClientRect()
+    const text = document.createRange()
+    text.selectNodeContents(el.lastChild!)
+    const name = text.getBoundingClientRect()
+    return name.height > parseFloat(getComputedStyle(el).lineHeight) ||
+      name.left < cell.left || name.right > cell.right ||
+      (swatch && (swatch.left < cell.left || swatch.right > cell.right))
+  }).map((el) => el.textContent))
+  expect(clipped).toEqual([])
+})
