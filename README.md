@@ -21,11 +21,15 @@ Add the `@ios` namespace to `components.json`:
 Install the theme:
 
 ```sh
-npx shadcn add @ios/theme
+npx shadcn add @ios/theme --yes
 ```
 
 This writes the whole theme to `app/ios.css` and adds `@import "./ios.css";` after the other
 `@import` lines in `app/globals.css`. Nothing else in `globals.css` is touched.
+
+shadcn may warn that "Existing CSS variables and components will be overwritten". That is harmless
+here: only `app/ios.css` is replaced, and the app's tint block in `globals.css` is left alone.
+`--yes` skips the confirmation prompt.
 
 Dark mode follows the system setting (`@media (prefers-color-scheme: dark)`), never a `.dark`
 class. The theme also adds `desktop:` and `touch:` variants for fine and coarse pointers.
@@ -106,11 +110,15 @@ If the light `--tint-text` differs from `--tint`, set it again in the dark block
 Install everything:
 
 ```sh
-npx shadcn add @ios/theme @ios/button @ios/badge @ios/card @ios/checkbox @ios/collapsible \
+npx shadcn add --yes @ios/theme @ios/button @ios/badge @ios/card @ios/checkbox @ios/collapsible \
   @ios/dialog @ios/field @ios/input @ios/label @ios/separator @ios/sonner @ios/textarea \
   @ios/native-select @ios/grouped-list @ios/form-sheet @ios/swipe-row @ios/swipe \
   @ios/use-fine-pointer @ios/app-header @ios/tab-bar @ios/page-shell
 ```
+
+Without `--overwrite`, shadcn skips any component file that already exists, so shadcn's stock
+`button.tsx`, `input.tsx` and the like stay as they were. Add `--overwrite` to replace them with the
+Apple-look versions.
 
 Or add only what you use: each item installs the ones it depends on.
 
@@ -144,7 +152,9 @@ is never touched.
 ```sh
 npm install
 npm run build   # shadcn build: registry.json and registry/ to public/r
-npm run check   # fails if the committed public/r is out of date
+npm run check   # fails if public/r is out of date; then runs test:unit and typecheck
+npm run test:unit   # vitest: swipe and tab-bar tests
+npm run typecheck   # tsc --noEmit
 npm test -- <path to an app repo>   # theme equivalence, see scripts/theme-equivalence.sh
 ```
 

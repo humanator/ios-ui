@@ -5,7 +5,9 @@
   "description": "Apple-look components for shadcn/ui (base-mira, Base UI, Hugeicons, Tailwind 4)",
   "scripts": {
     "build": "shadcn build",
-    "check": "./scripts/check-build.sh",
+    "check": "./scripts/check-build.sh && npm run test:unit && npm run typecheck",
+    "test:unit": "vitest run",
+    "typecheck": "tsc --noEmit",
     "test": "./scripts/theme-equivalence.sh"
   },
   "devDependencies": {
