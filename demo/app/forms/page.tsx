@@ -2,8 +2,19 @@ import { DemoPage } from '@demo/demo-page'
 import { Example } from '@demo/example'
 import { TripForm } from '@demo/trip-form'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+} from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -61,6 +72,28 @@ export default function FormsPage() {
             <Input id="arrival" />
           </Field>
         </FieldGroup>
+      </Example>
+
+      <Example title="Field layouts" items="field checkbox">
+        <div className={panel}>
+          <FieldSet>
+            <FieldLegend>Reminders</FieldLegend>
+            <FieldGroup>
+              <Field orientation="horizontal">
+                <Checkbox id="evening" />
+                <FieldContent>
+                  <FieldLabel htmlFor="evening">The evening before</FieldLabel>
+                  <FieldDescription>With the weather, and anything still left to pack.</FieldDescription>
+                </FieldContent>
+              </Field>
+              <FieldSeparator />
+              <Field orientation="responsive">
+                <FieldLabel htmlFor="reminder-email">Send to</FieldLabel>
+                <Input id="reminder-email" type="email" placeholder="name@example.com" />
+              </Field>
+            </FieldGroup>
+          </FieldSet>
+        </div>
       </Example>
 
       <Example title="Textarea" items="textarea">

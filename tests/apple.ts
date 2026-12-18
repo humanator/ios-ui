@@ -10,7 +10,7 @@ export type AppleCheck = {
   path: string
   prepare?: (page: Page) => Promise<void> // open a sheet, swipe a row
   target: string // CSS selector
-  pseudo?: '::placeholder'
+  pseudo?: '::placeholder' | '::before'
   property: string // 'width', 'height' or a CSS property
   apple: Value
   known?: { ours: Value; webForcesIt: boolean; note: string }
@@ -190,6 +190,23 @@ export const CHECKS: readonly AppleCheck[] = [
     { name: 'List', source: 'Colors, Backgrounds - Grouped', on: 'iphone', path: './lists/', target: '[data-testid=packing-list]' },
     { background: ['background-color', { dark: '#1c1c1e' }] }
   ),
+  ...measure(
+    { name: 'List divider', source: 'Lists, Row', on: 'iphone', path: './lists/', target: '[data-slot=grouped-row]:nth-child(2)', pseudo: '::before' },
+    { 'gap on the left': ['left', '16px'], 'gap on the right': ['right', '16px'] }
+  ),
+
+  ...measure(
+    { name: 'Select', source: 'Pop-up Buttons', on: 'iphone', path: './forms/', target: '#transport' },
+    { height: ['height', '44px'], outline: ['border-top-width', '0px', { ours: '1px', webForcesIt: false, note: "An outlined box, to match our text field. Apple's has no box." }], 'text colour': ['color', tint, { ours: { light: '#000', dark: '#fff' }, webForcesIt: false, note: 'Ordinary text colour. Apple uses the tint.' }] }
+  ),
+  ...measure(
+    { name: 'Select in a sheet', ...sheet, source: 'Lists, Trailing, Pop-up', target: '#trip-type' },
+    {
+      'text size': ['font-size', '17px'],
+      'text weight': ['font-weight', '400'],
+      'text colour': ['color', { light: 'rgb(60 60 67 / 60%)', dark: 'rgb(235 235 245 / 70%)' }, { ours: { light: '#000', dark: '#fff' }, webForcesIt: false, note: 'Ordinary text colour. Apple uses the secondary one.' }],
+    }
+  ),
 ]
 
 /** The list of known differences, as docs/apple-differences.md. */
@@ -209,6 +226,14 @@ says otherwise. ${rows.length} differ:
 | What | Apple | Ours | Does the web force it? | Note |
 | --- | --- | --- | --- | --- |
 ${rows.join('\n')}
+
+## What isn't compared
+
+- A list's corner radius, because the library doesn't draw a whole list. Its row height and text size come from the
+  app, not the component.
+- A select's open menu, because the phone draws it.
+- \`card\`, \`collapsible\`, \`badge\`, \`textarea\`, \`label\`, \`field\` and \`sonner\`, which have no page in the library.
+- Desktop sizes, apart from the tab bar's.
 
 ## What a web page can't copy
 

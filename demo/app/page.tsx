@@ -1,9 +1,9 @@
-import { Add01Icon, ArrowDown01Icon, Delete02Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import { Add01Icon, ArrowDown01Icon, Delete02Icon, SourceCodeIcon, Tick02Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { DemoPage } from '@demo/demo-page'
 import { Example } from '@demo/example'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -37,7 +37,19 @@ const panel = 'rounded-group bg-card p-4'
 
 export default function ControlsPage() {
   return (
-    <DemoPage title="Controls" current="/">
+    <DemoPage
+      title="Controls"
+      current="/"
+      action={
+        <a
+          href="https://github.com/humanator/ios-ui"
+          aria-label="Source code"
+          className={buttonVariants({ variant: 'secondary', size: 'icon' })}
+        >
+          <HugeiconsIcon icon={SourceCodeIcon} strokeWidth={2} />
+        </a>
+      }
+    >
       <Example title="Button" items="button">
         <div className={row}>
           {variants.map(([variant, label]) => (

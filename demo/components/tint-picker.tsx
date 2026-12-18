@@ -1,6 +1,6 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
+import { useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { DEFAULT_TINT, TINT_KEY, TINTS } from '@demo/tints'
 
 function subscribe(onChange: () => void) {
@@ -24,8 +24,14 @@ export function TintPicker() {
     () => document.documentElement.dataset.tint,
     () => DEFAULT_TINT
   )
+  const picker = useRef<HTMLFieldSetElement>(null)
+  // A tint tapped before the scripts were ready is ticked, but React never heard about it.
+  useLayoutEffect(() => {
+    const ticked = picker.current!.querySelector<HTMLInputElement>(':checked')?.value
+    if (ticked && ticked !== DEFAULT_TINT) choose(ticked)
+  }, [])
   return (
-    <fieldset className="grid grid-cols-4 gap-x-2 gap-y-4 rounded-group bg-card p-4 desktop:grid-cols-6">
+    <fieldset ref={picker} className="grid grid-cols-4 gap-x-2 gap-y-4 rounded-group bg-card p-4 desktop:grid-cols-6">
       <legend className="sr-only">Tint</legend>
       {TINTS.map((t) => (
         <label key={t.name} className="flex flex-col items-center gap-1.5 text-[0.8125rem]/[1.125rem] capitalize">

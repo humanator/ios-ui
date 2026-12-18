@@ -2,8 +2,8 @@
 
 Generated from `tests/apple.ts` by `npx vitest run -u`. Don't edit it.
 
-64 measurements are compared with Apple's iOS 26 Figma library, on a 402px wide iPhone unless the name
-says otherwise. 27 differ:
+72 measurements are compared with Apple's iOS 26 Figma library, on a 402px wide iPhone unless the name
+says otherwise. 30 differ:
 
 | What | Apple | Ours | Does the web force it? | Note |
 | --- | --- | --- | --- | --- |
@@ -34,6 +34,17 @@ says otherwise. 27 differ:
 | Warning text: colour | #ff8d28 (light), #ff9230 (dark) | #c55300 (light), #ffa056 (dark) | No | Apple's increased-contrast orange, chosen for legibility. |
 | Control outline: colour | rgb(0 0 0 / 12%) (light), rgb(255 255 255 / 17%) (dark) | lab(55.7952 1.43167 -5.06187) (light), lab(47.6931 1.22502 -4.34002) (dark) | No | A solid mid grey, darker than Apple's separators, so controls stand out. |
 | Default tint: colour | #0088ff (light), #0091ff (dark) | #0088ff (dark) | No | With no tint set, dark mode keeps light mode's blue. |
+| Select: outline | 0px | 1px | No | An outlined box, to match our text field. Apple's has no box. |
+| Select: text colour | #0088ff (light), #0091ff (dark) | #000 (light), #fff (dark) | No | Ordinary text colour. Apple uses the tint. |
+| Select in a sheet: text colour | rgb(60 60 67 / 60%) (light), rgb(235 235 245 / 70%) (dark) | #000 (light), #fff (dark) | No | Ordinary text colour. Apple uses the secondary one. |
+
+## What isn't compared
+
+- A list's corner radius, because the library doesn't draw a whole list. Its row height and text size come from the
+  app, not the component.
+- A select's open menu, because the phone draws it.
+- `card`, `collapsible`, `badge`, `textarea`, `label`, `field` and `sonner`, which have no page in the library.
+- Desktop sizes, apart from the tab bar's.
 
 ## What a web page can't copy
 

@@ -38,6 +38,13 @@ test('the dialog opens and closes', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeHidden()
 })
 
+test('fields come in every layout', async ({ page }) => {
+  for (const layout of ['vertical', 'horizontal', 'responsive'])
+    await expect(page.locator(`[data-slot=field][data-orientation=${layout}]`).first()).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Reminders' })).toBeVisible()
+  await expect(page.locator('[data-slot=field-separator]')).toBeVisible()
+})
+
 test('an invalid field shows its message', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Email' })).toHaveAttribute('aria-invalid', 'true')
   await expect(page.getByRole('alert').filter({ hasText: 'Enter an email address' })).toBeVisible()

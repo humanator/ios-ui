@@ -32,7 +32,7 @@ test.describe('with a finger', () => {
   })
 
   for (const [name, move] of [
-    ['a vertical drag', { dx: -30, dy: 220 }],
+    ['a vertical drag', { dx: -100, dy: 220 }],
     ['a swipe from the screen edge', { dx: 220, fromX: 20 }],
   ] as const) {
     test(`${name} leaves the row alone`, async ({ page }) => {
@@ -53,15 +53,22 @@ test('every swipe action also works without swiping', async ({ page }) => {
   await expect(rows).toHaveCount(3)
 })
 
-test('a toast leaves the tab bar clear', async ({ page }) => {
-  await page.getByRole('button', { name: 'Plain' }).click()
-  const toast = page.locator('[data-sonner-toast]')
-  const bar = (await page.locator('[data-slot=tab-bar]').boundingBox())!
-  const overlaps = async () => {
-    const box = (await toast.boundingBox())!
-    return box.y < bar.y + bar.height && box.y + box.height > bar.y
-  }
-  await expect(toast).toHaveAttribute('data-mounted', 'true')
-  await toast.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
-  expect(await overlaps()).toBe(false)
-})
+for (const [name, size] of [
+  ['', undefined],
+  [' on a wide screen', { width: 820, height: 1180 }],
+  [' on its side', { width: 874, height: 402 }],
+] as const) {
+  test(`a toast leaves the tab bar clear${name}`, async ({ page }) => {
+    if (size) await page.setViewportSize(size)
+    await page.getByRole('button', { name: 'Plain' }).click()
+    const toast = page.locator('[data-sonner-toast]')
+    const bar = (await page.locator('[data-slot=tab-bar]').boundingBox())!
+    const overlaps = async () => {
+      const box = (await toast.boundingBox())!
+      return box.y < bar.y + bar.height && box.y + box.height > bar.y
+    }
+    await expect(toast).toHaveAttribute('data-mounted', 'true')
+    await toast.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+    expect(await overlaps()).toBe(false)
+  })
+}

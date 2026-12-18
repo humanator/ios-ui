@@ -14,18 +14,20 @@ const tabs = [
 export function DemoPage({
   title,
   subtitle,
+  action,
   current,
   children,
 }: {
   title: string
   subtitle?: string
+  action?: ReactNode
   current: (typeof tabs)[number]['href']
   children: ReactNode
 }) {
   return (
     <div className="contents" data-items="theme page-shell tab-bar app-header">
       <PageShell tabs={tabs} current={current}>
-        <AppHeader title={title} subtitle={subtitle} />
+        <AppHeader title={title} subtitle={subtitle} action={action} />
         {children}
       </PageShell>
     </div>

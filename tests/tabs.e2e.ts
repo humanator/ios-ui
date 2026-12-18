@@ -49,3 +49,13 @@ for (const [name, path] of tabs) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
   })
 }
+
+test('the header action stays on screen after scrolling on a phone', async ({ page, isMobile }) => {
+  await page.goto('./')
+  const source = page.getByRole('link', { name: 'Source code' })
+  await expect(source).toBeInViewport()
+  test.skip(!isMobile, 'with a mouse the header scrolls away')
+  await page.evaluate(() => window.scrollTo(0, 400))
+  await expect(page.locator('[data-slot=bar-title]')).toBeVisible()
+  await expect(source).toBeInViewport()
+})
