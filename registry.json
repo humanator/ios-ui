@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "ios",
+  "homepage": "https://github.com/humanator/ios-ui",
+  "items": [
+    {
+      "name": "theme",
+      "type": "registry:theme",
+      "title": "iOS theme",
+      "description": "Apple's iOS system colours, type and variants. Dark mode follows the system setting. The tint comes from the app's own --tint, --tint-foreground and --tint-text.",
+      "files": [
+        {
+          "path": "registry/ios/theme/theme.css",
+          "type": "registry:file",
+          "target": "app/ios.css"
+        }
+      ],
+      "css": {
+        "@import \"./ios.css\"": {}
+      }
+    }
+  ]
+}

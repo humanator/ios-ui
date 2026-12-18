@@ -1,0 +1,99 @@
+# ios-ui
+
+Apple-look components for [shadcn/ui](https://ui.shadcn.com), served as a shadcn registry.
+
+Made for one stack: the `base-mira` style (Base UI), Hugeicons, Tailwind 4, Next 16 and React 19,
+with the default aliases (`@/components`, `@/components/ui`, `@/lib`, `@/hooks`, and `@/lib/utils`
+for `cn`). The stylesheet must be `app/globals.css`.
+
+## Setup
+
+Add the `@ios` namespace to `components.json`:
+
+```json
+{
+  "registries": {
+    "@ios": "https://raw.githubusercontent.com/humanator/ios-ui/main/public/r/{name}.json"
+  }
+}
+```
+
+Install the theme:
+
+```sh
+npx shadcn add @ios/theme
+```
+
+This writes the whole theme to `app/ios.css` and adds `@import "./ios.css";` after the other
+`@import` lines in `app/globals.css`. Nothing else in `globals.css` is touched.
+
+Dark mode follows the system setting (`@media (prefers-color-scheme: dark)`), never a `.dark`
+class. The theme also adds `desktop:` and `touch:` variants for fine and coarse pointers.
+
+To update the theme later, run `npx shadcn add @ios/theme --overwrite`. It replaces `app/ios.css`
+and leaves `globals.css` as it is, so don't edit `ios.css`: change things in `globals.css`.
+
+### Why a file, not `cssVars`
+
+The theme ships as a `registry:file` rather than in the item's `cssVars`, because shadcn 4.23's
+`cssVars` can't produce this theme cleanly:
+
+- Any `cssVars` make shadcn add `@custom-variant dark (&:is(.dark *));` to a stylesheet that has no
+  `@custom-variant` yet, which would switch dark mode to a `.dark` class.
+- It adds a `@theme inline` entry for every variable, such as `--color-glass` and
+  `--tap: var(--tap)`.
+- It writes light variables into the first `:root` rule in `globals.css`, which would be the app's
+  own tint block.
+
+## Setting the tint
+
+The theme reads its accent colour from three variables that the app defines itself:
+
+| Variable | Used for | When unset |
+| --- | --- | --- |
+| `--tint` | Buttons, links, focus rings (`--primary`) | `#0088ff` |
+| `--tint-foreground` | Text and icons on the tint | `#fff` |
+| `--tint-text` | The tint as text on light grey, such as the selected tab | `--tint` |
+
+Put them in `app/globals.css`, after the `@import` lines, in an ordinary `:root` block, with dark
+values in a `prefers-color-scheme` block:
+
+```css
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./ios.css";
+
+/* App tint, read by the theme. */
+:root {
+  --tint: oklch(0.52 0.13 150);
+  --tint-foreground: oklch(0.99 0.01 150);
+  --tint-text: #1a7338;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tint: oklch(0.74 0.15 150);
+    --tint-foreground: oklch(0.2 0.04 150);
+    --tint-text: var(--tint);
+  }
+}
+```
+
+This block is safe from theme updates: re-running `npx shadcn add @ios/theme --overwrite` leaves
+`globals.css` byte for byte the same. Any app-only variables can go in the same block. Because it
+comes after the theme's import, it can also override any theme variable, such as `--radius`.
+
+If the light `--tint-text` differs from `--tint`, set it again in the dark block (usually to
+`var(--tint)`), or dark mode inherits the light value.
+
+## Development
+
+```sh
+npm install
+npm run build   # shadcn build: registry.json and registry/ to public/r
+npm run check   # fails if the committed public/r is out of date
+npm test -- <path to an app repo>   # theme equivalence, see scripts/theme-equivalence.sh
+```
+
+`public/r` is committed: it's what the namespace URL serves.
