@@ -354,6 +354,42 @@
           "target": "components/app-header.tsx"
         }
       ]
+    },
+    {
+      "name": "tab-bar",
+      "type": "registry:block",
+      "title": "Tab bar",
+      "description": "Floating tab bar, bottom on touch and top with a mouse. Takes the app's tabs.",
+      "dependencies": [
+        "@hugeicons/react"
+      ],
+      "registryDependencies": [
+        "@ios/theme"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/blocks/tab-bar.tsx",
+          "type": "registry:component",
+          "target": "components/tab-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "page-shell",
+      "type": "registry:block",
+      "title": "Page shell",
+      "description": "Page content column that leaves room for the tab bar when given tabs.",
+      "registryDependencies": [
+        "@ios/theme",
+        "@ios/tab-bar"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/blocks/page-shell.tsx",
+          "type": "registry:component",
+          "target": "components/page-shell.tsx"
+        }
+      ]
     }
   ]
 }

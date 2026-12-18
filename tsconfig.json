@@ -12,6 +12,7 @@
     "jsx": "react-jsx",
     "paths": {
       "@/components/ui/*": ["./registry/ios/ui/*"],
+      "@/components/*": ["./registry/ios/blocks/*"],
       "@/lib/*": ["./registry/ios/lib/*"],
       "@/hooks/*": ["./registry/ios/hooks/*"]
     }
