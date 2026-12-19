@@ -30,6 +30,7 @@ function measure(
   return Object.entries(values).map(([label, [property, apple, known]]) => ({ id: `${name}: ${label}`, ...where, property, apple, known }))
 }
 
+const forms = { on: 'iphone', path: './forms/' } as const
 const controls = { on: 'iphone', path: './' } as const
 const openSheet = (page: Page) => page.getByRole('button', { name: 'New trip' }).click()
 const openDialog = (page: Page) => page.getByRole('button', { name: 'Open dialog' }).click()
@@ -42,6 +43,43 @@ const tint = { light: '#0088ff', dark: '#0091ff' }
 
 /** Apple's values, read from its library. Its 590 and 510 weights are 600 and 500 in CSS. */
 export const CHECKS: readonly AppleCheck[] = [
+  ...measure(
+    { name: 'Card', source: 'iOS 27.2, GroupBox', ...controls, target: '[data-slot=card]' },
+    { fill: ['background-color', { light: '#f2f2f7', dark: '#1c1c1e' }], inset: ['padding-top', '16px'], 'body size': ['font-size', '17px'], gap: ['row-gap', '2px'] }
+  ),
+  ...measure(
+    { name: 'Card heading', source: 'iOS 27.2, GroupBox', ...controls, target: '[data-slot=card-title]' },
+    { weight: ['font-weight', '600'], size: ['font-size', '17px'] }
+  ),
+  ...measure(
+    { name: 'List badge', source: 'iOS 27.2, List.badge', ...controls, target: '[data-testid=badge-default]' },
+    { size: ['font-size', '17px'], colour: ['color', { light: 'rgb(60 60 67 / 60%)', dark: 'rgb(235 235 245 / 60%)' }], fill: ['background-color', 'transparent'] }
+  ),
+  ...measure(
+    { name: 'Disclosure row', source: 'iOS 27.2, DisclosureGroup', ...controls, target: '[data-slot=collapsible-trigger]' },
+    { height: ['height', '52px'], inset: ['padding-left', '20px'], size: ['font-size', '17px'] }
+  ),
+  ...measure(
+    { name: 'Field row', source: 'iOS 27.2, Form with LabeledContent', ...forms, target: '[data-slot=field]:has(> #city)' },
+    { height: ['height', '52px'] }
+  ),
+  ...measure(
+    { name: 'Field label', source: 'iOS 27.2, LabeledContent', ...forms, target: '[for=city]' },
+    { size: ['font-size', '17px'], weight: ['font-weight', '400'] }
+  ),
+  ...measure(
+    { name: 'Field note', source: 'iOS 27.2, Section footer', ...forms, target: '[data-slot=field-description]' },
+    { size: ['font-size', '13px'] }
+  ),
+  ...measure(
+    { name: 'Editor row', source: 'iOS 27.2, TextEditor inside Form', ...forms, target: '[aria-label=Notes]' },
+    { height: ['height', '68px'], size: ['font-size', '17px'], 'line height': ['line-height', '22px'] }
+  ),
+  ...measure(
+    { name: 'Status message', source: 'Reference app, glass status overlay', on: 'iphone', path: './lists/',
+      prepare: (page) => page.getByRole('button', { name: 'Success' }).click(), target: '[data-sonner-toast]' },
+    { height: ['height', '52px'], inset: ['padding-left', '20px'] }
+  ),
   ...measure(
     { name: 'Large button', source: 'Buttons, Large', ...controls, target: '[data-testid=button-lg]' },
     { height: ['height', '50px'], 'text size': ['font-size', '17px'], 'text weight': ['font-weight', '400'] }
@@ -178,7 +216,7 @@ export const CHECKS: readonly AppleCheck[] = [
     { colour: ['background-color', { light: '#ff8d28', dark: '#ff9230' }] }
   ),
   ...measure(
-    { name: 'Control outline', source: 'iOS 27.2, UIColor.separator', on: 'iphone', path: './forms/', target: '#city' },
+    { name: 'Control outline', source: 'iOS 27.2, UIColor.separator', on: 'iphone', path: './forms/', target: '#arrival' },
     { colour: ['border-top-color', { light: 'rgb(60 60 67 / 12%)', dark: 'rgb(84 84 88 / 50%)' }] }
   ),
   ...measure(
@@ -245,7 +283,8 @@ ${rows.join('\n')}` : 'No known differences in the measured properties.'}
   app, not the component.
 - Swipe release thresholds approximate slow drags. Velocity, spring timing and interruption are not measured.
 - A select's open menu, because the phone draws it.
-- \`card\`, \`collapsible\`, \`badge\`, \`textarea\`, \`label\`, \`field\` and \`sonner\`, which have no page in the library.
+- Extra badge styles, card accessories and validation messages are web extensions.
+- Sonner uses the reference app's glass status overlay. Its timing and stacking are specific to Sonner.
 - Desktop sizes, apart from the tab bar's.
 
 ## What a web page can't copy

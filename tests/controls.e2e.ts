@@ -54,3 +54,18 @@ test('the collapsible opens and closes', async ({ page }) => {
   await trigger.click()
   await expect(page.getByTestId('collapsible-content')).toBeHidden()
 })
+
+test('a disclosure can reverse from the keyboard and respects Reduce Motion', async ({ page }) => {
+  const trigger = page.getByRole('button', { name: 'More details' })
+  const panel = page.getByTestId('collapsible-content')
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Space')
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(panel).toBeHidden()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await trigger.click()
+  await expect(panel).toHaveCSS('transition-duration', '0s')
+  await expect(panel).toBeVisible()
+})

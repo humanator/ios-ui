@@ -79,6 +79,45 @@ test('the touch alert blurs the backdrop under a translucent fill', async ({ pag
   }
 })
 
+test('touch editors and menu pickers match the iOS 27.2 row insets', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch layout only')
+  for (const control of ['Notes', 'Locked notes', 'Short notes', 'Transport', 'Seat']) {
+    const field = page.getByLabel(control, { exact: true })
+    const layout = await field.evaluate(el => {
+      const editor = el.tagName === 'TEXTAREA'
+      const row = editor ? el : el.closest('[data-slot=select-container]')!.parentElement!
+      const group = row.parentElement!
+      const box = el.getBoundingClientRect()
+      const style = getComputedStyle(el)
+      return {
+        start: box.left - group.getBoundingClientRect().left + parseFloat(style.paddingLeft),
+        top: editor ? parseFloat(style.paddingTop) : box.top - row.getBoundingClientRect().top,
+        height: row.clientHeight,
+      }
+    })
+    if (control === 'Transport' || control === 'Seat') {
+      expect(layout).toEqual({ start: 32, top: 10, height: 64 })
+    } else {
+      expect(layout).toEqual({ start: 25, top: 22, height: 68 })
+    }
+  }
+})
+
+test('touch validation stays inside the editor and picker arrows follow the value', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch layout only')
+  const invalid = page.getByLabel('Short notes')
+  await expect(invalid).toHaveAttribute('aria-invalid', 'true')
+  await expect(invalid).not.toHaveCSS('box-shadow', /0px 0px 0px 2px/)
+  const picker = page.getByLabel('Transport')
+  const arrows = picker.locator('..').locator('svg')
+  for (const value of ['Car', 'Plane']) {
+    await picker.selectOption(value)
+    const control = (await picker.boundingBox())!
+    const icon = (await arrows.boundingBox())!
+    expect(Math.abs(control.x + control.width - icon.x - icon.width)).toBeLessThan(1)
+  }
+})
+
 test('a menu selection updates both the standalone control and the sheet value', async ({ page }) => {
   const transport = page.getByLabel('Transport')
   await transport.selectOption('Plane')
@@ -87,4 +126,12 @@ test('a menu selection updates both the standalone control and the sheet value',
   const type = page.getByRole('dialog').getByLabel('Type', { exact: true })
   await type.selectOption('Holiday')
   await expect(type).toHaveValue('Holiday')
+})
+
+test('notes grow with their contents and locked notes stay disabled', async ({ page }) => {
+  const notes = page.getByRole('textbox', { name: 'Notes', exact: true })
+  const initial = (await notes.boundingBox())!.height
+  await notes.fill('Passport\nTickets\nCharger\nHeadphones\nUmbrella')
+  await expect.poll(async () => (await notes.boundingBox())!.height).toBeGreaterThan(initial)
+  await expect(page.getByLabel('Locked notes')).toBeDisabled()
 })

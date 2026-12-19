@@ -1,4 +1,4 @@
-import { Add01Icon, ArrowDown01Icon, Delete02Icon, SourceCodeIcon, Tick02Icon } from '@hugeicons/core-free-icons'
+import { Add01Icon, Delete02Icon, SourceCodeIcon, Tick02Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { DemoPage } from '@demo/demo-page'
 import { Example } from '@demo/example'
@@ -7,6 +7,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { GroupedList, GroupedRow } from '@/components/ui/grouped-list'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 
@@ -96,13 +97,21 @@ export default function ControlsPage() {
       </Example>
 
       <Example title="Badge" items="badge">
+        <GroupedList>
+          <GroupedRow className="flex min-h-13 items-center justify-between px-5 text-[1.0625rem]">
+            Packing <Badge data-testid="badge-default">4</Badge>
+          </GroupedRow>
+          <GroupedRow className="flex min-h-13 items-center justify-between px-5 text-[1.0625rem]">
+            Status <Badge>Packed</Badge>
+          </GroupedRow>
+        </GroupedList>
         <div className={row}>
-          {variants.map(([variant, label]) => (
+          {variants.slice(1).map(([variant, label]) => (
             <Badge key={variant} variant={variant} data-testid={`badge-${variant}`}>
               {label}
             </Badge>
           ))}
-          <Badge>
+          <Badge variant="secondary">
             <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} data-icon="inline-start" />
             Packed
           </Badge>
@@ -161,13 +170,10 @@ export default function ControlsPage() {
       </Example>
 
       <Example title="Collapsible" items="collapsible">
-        <Collapsible className={panel}>
-          <CollapsibleTrigger render={<Button variant="ghost" />}>
-            More details
-            <HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={2} data-icon="inline-end" />
-          </CollapsibleTrigger>
+        <Collapsible>
+          <CollapsibleTrigger>More details</CollapsibleTrigger>
           <CollapsibleContent data-testid="collapsible-content">
-            <p className="px-4 pt-2 desktop:px-2">Liquids go in a clear bag, in containers of up to 100 ml.</p>
+            <p>Liquids go in a clear bag, in containers of up to 100 ml.</p>
           </CollapsibleContent>
         </Collapsible>
       </Example>
