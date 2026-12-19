@@ -79,6 +79,21 @@ test('the touch alert blurs the backdrop under a translucent fill', async ({ pag
   }
 })
 
+test('touch validation stays inside the editor and picker arrows follow the value', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch layout only')
+  const invalid = page.getByLabel('Short notes')
+  await expect(invalid).toHaveAttribute('aria-invalid', 'true')
+  await expect(invalid).not.toHaveCSS('box-shadow', /0px 0px 0px 2px/)
+  const picker = page.getByLabel('Transport')
+  const arrows = picker.locator('..').locator('svg')
+  for (const value of ['Car', 'Plane']) {
+    await picker.selectOption(value)
+    const control = (await picker.boundingBox())!
+    const icon = (await arrows.boundingBox())!
+    expect(Math.abs(control.x + control.width - icon.x - icon.width)).toBeLessThan(1)
+  }
+})
+
 test('a menu selection updates both the standalone control and the sheet value', async ({ page }) => {
   const transport = page.getByLabel('Transport')
   await transport.selectOption('Plane')

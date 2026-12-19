@@ -97,7 +97,7 @@ export default function FormsPage() {
       </Example>
 
       <Example title="Textarea" items="textarea">
-        <div className="flex flex-col gap-4 rounded-group bg-card p-4 touch:gap-0 touch:divide-y touch:divide-border touch:py-0">
+        <div className="flex flex-col gap-4 rounded-group bg-card p-4 touch:gap-0 touch:[&>*:not(:last-child)]:shadow-[inset_0_-1px_var(--border)] touch:py-0">
           <Textarea aria-label="Notes" placeholder="Grows as you type" />
           <Textarea aria-label="Locked notes" disabled defaultValue="Disabled" />
           <Textarea aria-label="Short notes" aria-invalid defaultValue="Invalid" />
