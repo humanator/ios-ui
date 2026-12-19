@@ -8,14 +8,20 @@ describe('swipeOutcome', () => {
     [0, 'closed'],
     [20, 'closed'],
     [21, 'lead-open'],
-    [255, 'lead-open'],
-    [256, 'lead-run'],
+    [210, 'lead-open'],
+    [225, 'lead-run'],
     [-20, 'closed'],
     [-21, 'trail-open'],
     [-255, 'trail-open'],
     [-256, 'trail-run'],
   ])('a row let go at %ipx is %s', (dx, outcome) => {
     expect(swipeOutcome(dx, both)).toBe(outcome)
+  })
+
+  it('requires both sufficient travel and a release near the leading edge for Delete', () => {
+    expect(swipeOutcome(-190, both, 370, { releaseX: -6 })).toBe('trail-open')
+    expect(swipeOutcome(-260, both, 370, { releaseX: 24 })).toBe('trail-run')
+    expect(swipeOutcome(-290, both, 370, { releaseX: 45 })).toBe('trail-open')
   })
 
   it('scales the commit distance down for narrower rows', () => {

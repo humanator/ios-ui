@@ -14,7 +14,7 @@ const row = 'flex min-h-13 items-center px-4 py-2'
 
 export default function ListsPage() {
   return (
-    <DemoPage title="Lists" subtitle="On a phone, swipe a row left or right" current="/lists">
+    <DemoPage title="Lists" subtitle="On a phone, swipe a row left or right">
       <Example title="Packing" items="grouped-list swipe-row swipe sonner">
         <PackingList />
       </Example>

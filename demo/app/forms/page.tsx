@@ -24,13 +24,13 @@ const panel = 'rounded-group bg-card p-4'
 
 export default function FormsPage() {
   return (
-    <DemoPage title="Forms" current="/forms">
+    <DemoPage title="Forms">
       <Example title="Form sheet" items="form-sheet">
         <TripForm />
       </Example>
 
       <Example title="Dialog" items="dialog">
-        <Dialog>
+        <Dialog disablePointerDismissal>
           <DialogTrigger render={<Button variant="outline" className="self-start" />}>Open dialog</DialogTrigger>
           <DialogContent showCloseButton={false}>
             <DialogHeader>
@@ -53,8 +53,8 @@ export default function FormsPage() {
           </Field>
           <Field orientation="responsive">
             <FieldLabel htmlFor="nights">Nights</FieldLabel>
-            <Input id="nights" inputMode="numeric" defaultValue="2" />
-            <FieldDescription>Count the nights, not the days.</FieldDescription>
+            <Input id="nights" aria-describedby="nights-help" inputMode="numeric" defaultValue="2" />
+            <FieldDescription id="nights-help">Count the nights, not the days.</FieldDescription>
           </Field>
           <Field orientation="responsive" data-disabled="true">
             <FieldLabel htmlFor="booking">Booking number</FieldLabel>
@@ -62,8 +62,8 @@ export default function FormsPage() {
           </Field>
           <Field orientation="responsive" data-invalid="true">
             <FieldLabel htmlFor="email">Email</FieldLabel>
-            <Input id="email" type="email" aria-invalid defaultValue="not an address" />
-            <FieldError>Enter an email address</FieldError>
+            <Input id="email" type="email" aria-describedby="email-error" aria-invalid defaultValue="not an address" />
+            <FieldError id="email-error">Enter an email address</FieldError>
           </Field>
           <Field>
             <FieldLabel htmlFor="arrival">

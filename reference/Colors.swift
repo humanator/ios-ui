@@ -1,4 +1,11 @@
 import UIKit
+
+// Report actual settings separately from the simulated colour traits below.
+print("Reduce Motion", UIAccessibility.isReduceMotionEnabled)
+print("Reduce Transparency", UIAccessibility.isReduceTransparencyEnabled)
+print("Increase Contrast", UIAccessibility.isDarkerSystemColorsEnabled)
+print("Body size", UIFont.preferredFont(forTextStyle: .body).pointSize)
+
 let colors: [(String, UIColor)] = [
     ("red", .systemRed), ("orange", .systemOrange), ("blue", .systemBlue),
     ("secondary", .secondaryLabel), ("placeholder", .placeholderText),

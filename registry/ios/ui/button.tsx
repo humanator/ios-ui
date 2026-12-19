@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
   [
-    "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none desktop:disabled:opacity-50",
+    "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 desktop:active:not-aria-[haspopup]:translate-y-px touch:active:opacity-60 touch:active:duration-0 motion-reduce:transition-none disabled:pointer-events-none desktop:disabled:opacity-50",
     "touch:rounded-full touch:max-w-full touch:whitespace-normal touch:font-normal",
-    "touch:disabled:bg-[rgb(118_118_128/12%)] touch:disabled:text-[rgb(60_60_67/30%)] touch:dark:disabled:bg-[rgb(118_118_128/24%)] touch:dark:disabled:text-[rgb(235_235_245/30%)]",
+    "touch:disabled:bg-[rgb(118_118_128/16%)] touch:disabled:text-[rgb(60_60_67/22%)] touch:dark:disabled:bg-[rgb(118_118_128/32%)] touch:dark:disabled:text-[rgb(235_235_245/22%)]",
     "aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   ],
   {
@@ -16,7 +16,7 @@ const buttonVariants = cva(
         outline:
           "border-border hover:bg-input/50 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-input/30",
         secondary:
-          "bg-secondary touch:bg-[rgb(118_118_128/12%)] touch:dark:bg-[rgb(118_118_128/24%)] text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "bg-secondary touch:bg-[rgb(118_118_128/16%)] touch:dark:bg-[rgb(118_118_128/32%)] text-secondary-foreground touch:text-primary hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
@@ -25,7 +25,7 @@ const buttonVariants = cva(
       },
       size: {
         default:
-          "h-11 gap-1.5 px-4 text-sm has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 [&_svg:not([class*='size-'])]:size-4 desktop:h-7 desktop:gap-1 desktop:px-2 desktop:text-xs/relaxed desktop:has-data-[icon=inline-end]:pr-1.5 desktop:has-data-[icon=inline-start]:pl-1.5 desktop:[&_svg:not([class*='size-'])]:size-3.5",
+          "h-auto min-h-[3.125rem] gap-1.5 px-5 text-[1.0625rem]/[1.375rem] desktop:min-h-0 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 [&_svg:not([class*='size-'])]:size-4 desktop:h-7 desktop:gap-1 desktop:px-2 desktop:text-xs/relaxed desktop:has-data-[icon=inline-end]:pr-1.5 desktop:has-data-[icon=inline-start]:pl-1.5 desktop:[&_svg:not([class*='size-'])]:size-3.5",
         xs: "h-5 gap-1 rounded-sm px-2 text-[0.625rem] touch:h-auto touch:min-h-[1.75rem] touch:px-[0.625rem] touch:text-[0.9375rem]/[1.25rem] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-2.5",
         sm: "h-auto min-h-[2.125rem] gap-1 px-3.5 text-[0.9375rem]/[1.25rem] desktop:min-h-0 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-4 desktop:h-6 desktop:px-2 desktop:text-xs/relaxed desktop:has-data-[icon=inline-end]:pr-1.5 desktop:has-data-[icon=inline-start]:pl-1.5 desktop:[&_svg:not([class*='size-'])]:size-3",
         lg: "h-auto min-h-[3.125rem] gap-2 px-5 text-[1.0625rem]/[1.375rem] desktop:min-h-0 has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4 [&_svg:not([class*='size-'])]:size-5 desktop:h-8 desktop:gap-1 desktop:px-2.5 desktop:text-xs/relaxed desktop:has-data-[icon=inline-end]:pr-2 desktop:has-data-[icon=inline-start]:pl-2 desktop:[&_svg:not([class*='size-'])]:size-4",

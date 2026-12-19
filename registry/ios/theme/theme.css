@@ -26,7 +26,7 @@
   --primary-foreground: var(--tint-foreground, #fff);
   /* The selected tab's label, on its grey pill. */
   --tab-text: var(--tint-text, var(--primary));
-  --tab-selected: #ededed;
+  --tab-selected: rgb(0 0 0 / 6%);
   /* Sheets: the panel, the cards on it, its drag handle, and the dimming behind. */
   --sheet: #f2f2f7;
   --sheet-card: #fff;
@@ -83,7 +83,7 @@
     --primary: var(--tint, #0091ff);
     --primary-foreground: var(--tint-foreground, #fff);
     --tab-text: var(--tint-text, var(--primary));
-    --tab-selected: rgb(255 255 255 / 12%);
+    --tab-selected: rgb(0 0 0 / 55%);
     --sheet: #1c1c1e;
     --sheet-card: #2c2c2e;
     --grabber: #555;
@@ -158,6 +158,11 @@
   --color-grabber: var(--grabber);
   --color-overlay: var(--overlay);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  /* iOS 27.2 DisclosureGroup, sampled at 16–50ms intervals over 320ms. */
+  --ease-disclosure: linear(0, .04 5%, .15 10%, .35 16%, .58 27%, .67 32%, .81 43%, .91 58%, .96 73%, 1);
+  /* The disclosure chevron trails the rows. The status overlay settles more slowly. */
+  --ease-chevron: linear(0, .02 10%, .18 17%, .37 29%, .59 43%, .75 57%, .86 80%, 1);
+  --ease-status: linear(0, .08 6%, .25 12%, .54 24%, .74 36%, .87 48%, .94 60%, .985 80%, 1);
   --radius-group: 26px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);

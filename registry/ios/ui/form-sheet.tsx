@@ -31,9 +31,10 @@ export function FormSheet({ open, onOpenChange, children }: { open: boolean; onO
     <Drawer.Root open={open} onOpenChange={onOpenChange}>
       <Drawer.VirtualKeyboardProvider>
         <Drawer.Portal>
-          <Drawer.Backdrop className="fixed inset-0 z-50 min-h-dvh bg-overlay opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-450 ease-sheet data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:opacity-0 data-swiping:duration-0" />
+          <Drawer.Backdrop className="fixed inset-0 z-50 min-h-dvh bg-overlay opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-450 ease-sheet data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:opacity-0 data-swiping:duration-0 motion-reduce:transition-none" />
           <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center px-1.5 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-1.5">
-            <Drawer.Popup className="flex max-h-full w-full max-w-xl translate-y-(--drawer-swipe-movement-y) flex-col overflow-hidden rounded-t-[34px] rounded-b-[58px] bg-sheet text-foreground shadow-[0_8px_40px_rgb(0_0_0/12%)] transition-transform duration-450 ease-sheet outline-none data-ending-style:translate-y-[calc(100%+0.75rem)] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:translate-y-[calc(100%+0.75rem)] data-swiping:duration-0 data-swiping:select-none motion-reduce:transition-none">
+            {/* Base UI applies the live transform, including the offset of an interrupted return. */}
+          <Drawer.Popup className="flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-t-[34px] rounded-b-[58px] alert-glass text-foreground shadow-[0_8px_40px_rgb(0_0_0/12%)] transition-transform duration-450 ease-sheet outline-none data-ending-style:transform-[translateY(calc(100%+0.75rem))] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:transform-[translateY(calc(100%+0.75rem))] data-swiping:duration-0 data-swiping:select-none motion-reduce:transition-none">
               {children}
             </Drawer.Popup>
           </Drawer.Viewport>
@@ -95,19 +96,19 @@ export function FormSheetBody({
   const round = 'grid size-[44px] place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 [&_svg]:size-[20px]'
   return (
     <>
-      <div className="shrink-0 px-4 pt-[5px] pb-2.5">
-        <div className="mx-auto mb-1.5 h-[5px] w-9 rounded-full bg-grabber" />
+      <div className="shrink-0 px-[16px] pt-[5px] pb-2.5">
+        <div className="mx-auto mb-1.5 h-[5px] w-[58px] rounded-full bg-grabber" />
         <div className="grid grid-cols-[44px_1fr_44px] items-center gap-2 text-center">
           <Drawer.Close aria-label="Cancel" className={cn(round, 'bg-secondary text-muted-foreground')}>
             <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2.5} />
           </Drawer.Close>
-          <Drawer.Title className="text-[1.0625rem]/[1.375rem] font-semibold">{title}</Drawer.Title>
+          <Drawer.Title className="text-[min(1.0625rem,20px)]/[1.3] font-semibold">{title}</Drawer.Title>
           <button type="submit" form={formId} disabled={submitDisabled} aria-label={submitLabel} className={cn(round, 'bg-primary text-primary-foreground')}>
             <HugeiconsIcon icon={Tick02Icon} strokeWidth={2.5} />
           </button>
         </div>
       </div>
-      <Drawer.Content className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-8">
+      <Drawer.Content className="min-h-0 overflow-y-auto overscroll-contain px-[16px] pb-8">
         {description && <Drawer.Description className="px-4 pb-3 text-[0.8125rem]/[1.125rem] text-muted-foreground">{description}</Drawer.Description>}
         <form {...form('flex flex-col gap-5')}>
           {children}
@@ -123,7 +124,7 @@ export function FieldGroup({ children, className }: { children: ReactNode; class
   return (
     <div
       className={cn(
-        'flex flex-col touch:[&>*:not(:last-child)]:shadow-[inset_0_-1px_var(--border)] overflow-hidden rounded-group bg-sheet-card px-4 desktop:gap-4 desktop:overflow-visible desktop:rounded-none desktop:bg-transparent desktop:px-0',
+        'flex flex-col touch:[&>*:not(:last-child)]:shadow-[inset_0_-1px_var(--border)] @container/sheet-fields overflow-hidden rounded-group bg-sheet-card px-[16px] desktop:gap-4 desktop:overflow-visible desktop:rounded-none desktop:bg-transparent desktop:px-0',
         className
       )}
     >
@@ -142,7 +143,7 @@ export function FieldRow({ label, htmlFor, stacked, children }: { label: string;
         'touch:[&_[data-slot=native-select]]:text-foreground',
         'touch:**:data-[slot=textarea]:border-0 touch:**:data-[slot=textarea]:bg-transparent touch:**:data-[slot=textarea]:p-0 touch:**:data-[slot=textarea]:text-[1.0625rem] touch:**:data-[slot=textarea]:ring-0',
         stacked ? 'flex-col gap-1 py-3' : // At large text sizes the control wraps under its label.
-            'flex-wrap items-center touch:py-1 touch:**:data-[slot=input]:flex-[1_1_9rem] touch:**:data-[slot=input]:text-right touch:**:data-[slot=select-container]:ml-auto touch:**:data-[slot=select-container]:justify-end desktop:flex-nowrap desktop:items-stretch'
+            'flex-wrap items-center touch:py-1 touch:**:data-[slot=input]:flex-[1_1_9rem] touch:**:data-[slot=input]:text-right touch:@min-[14rem]/sheet-fields:**:data-[slot=select-container]:ml-auto touch:@max-[14rem]/sheet-fields:[&>label]:w-full desktop:flex-nowrap desktop:items-stretch'
       )}
     >
       <label htmlFor={htmlFor} className="shrink-0 desktop:text-xs/relaxed desktop:font-medium">

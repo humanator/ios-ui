@@ -40,7 +40,6 @@ export default function ControlsPage() {
   return (
     <DemoPage
       title="Controls"
-      current="/"
       action={
         <a
           href="https://github.com/humanator/ios-ui"

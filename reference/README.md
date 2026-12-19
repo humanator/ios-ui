@@ -29,10 +29,43 @@ The following observations take precedence over the older Figma kit.
   including 12pt inside the picker. The form sheet row is 52pt before sheet scaling.
 - On a 370pt wide, 52pt tall row, the Delete action is an 87 × 44pt horizontal pill.
   Packed is 92 × 44pt. Both have roughly 10pt of space on each side.
-- With XCUITest, press for 0.08s and drag left at 270pt/s. Hold for 0.25s before release.
-  A 15pt drag closed, 25–250pt samples opened the action and 260pt deleted the row.
-  The web implementation interpolates those boundaries. Faster releases, different row
-  widths and spring timing have not been calibrated.
+## Swipe actions
+
+On the iPhone 17 simulator, press a packing row for 0.08s with XCUITest.
+Drag at 270pt/s and hold for 0.25s, then repeat at 1500pt/s with no hold.
+Start 35pt inside the edge opposite the direction of travel. The two speeds
+gave the same results below. Each pair shows the distance that left the
+action open followed by the distance that ran it, in points. To reproduce
+the narrower rows, add 25pt or 50pt of horizontal padding to the List and
+read the actual cell frame after the system adjusts the margins.
+
+| Row width | Right to pack | Left to delete |
+| --- | --- | --- |
+| 370 | 204 / 224 | 290 / 334 |
+| 336 | 184 / 204 | 241 / 266 |
+| 286 | 155 / 175 | 207 / 232 |
+
+- In both directions, 15pt stayed closed and 25pt opened. From an open
+  row, reversing 15pt kept it open and 25pt closed it.
+- The start point matters. On the 370pt row in dark mode, starting at
+  screen x=300, 250pt left opened and 260pt deleted at 270 and 900pt/s.
+  At 1800pt/s, 260pt opened once and deleted on three repeats. 270pt deleted.
+  From x=200 even 190pt left only opened. From x=102, 210pt right opened
+  and 225pt packed at all three speeds. The web uses distance and the
+  release position for Delete. The samples don't establish a reliable
+  velocity adjustment. Widths beyond this range are extrapolations.
+- Sampling the native label's presentation layer with CADisplayLink gave
+  roughly 36% of the settling distance at 100ms, 72% at 200ms, and 96%
+  at 400ms. Motion settled by about 700ms. CSS interpolates this curve.
+  A new drag picks up the visible position. It doesn't inherit spring
+  velocity or reproduce the native tracking lag during fast drags.
+- Simulator Safari in both appearances passed the 15/25pt reveal check,
+  25pt reverse close, and 290/334pt Delete checks on the 370pt row.
+  WebKit tests also cover the narrower widths, reversal before release,
+  interruption, duplicate release and pointer cancellation. A 70pt left swipe
+  over 220ms followed 75ms later by a 70pt right swipe over 250ms closed
+  Passport without deleting it in native and Safari. A system-generated
+  pointer cancellation is distinct from this reversal.
 
 ## Component matches
 
@@ -43,8 +76,147 @@ to start with the disclosure open. Compare with Controls, Forms and Lists in Saf
 | --- | --- | --- |
 | Card | SwiftUI `GroupBox` | Standard title, body, 16pt inset and system fill. On a grouped light background the fill blends into the page. |
 | Badge | `List` row with `.badge` | The default count or status uses trailing secondary text. Coloured variants remain available. |
-| Collapsible | `DisclosureGroup` inside a form | Full-width 52pt trigger with a chevron and indented content. Timing is approximate. |
+| Collapsible | `DisclosureGroup` inside a form | Full-width 52pt trigger with a chevron and indented content. See the measured row and chevron curves below. |
 | Field | `Form` section and `LabeledContent` | Use `FieldGroup inset` and responsive rows for inline values. Vertical layouts and validation remain available. |
 | Label | Form row title | Body typography for the label, footnote typography for supporting text. |
 | Textarea | `TextEditor` in a form row | The row starts at 68pt. The web editor grows with its contents. |
 | Sonner | SwiftUI status overlay with `.glassEffect()` | Tap Save to show it and Undo to dismiss. This is an app composition. Sonner provides queueing, dismissal and timing. |
+
+## Repeatable visual checks
+
+On a dedicated portrait iPhone 17 simulator running iOS 27.2, use Safari at
+100% zoom with the bottom address bar expanded and default demo tint.
+Start the demo with `npm run demo`. From the repository root, run the following
+with a fresh absolute output directory and Python 3 with Pillow installed.
+
+```sh
+reference/capture.sh "$UDID" /tmp/ios-candidate
+python3 reference/compare.py /tmp/ios-candidate
+```
+
+The capture sets Large (default) text and standard contrast, takes light and
+dark screenshots, and restores the previous settings on exit. It launches
+Components with City empty and the disclosure closed, then the native Forms
+tab over black, then Safari Forms at the top with City empty. The native
+and Safari backgrounds and icons differ. Compare each implementation with
+its own baseline, then inspect the paired crops for alignment and material.
+Check the full captures for load errors or unexpected Safari chrome first.
+
+The comparison ignores intensity differences up to 16/255 and fails if
+more than 0.5% of a region changes. Inspect the candidate's `*-diff.png`
+alongside the baseline before running `python3 reference/compare.py
+/tmp/ios-candidate --refresh`. Review all eight replacements in the diff.
+Two runs matched. Moving the Safari City crop down one point changed 5.22%
+in light mode and 5.43% in dark mode.
+
+## Motion and accessibility observations
+
+Compared on a portrait iPhone 17 simulator running iOS 27.2. Use the same
+simulator for both implementations. Record with `xcrun simctl io "$UDID"
+recordVideo motion.mov` and stop with Control-C. Use frame timestamps,
+since simulator video has a variable frame rate. On the web, sample the
+bounding rect, opacity and computed rotation with requestAnimationFrame.
+
+### Disclosure and status overlay
+
+Open Components and tap More details. Track the Save label below the group
+and the two arms of the chevron. The two-line panel moves Save by 72pt.
+These are approximate samples from the first visible change.
+
+| Elapsed | Native expansion | Native collapse distance | Chevron turn on opening |
+| --- | ---: | ---: | ---: |
+| 50ms | 25pt | 25pt | 15° |
+| 100ms | 48pt | 48pt | 33° |
+| 200ms | 68pt | 67pt | 65–72° |
+| 350ms | 72pt | 72pt | 90° |
+
+Safari measured 48pt and 34° at 106ms after the change. The regression
+checks allow 4pt for movement and 8° for the small rasterized chevron.
+The rows and chevron have separate curves. CSS reversal keeps position
+but cannot carry the native spring's velocity.
+
+Tap Save, then Undo. Native Undo moved up about 66pt from its first
+legible frame, within 1pt of rest by about 450ms. Entry was roughly
+45%, 80% and 94% complete at 100, 200 and 300ms. Safari had covered
+82% at 101ms before calibration and 46% at 107ms afterward. Undo moved
+down about 65pt over 230ms before fading from view. Sonner unmounts a
+dismissed message after 200ms, so the web exit ends then. Its travel
+is one toast height, 52pt for a single line. The native status overlay
+is an app composition. It still moved under Reduce Motion. Sonner skips
+motion under that preference, including on the stacked messages that
+have no native equivalent.
+
+### Sheet, alert and keyboard
+
+Press the centre of the New trip toolbar for 80ms, then drag down.
+The following results agreed between SwiftUI and Safari. The distances
+bracket the tested outcomes, not exact thresholds.
+
+| Velocity | Hold before release | Drag distances | Result |
+| --- | --- | --- | --- |
+| 270pt/s | 250ms | 45, 90, 160, 220pt | Returned to rest |
+| 1500pt/s | none | 80, 160pt | Dismissed |
+
+For an interrupted return, drag 150pt over 650ms. Start a second 70pt
+drag 75ms later, 105pt below the original point. Use a continuous input
+batch because XCUITest waits for idle between gestures. The native title
+reversed from y=454pt with a resting y=445pt. Safari reversed from
+y=367pt with a resting y=355pt. Both settled again without dismissal.
+The web uses Base UI's transform alone. Applying its CSS displacement
+as well had moved the sheet 258pt for a 140pt drag.
+
+The native grabber was 58pt wide. The alert measured 320 × 152pt with
+140 × 48pt actions, an 8pt gap and about 20% dimming. It opened from
+about 116% scale over 250ms and faded out without shrinking.
+
+Type Coast in Name, then change Type to Holiday. Both retained both
+values. SwiftUI kept the keyboard and caret in Name throughout. Safari
+dismissed the keyboard to show its system select menu. Tapping Notes
+brought it back and scrolled the editor above it. The page cannot
+control the system menu or keep its keyboard open.
+
+### Navigation and buttons
+
+Launch with `-navigation`. With the subtitle, a one-point sweep in both
+directions showed the large title at 71pt and the compact title at 72pt.
+At rest, the large title and subtitle started at x=16pt, y=122.7pt and
+161pt. Their font sizes were 34pt and 11pt. The compact pair used 15pt
+and 12pt. A 30pt pull down moved the large pair down 30pt. Safari uses
+the measured switch point at default size and adjusts it for text height.
+Native scroll snapping and refraction are still approximations.
+
+Dragging Lists to Theme selected Theme. Releasing over Controls horizontally
+and 200pt above the bar still selected Controls. In Safari, suppressing
+default single-touch link handling avoided premature pointer cancellation.
+A 150ms press followed by a 500pt/s drag from Forms to Lists and a tap back
+passed in both appearances.
+
+Launch with `-controls`. Prominent button heights were 28, 34.3 and
+50.3pt. The packing symbol had a 25.7pt frame and a 22pt visible circle.
+Leaving Primary and releasing outside recorded no hit. Moving from
+(200,176) to (340,176) and back over 800ms recorded one hit.
+
+### Accessibility settings
+
+Check the first four lines of `reference/run.sh "$UDID" --colors`
+for UIKit's actual preferences and body size. Compare with Safari's
+`matchMedia` results after refreshing. Run the eight combinations of
+Reduce Motion, Reduce Transparency and Increase Contrast in both light
+and dark appearances. Use Settings → Accessibility → Motion and Display
+& Text Size. The screenshots in the default baseline directory are for
+standard settings only.
+
+| Setting | Native observation | Safari observation |
+| --- | --- | --- |
+| Reduce Motion | DisclosureGroup still moved 72pt in about 340ms, including with both other settings enabled. | The media query matched. Touch disclosure retains the native motion. Sheet, alert and toast transitions are suppressed. |
+| Reduce Transparency | The sheet became opaque independently of contrast. | The transparency query stayed false in all 16 captures. With contrast off the bar and sheet retained 14px and 24px blur. |
+| Increase Contrast | Stronger grabber and placeholder contrast. | The contrast query matched after refreshing, with opaque bar and sheet fills. Some first loads retained the previous value. Recheck after changing settings. |
+| All three | Opaque sheet, higher contrast and retained disclosure movement. | Motion and contrast matched, transparency stayed false. Both glass filters computed to none. |
+
+Large, XXXL and Accessibility Large produced body sizes of 17, 23 and
+33pt. Compared the light form and dark sheet with Increase Contrast off
+and on. The demo scales rems from the system body font. At 33pt the sheet
+keeps fixed insets, caps its title at 20px and places the picker below
+its label. Neither page nor sheet overflowed horizontally. The demo's
+extra description, Notes and Clear notes require more vertical space
+than the two-row reference, especially with Safari's larger toolbar.

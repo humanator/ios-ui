@@ -61,7 +61,7 @@ const fieldVariants = cva(
         horizontal:
           "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
         responsive:
-          "flex-col *:w-full touch:flex-row touch:flex-wrap touch:items-center touch:*:w-auto touch:*:data-[slot=input]:flex-[1_1_9rem] touch:*:data-[slot=input]:border-0 touch:*:data-[slot=input]:bg-transparent touch:*:data-[slot=input]:px-0 touch:*:data-[slot=input]:text-end touch:*:data-[slot=input]:text-[1.0625rem] touch:*:data-[slot=field-description]:w-full touch:*:data-[slot=field-error]:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+          "flex-col *:w-full touch:flex-row touch:flex-wrap touch:items-center touch:*:w-auto touch:*:data-[slot=input]:flex-[1_1_9rem] touch:*:data-[slot=input]:border-0 touch:*:data-[slot=input]:ring-0 touch:*:data-[slot=input]:bg-transparent touch:*:data-[slot=input]:px-0 touch:*:data-[slot=input]:text-end touch:*:data-[slot=input]:text-[1.0625rem] touch:*:data-[slot=field-description]:w-full touch:*:data-[slot=field-error]:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
       },
     },
     defaultVariants: {

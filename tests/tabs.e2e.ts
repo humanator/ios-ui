@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { swipe } from './touch'
 
 const tabs = [
   ['Controls', './'],
@@ -75,4 +76,68 @@ test('four tabs shrink equally inside the phone margins', async ({ page, isMobil
     expect(links[3].right).toBe(bar.x + bar.width - 4)
     for (const link of links) expect(link.width).toBeCloseTo(links[0].width, 1)
   }
+})
+
+test('a tab drag tracks horizontally and cancellation keeps the destination', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only')
+  await page.goto('./lists/')
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  const current = nav.locator('[aria-current=page]')
+  const pill = nav.locator('[data-slot=tab-selection]')
+  await swipe(nav.getByRole('link', { name: 'Lists' }), { dx: 170, cancel: true })
+  await expect(current).toHaveText('Lists')
+  await swipe(current, { dx: 170 })
+  await expect(current).toHaveText('Theme')
+  await swipe(current, { dx: -255, dy: -200 })
+  await expect(current).toHaveText('Controls')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Controls')
+  await expect.poll(async () => Math.abs((await pill.boundingBox())!.x - (await current.boundingBox())!.x)).toBeLessThan(1)
+})
+
+test('rapid selection interrupts the pill without changing the final destination', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only')
+  await page.goto('./')
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  for (const name of ['Theme', 'Lists', 'Forms']) {
+    await nav.getByRole('link', { name }).click()
+    await expect(nav.locator('[aria-current=page]')).toHaveText(name)
+  }
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Forms')
+  const x = (await nav.getByRole('link', { name: 'Forms' }).boundingBox())!.x
+  await expect.poll(async () => (await nav.locator('[data-slot=tab-selection]').boundingBox())!.x).toBeCloseTo(x, 0)
+})
+
+test('the title and subtitle collapse together and reverse at the same offset', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only')
+  await page.goto('./lists/')
+  const compact = page.locator('[data-slot=bar-title]').locator('..')
+  await expect(compact).toContainText('On a phone, swipe a row left or right')
+  const expanded = page.locator('header h1').locator('..')
+  for (const offset of [0, 20, 71, 72, 109, 72, 71, 20, 0]) {
+    await page.evaluate((y) => window.scrollTo(0, y), offset)
+    const progress = Number(offset >= 72)
+    await expect.poll(async () => compact.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeCloseTo(progress, 1)
+    await expect.poll(async () => expanded.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeCloseTo(1 - progress, 1)
+  }
+})
+
+test('a drag still selects the destination when pointerup targets the final link', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only')
+  await page.goto('./forms/')
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await nav.evaluate(el => {
+    const links = el.querySelectorAll('a')
+    function send(target: Element, type: string) {
+      const rect = target.getBoundingClientRect()
+      target.dispatchEvent(new PointerEvent(type, {
+        pointerType: 'touch', pointerId: 4, isPrimary: true, bubbles: true,
+        clientX: rect.x + rect.width / 2, clientY: rect.y + rect.height / 2,
+      }))
+    }
+    send(links[2], 'pointerdown')
+    send(links[1], 'pointermove')
+    send(links[1], 'pointerup')
+  })
+  await expect(nav.locator('[aria-current=page]')).toHaveText('Lists')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lists')
 })

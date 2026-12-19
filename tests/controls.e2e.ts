@@ -55,7 +55,7 @@ test('the collapsible opens and closes', async ({ page }) => {
   await expect(page.getByTestId('collapsible-content')).toBeHidden()
 })
 
-test('a disclosure can reverse from the keyboard and respects Reduce Motion', async ({ page }) => {
+test('a disclosure can reverse from the keyboard with the platform’s Reduce Motion behavior', async ({ page, isMobile }) => {
   const trigger = page.getByRole('button', { name: 'More details' })
   const panel = page.getByTestId('collapsible-content')
   await trigger.focus()
@@ -66,6 +66,85 @@ test('a disclosure can reverse from the keyboard and respects Reduce Motion', as
   await expect(panel).toBeHidden()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await trigger.click()
-  await expect(panel).toHaveCSS('transition-duration', '0s')
+  await expect(panel).toHaveCSS('transition-duration', isMobile ? '0.32s' : '0s')
   await expect(panel).toBeVisible()
+})
+
+test('disclosure moves the next row along the native collapse curve', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'iPhone motion reference')
+  const trigger = page.getByRole('button', { name: 'More details' })
+  const panel = page.getByTestId('collapsible-content')
+  await trigger.click()
+  await expect(panel).toHaveCSS('height', '72px')
+  const samples = await panel.evaluate(async (el) => {
+    const button = document.querySelector<HTMLElement>('[data-slot=collapsible-trigger]')!
+    const next = document.querySelector('[data-testid=separator]')!
+    const top = next.getBoundingClientRect().top
+    const started = new Promise<void>((resolve) => {
+      el.addEventListener('transitionrun', () => resolve(), { once: true })
+    })
+    button.click()
+    await started
+    const animation = el.getAnimations().find(a => a instanceof CSSTransition && a.transitionProperty === 'height')!
+    animation.pause()
+    const frames = [50, 100, 200, 310].map(ms => {
+      animation.currentTime = ms
+      return [el.getBoundingClientRect().height, top - next.getBoundingClientRect().top]
+    })
+    animation.play()
+    return frames
+  })
+  for (const [i, [height, movement]] of samples.entries()) {
+    expect(Math.abs(movement - [25, 48, 67, 72][i])).toBeLessThan(4)
+    expect(Math.abs(height + movement - 72)).toBeLessThan(1)
+  }
+  await expect(panel).toBeHidden()
+})
+
+test('releasing outside a button or checkbox cancels activation and allows a new press', async ({ page }) => {
+  for (const control of [page.getByTestId('button-default'), page.getByTestId('checkbox')]) {
+    await control.evaluate(el => {
+      el.addEventListener('click', () => el.setAttribute('data-activated', 'true'))
+      el.scrollIntoView({ block: 'center' })
+    })
+    const { x, y, width, height } = (await control.boundingBox())!
+    await page.mouse.move(x + width / 2, y + height / 2)
+    await page.mouse.down()
+    await page.mouse.move(x + width / 2, y + height + 70)
+    await page.mouse.up()
+    await expect(control).not.toHaveAttribute('data-activated', 'true')
+    if (await control.getAttribute('data-slot') === 'checkbox') await expect(control).not.toBeChecked()
+    await control.click()
+    await expect(control).toHaveAttribute('data-activated', 'true')
+  }
+})
+
+test('the disclosure chevron trails the expanding rows', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'iPhone disclosure')
+  const trigger = page.getByRole('button', { name: 'More details' })
+  await trigger.scrollIntoViewIfNeeded()
+  const angles = await trigger.evaluate(async button => {
+    const started = new Promise<void>(resolve => {
+      button.addEventListener('transitionrun', function start(event) {
+        if ((event as TransitionEvent).propertyName !== 'rotate') return
+        button.removeEventListener('transitionrun', start)
+        resolve()
+      })
+    })
+    ;(button as HTMLElement).click()
+    await started
+    const turn = button.getAnimations({ subtree: true }).find(a =>
+      a instanceof CSSTransition && a.transitionProperty === 'rotate'
+    )!
+    turn.pause()
+    const samples = [100, 200, 350].map(ms => {
+      turn.currentTime = ms
+      return parseFloat(getComputedStyle(button, '::after').rotate) - 45
+    })
+    turn.play()
+    return samples
+  })
+  for (const [i, expected] of [33, 68, 90].entries()) {
+    expect(Math.abs(angles[i] - expected)).toBeLessThan(8)
+  }
 })

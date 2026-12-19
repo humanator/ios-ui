@@ -48,7 +48,7 @@ const sizes = [
 
 export default function ThemePage() {
   return (
-    <DemoPage title="Theme" subtitle="Light and dark follow your device" current="/theme">
+    <DemoPage title="Theme" subtitle="Light and dark follow your device">
       <Example title="Tint" items="theme">
         <TintPicker />
       </Example>

@@ -5,10 +5,47 @@ import UIKit
 struct Reference: App {
     var body: some Scene {
         WindowGroup {
-            if CommandLine.arguments.contains("-components") {
+            if CommandLine.arguments.contains("-controls") {
+                ButtonReference()
+            } else if CommandLine.arguments.contains("-navigation") {
+                NavigationReference()
+            } else if CommandLine.arguments.contains("-components") {
                 NavigationStack { Components() }
             } else {
                 Controls()
+            }
+        }
+    }
+}
+
+struct NavigationReference: View {
+    @State private var selection = CommandLine.arguments.contains("-forms-tab") ? 2 : 1
+
+    var body: some View {
+        TabView(selection: $selection) {
+            Tab("Controls", systemImage: "slider.horizontal.3", value: 0) {
+                Color.white.ignoresSafeArea()
+            }
+            Tab("Lists", systemImage: "list.bullet", value: 1) {
+                NavigationStack {
+                    List(0..<50) { index in
+                        Text("Row \(index)")
+                    }
+                    .navigationTitle("Lists")
+                    .navigationSubtitle("On a phone, swipe a row left or right")
+                }
+            }
+            Tab("Forms", systemImage: "square.and.pencil", value: 2) {
+                Color.black.ignoresSafeArea()
+            }
+            Tab("Theme", systemImage: "paintpalette", value: 3) {
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(0..<80) { index in
+                            (index.isMultiple(of: 2) ? Color.blue : Color.orange).frame(height: 32)
+                        }
+                    }
+                }
             }
         }
     }
@@ -151,6 +188,30 @@ struct Components: View {
                 .padding()
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+        }
+    }
+}
+
+struct ButtonReference: View {
+    @State private var selection = Set<String>()
+    @State private var hits = 0
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Group {
+                Button("Extra small") { hits += 1 }.controlSize(.small)
+                Button("Small") { hits += 1 }.controlSize(.regular)
+                Button("Primary") { hits += 1 }.controlSize(.large)
+                Button("Large") { hits += 1 }.controlSize(.extraLarge)
+                Button("Disabled") {}.disabled(true).controlSize(.large)
+            }
+            .buttonStyle(.borderedProminent)
+            Button("Secondary") {}.buttonStyle(.bordered).controlSize(.large)
+            Text("Hits \(hits)")
+            List(["Window seat", "Unavailable"], id: \.self, selection: $selection) { item in
+                Text(item).disabled(item == "Unavailable")
+            }
+            .environment(\.editMode, .constant(.active))
         }
     }
 }

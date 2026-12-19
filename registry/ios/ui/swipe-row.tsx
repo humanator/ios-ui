@@ -18,8 +18,9 @@ const GUTTER = 10
 const DECIDES = 10
 /** Swipes that start this close to the screen's edge belong to the system's back gesture. */
 const EDGE = 24
-/** How long a row takes to slide back, in ms: its duration-300. */
-const SLIDE = 300
+// Sampled from the iOS 27.2 row's presentation layer at 50ms intervals.
+const SLIDE = 700
+const SETTLE = 'linear(0, .13, .36, .57, .72, .82, .89, .93, .96, .975, .985, .991, .995, .998, 1)'
 
 /**
  * iOS swipe actions: right for `lead`, left for `trail`. A short swipe leaves the round button showing and
@@ -27,7 +28,7 @@ const SLIDE = 300
  */
 export function SwipeRow({ lead, trail, children }: { lead?: SwipeAction; trail?: SwipeAction; children: ReactNode }) {
   const row = useRef<HTMLDivElement>(null)
-  const drag = useRef<{ x: number; y: number; from: number; swiping: boolean } | null>(null)
+  const drag = useRef<{ id: number; x: number; y: number; from: number; swiping: boolean } | null>(null)
   const swiped = useRef(false)
   const [dx, setDx] = useState(0)
   const [dragging, setDragging] = useState(false)
@@ -50,19 +51,21 @@ export function SwipeRow({ lead, trail, children }: { lead?: SwipeAction; trail?
     return () => clearTimeout(timer)
   }, [buttons, dragging, dx])
 
-  const offset = (e: PointerEvent) => {
-    const to = drag.current!.from + e.clientX - drag.current!.x
+  const offset = (d: NonNullable<typeof drag.current>, e: PointerEvent) => {
+    const to = d.from + e.clientX - d.x
     return (to > 0 && !lead) || (to < 0 && !trail) ? 0 : to
   }
 
   const start = (e: PointerEvent) => {
+    if (!e.isPrimary || drag.current) return
     swiped.current = false
     const atEdge = e.clientX < EDGE || e.clientX > window.innerWidth - EDGE
-    drag.current = e.pointerType === 'mouse' || !e.isPrimary || atEdge ? null : { x: e.clientX, y: e.clientY, from: dx, swiping: false }
+    if (e.pointerType === 'mouse' || atEdge) return
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: 0, swiping: false }
   }
   const move = (e: PointerEvent) => {
     const d = drag.current
-    if (!d || !e.isPrimary) return
+    if (!d || d.id !== e.pointerId) return
     if (!d.swiping) {
       const across = Math.abs(e.clientX - d.x)
       const along = Math.abs(e.clientY - d.y)
@@ -71,18 +74,24 @@ export function SwipeRow({ lead, trail, children }: { lead?: SwipeAction; trail?
         drag.current = null
         return
       }
+      // An interrupted spring can still be far from its target.
+      d.from = e.currentTarget.getBoundingClientRect().left - row.current!.getBoundingClientRect().left
       d.swiping = true
       swiped.current = true
       setDragging(true)
       setButtons(true)
     }
-    setDx(offset(e))
+    setDx(offset(d, e))
   }
   const end = (e: PointerEvent) => {
     const d = drag.current
-    if (!d || !e.isPrimary) return
+    if (!d || d.id !== e.pointerId) return
+    drag.current = null
     if (d.swiping) {
-      const outcome = e.type === 'pointerup' ? swipeOutcome(offset(e), has, row.current?.clientWidth) : 'closed'
+      const bounds = row.current!.getBoundingClientRect()
+      const outcome = e.type === 'pointerup'
+        ? swipeOutcome(offset(d, e), has, bounds.width, { from: d.from, releaseX: e.clientX - bounds.left })
+        : 'closed'
       setDragging(false)
       const side = outcome === 'lead-open' ? 'lead' : outcome === 'trail-open' ? 'trail' : null
       const button = side && row.current?.querySelector<HTMLElement>(`[data-action="${side}"]`)
@@ -90,7 +99,6 @@ export function SwipeRow({ lead, trail, children }: { lead?: SwipeAction; trail?
       if (outcome === 'lead-run') lead!.run()
       if (outcome === 'trail-run') trail!.run()
     }
-    drag.current = null
   }
 
   return (
@@ -99,9 +107,13 @@ export function SwipeRow({ lead, trail, children }: { lead?: SwipeAction; trail?
         className={cn(
           'relative z-1 touch-pan-y',
           dx !== 0 && 'overflow-hidden rounded-[34px] bg-swiped select-none',
-          !dragging && 'transition-[transform,border-radius,background-color] duration-300 ease-sheet motion-reduce:transition-none'
+          !dragging && 'transition-[transform,border-radius,background-color] motion-reduce:transition-none'
         )}
-        style={dx ? { transform: `translateX(${dx}px)` } : undefined}
+        style={{
+          transform: dx ? `translateX(${dx}px)` : undefined,
+          transitionDuration: dragging ? undefined : `${SLIDE}ms, 300ms, 300ms`,
+          transitionTimingFunction: SETTLE,
+        }}
         onPointerDown={start}
         onPointerMove={move}
         onPointerUp={end}
@@ -131,6 +143,7 @@ function SwipeButton({ action, shown, side, onRun }: { action?: SwipeAction; sho
       type="button"
       data-action={side}
       style={{ [side === 'lead' ? 'left' : 'right']: GUTTER }}
+      disabled={!shown}
       onClick={() => {
         onRun()
         action.run()

@@ -37,7 +37,7 @@ const openDialog = (page: Page) => page.getByRole('button', { name: 'Open dialog
 const swipeFirstRow = (page: Page) => swipe(page.getByTestId('packing-list').getByRole('listitem').first(), { dx: -100 })
 
 const sheet = { on: 'iphone', path: './forms/', prepare: openSheet, source: 'Sheets, Inspector' } as const
-const dialog = { on: 'iphone', path: './forms/', prepare: openDialog, source: 'Alerts' } as const
+const dialog = { on: 'iphone', path: './forms/', prepare: openDialog, source: 'iOS 27.2, SwiftUI alert' } as const
 const swiped = { on: 'iphone', path: './lists/', prepare: swipeFirstRow, source: 'iOS 27.2, SwiftUI List.swipeActions' } as const
 const tint = { light: '#0088ff', dark: '#0091ff' }
 
@@ -81,28 +81,28 @@ export const CHECKS: readonly AppleCheck[] = [
     { height: ['height', '52px'], inset: ['padding-left', '20px'] }
   ),
   ...measure(
-    { name: 'Large button', source: 'Buttons, Large', ...controls, target: '[data-testid=button-lg]' },
+    { name: 'Large button', source: 'iOS 27.2, Button, Large', ...controls, target: '[data-testid=button-lg]' },
     { height: ['height', '50px'], 'text size': ['font-size', '17px'], 'text weight': ['font-weight', '400'] }
   ),
   ...measure(
-    { name: 'Small button', source: 'Buttons, Medium', ...controls, target: '[data-testid=button-sm]' },
+    { name: 'Small button', source: 'iOS 27.2, Button, Medium', ...controls, target: '[data-testid=button-sm]' },
     { height: ['height', '34px'], 'text size': ['font-size', '15px'] }
   ),
-  ...measure({ name: 'Extra small button', source: 'Buttons, Small', ...controls, target: '[data-testid=button-xs]' }, { height: ['height', '28px'] }),
+  ...measure({ name: 'Extra small button', source: 'iOS 27.2, Button, Small', ...controls, target: '[data-testid=button-xs]' }, { height: ['height', '28px'] }),
   ...measure(
-    { name: 'Primary button', source: 'Buttons, Prominent', ...controls, target: '[data-testid=button-default]' },
-    { background: ['background-color', tint], text: ['color', '#fff'] }
+    { name: 'Primary button', source: 'iOS 27.2, Button, Prominent', ...controls, target: '[data-testid=button-default]' },
+    { height: ['height', '50px'], background: ['background-color', tint], text: ['color', '#fff'] }
   ),
   ...measure(
-    { name: 'Secondary button', source: 'Buttons, Bordered', ...controls, target: '[data-testid=button-secondary]' },
-    { background: ['background-color', { light: 'rgb(118 118 128 / 12%)' }] }
+    { name: 'Secondary button', source: 'iOS 27.2, Button, Bordered', ...controls, target: '[data-testid=button-secondary]' },
+    { background: ['background-color', { light: 'rgb(118 118 128 / 16%)', dark: 'rgb(118 118 128 / 32%)' }] }
   ),
   ...measure(
-    { name: 'Disabled button', source: 'Buttons, Disabled', ...controls, target: '[data-testid=button-disabled]' },
+    { name: 'Disabled button', source: 'iOS 27.2, Button, Disabled', ...controls, target: '[data-testid=button-disabled]' },
     {
       opacity: ['opacity', '1'],
-      background: ['background-color', { light: 'rgb(118 118 128 / 12%)' }],
-      text: ['color', { light: 'rgb(60 60 67 / 30%)' }],
+      background: ['background-color', { light: 'rgb(118 118 128 / 16%)', dark: 'rgb(118 118 128 / 32%)' }],
+      text: ['color', { light: 'rgb(60 60 67 / 22%)', dark: 'rgb(235 235 245 / 22%)' }],
     }
   ),
   ...measure(
@@ -110,12 +110,12 @@ export const CHECKS: readonly AppleCheck[] = [
     { text: ['color', { light: '#ff383c', dark: '#ff4245' }] }
   ),
   ...measure(
-    { name: 'Checkbox', source: 'Lists, selection circle', ...controls, target: '[data-testid=checkbox]' },
+    { name: 'Checkbox', source: 'iOS 27.2, List selection circle', ...controls, target: '[data-testid=checkbox]' },
     {
       width: ['width', '22px'],
       height: ['height', '22px'],
       'corner radius': ['border-top-left-radius', '100px'],
-      'outline colour': ['border-top-color', { light: '#c7c7cc' }],
+      'outline colour': ['border-top-color', { light: '#c5c5c7', dark: '#5a5a5e' }],
     }
   ),
   ...measure(
@@ -138,7 +138,11 @@ export const CHECKS: readonly AppleCheck[] = [
   ),
   ...measure(
     { name: 'Selected tab', source: 'Tab Bars, iPhone', ...controls, target: '[data-slot=tab-bar] [aria-current=page]' },
-    { label: ['color', tint], background: ['background-color', { light: '#ededed' }] }
+    { label: ['color', tint] }
+  ),
+  ...measure(
+    { name: 'Selection pill', source: 'iOS 27.2, TabView', ...controls, target: '[data-slot=tab-selection]' },
+    { height: ['height', '54px'], width: ['width', '97px'] }
   ),
   ...measure(
     { name: 'Tab bar with a mouse', source: 'Tab Bars, iPad', on: 'desktop', path: './', target: '[data-slot=tab-bar]' },
@@ -154,12 +158,12 @@ export const CHECKS: readonly AppleCheck[] = [
     { 'text size': ['font-size', '34px'], 'line height': ['line-height', '41px'], 'text weight': ['font-weight', '700'] }
   ),
   ...measure(
-    { name: 'Subtitle', source: 'Toolbars, Large Title', on: 'iphone', path: './lists/', target: 'h1 + div' },
-    { 'text size': ['font-size', '15px'], 'line height': ['line-height', '20px'], 'text weight': ['font-weight', '500'] }
+    { name: 'Subtitle', source: 'iOS 27.2, navigationSubtitle', on: 'iphone', path: './lists/', target: 'h1 + div' },
+    { 'text size': ['font-size', '11px'], 'line height': ['line-height', '13px'], 'text weight': ['font-weight', '500'] }
   ),
   ...measure(
-    { name: 'Collapsed title', source: 'Toolbars, Title', on: 'iphone', path: './lists/', target: '[data-slot=bar-title]' },
-    { 'text size': ['font-size', '17px'], 'line height': ['line-height', '22px'], 'text weight': ['font-weight', '600'] }
+    { name: 'Collapsed title', source: 'iOS 27.2, title with subtitle', on: 'iphone', path: './lists/', target: '[data-slot=bar-title]' },
+    { 'text size': ['font-size', '15px'], 'line height': ['line-height', '18px'], 'text weight': ['font-weight', '600'] }
   ),
 
   ...measure({ name: 'Swiped row', ...swiped, target: '[data-swiped] > div' }, { background: ['background-color', { light: '#e5e5ea' }] }),
@@ -175,8 +179,8 @@ export const CHECKS: readonly AppleCheck[] = [
   ),
   ...measure({ name: 'Sheet', ...sheet, target: ':has(> [role=dialog])' }, { 'gap at the sides': ['padding-left', '6px'] }),
   ...measure(
-    { name: 'Sheet grabber', ...sheet, target: '[role=dialog] .bg-grabber' },
-    { width: ['width', '36px'], height: ['height', '5px'], colour: ['background-color', { light: '#ccc' }] }
+    { name: 'Sheet grabber', ...sheet, source: 'iOS 27.2, SwiftUI sheet', target: '[role=dialog] .bg-grabber' },
+    { width: ['width', '58px'], height: ['height', '5px'], colour: ['background-color', { light: '#ccc' }] }
   ),
   ...measure(
     { name: 'Sheet button', ...sheet, source: 'Toolbars, Top - Sheet', target: '[role=dialog] [aria-label=Save]' },
@@ -198,13 +202,13 @@ export const CHECKS: readonly AppleCheck[] = [
 
   ...measure(
     { name: 'Dialog on a phone', ...dialog, target: '[data-slot=dialog-content]' },
-    { width: ['width', '300px'], 'corner radius': ['border-top-left-radius', '34px'], padding: ['padding-left', '14px'] }
+    { width: ['width', '320px'], 'corner radius': ['border-top-left-radius', '34px'], padding: ['padding-left', '16px'] }
   ),
   ...measure({ name: 'Dialog title', ...dialog, target: '[data-slot=dialog-title]' }, { 'text size': ['font-size', '17px'] }),
-  ...measure({ name: 'Dialog description', ...dialog, target: '[data-slot=dialog-description]' }, { 'text size': ['font-size', '17px'] }),
+  ...measure({ name: 'Dialog description', ...dialog, target: '[data-slot=dialog-description]' }, { 'text size': ['font-size', '15px'] }),
   ...measure(
     { name: 'Dialog dimming', ...dialog, target: '[data-slot=dialog-overlay]' },
-    { colour: ['background-color', { light: 'rgb(41 41 58 / 23%)' }] }
+    { colour: ['background-color', { light: 'rgb(0 0 0 / 20%)' }] }
   ),
 
   ...measure(
@@ -281,7 +285,7 @@ ${rows.join('\n')}` : 'No known differences in the measured properties.'}
 
 - A list's corner radius, because the library doesn't draw a whole list. Its row height and text size come from the
   app, not the component.
-- Swipe release thresholds approximate slow drags. Velocity, spring timing and interruption are not measured.
+- Swipe thresholds interpolate native samples. CSS approximates the spring without carrying velocity through interruptions.
 - A select's open menu, because the phone draws it.
 - Extra badge styles, card accessories and validation messages are web extensions.
 - Sonner uses the reference app's glass status overlay. Its timing and stacking are specific to Sonner.
@@ -290,6 +294,6 @@ ${rows.join('\n')}` : 'No known differences in the measured properties.'}
 ## What a web page can't copy
 
 - Liquid Glass bends the light behind it. Ours blurs and tints it instead.
-- The dark selected tab uses blend modes that react to what's behind the glass. Ours is a plain translucent white.
+- The selected tab darkens the blurred backdrop. Safari approximates native glass with contrast and tint, without refraction.
 `
 }

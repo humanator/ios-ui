@@ -23,7 +23,18 @@ export function PackingList() {
   const togglePacked = (name: string) => setPacked((p) => (p.includes(name) ? without(p, name) : [...p, name]))
   const remove = (name: string) => {
     setDeleted((d) => [...d, name])
-    toast(`${name} deleted`, { action: { label: 'Undo', onClick: () => setDeleted((d) => without(d, name)) } })
+    // An exiting toast can still receive clicks after this item is deleted again.
+    let restored = false
+    toast(`${name} deleted`, {
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          if (restored) return
+          restored = true
+          setDeleted((d) => without(d, name))
+        },
+      },
+    })
   }
 
   return (

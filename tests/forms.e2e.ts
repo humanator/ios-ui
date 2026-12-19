@@ -57,7 +57,7 @@ test('alert actions share a row and stack when text doubles', async ({ page, isM
   const keep = dialog.getByRole('button', { name: 'Keep it' })
   const remove = dialog.getByRole('button', { name: 'Delete' })
   await expect(keep).toHaveCSS('height', '48px')
-  await expect.poll(async () => (await keep.boundingBox())!.width).toBe(128)
+  await expect.poll(async () => (await keep.boundingBox())!.width).toBe(140)
   expect((await keep.boundingBox())!.y).toBe((await remove.boundingBox())!.y)
   await page.addStyleTag({ content: 'html { font-size: 200% }' })
   await expect.poll(async () => (await remove.boundingBox())!.y).toBeGreaterThan((await keep.boundingBox())!.y)
@@ -134,4 +134,61 @@ test('notes grow with their contents and locked notes stay disabled', async ({ p
   await notes.fill('Passport\nTickets\nCharger\nHeadphones\nUmbrella')
   await expect.poll(async () => (await notes.boundingBox())!.height).toBeGreaterThan(initial)
   await expect(page.getByLabel('Locked notes')).toBeDisabled()
+})
+
+test('responsive fields keep their insets and tint the caret without outlining the row', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch layout only')
+  const city = page.getByLabel('City')
+  await expect(city).toHaveAttribute('placeholder', 'Where to?')
+  await page.getByText('City', { exact: true }).click()
+  await expect(city).toBeFocused()
+  const tint = await page.getByRole('button', { name: 'New trip' }).evaluate(el => getComputedStyle(el).backgroundColor)
+  await expect(city).toHaveCSS('caret-color', tint)
+  await expect(city).not.toHaveCSS('box-shadow', /0px 0px 0px 2px/)
+  for (const id of ['city', 'nights', 'booking', 'email']) {
+    const field = page.locator('#' + id)
+    const insets = await field.evaluate(el => {
+      const group = el.closest('[data-slot=field-group]')!.getBoundingClientRect()
+      const label = el.parentElement!.querySelector('label')!.getBoundingClientRect()
+      const input = el.getBoundingClientRect()
+      return [label.left - group.left, group.right - input.right, label.top + label.height / 2 - input.top - input.height / 2]
+    })
+    expect(insets.slice(0, 2)).toEqual([20, 20])
+    expect(Math.abs(insets[2])).toBeLessThan(0.5)
+  }
+  await city.fill('A very long city name '.repeat(10))
+  await page.keyboard.press('Tab')
+  await expect(page.getByLabel('Nights')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByLabel('Email', { exact: true })).toBeFocused()
+  await expect(page.getByLabel('Booking number')).toBeDisabled()
+})
+
+test('supporting text is associated with its field and wraps at larger sizes', async ({ page }) => {
+  const nights = page.getByLabel('Nights')
+  const email = page.getByLabel('Email', { exact: true })
+  await expect(nights).toHaveAccessibleDescription('Count the nights, not the days.')
+  await expect(email).toHaveAccessibleDescription('Enter an email address')
+  await page.addStyleTag({ content: 'html { font-size: 200% }' })
+  for (const field of [nights, email]) {
+    await field.fill('a'.repeat(100))
+    await expect(field).toBeFocused()
+    expect(await field.locator('..').evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
+  }
+})
+
+test('accessibility text keeps the sheet toolbar compact and wrapped values inset', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'SwiftUI sheet layout')
+  await page.addStyleTag({ content: 'html { font-size: 200% }' })
+  await page.getByRole('button', { name: 'New trip' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('heading')).toHaveCSS('font-size', '20px')
+  const picker = dialog.getByLabel('Type')
+  const label = dialog.getByText('Type', { exact: true })
+  await picker.scrollIntoViewIfNeeded()
+  const box = (await picker.boundingBox())!
+  const title = (await label.boundingBox())!
+  expect(box.y).toBeGreaterThanOrEqual(title.y + title.height - 1)
+  expect(box.x).toBeCloseTo(title.x, 0)
+  expect(box.x - (await dialog.boundingBox())!.x).toBe(32)
 })

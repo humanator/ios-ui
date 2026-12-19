@@ -10,7 +10,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer relative flex size-[22px] shrink-0 items-center justify-center rounded-[100px] border-[1.5px] border-[#c7c7cc] transition-shadow outline-none dark:border-input contrast-more:border-input",
+        "peer relative flex size-[22px] shrink-0 items-center justify-center rounded-[100px] border-[1.5px] border-[#c5c5c7] transition-[background-color,border-color,box-shadow] motion-reduce:transition-none touch:active:opacity-60 outline-none dark:border-[#5a5a5e] contrast-more:border-input",
         "after:absolute after:-inset-[13px] desktop:after:-inset-[5px]",
         "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 group-has-[:focus-visible]/field-label:ring-0",
         "data-disabled:cursor-not-allowed data-disabled:opacity-50",
@@ -22,7 +22,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
     >
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"
-        className="grid place-content-center text-current transition-none [&>svg]:size-[16px]"
+        className="grid place-content-center text-current transition-[scale,opacity] duration-150 data-starting-style:scale-50 data-starting-style:opacity-0 data-ending-style:scale-50 data-ending-style:opacity-0 motion-reduce:transition-none [&>svg]:size-[16px]"
       >
         <HugeiconsIcon icon={Tick02Icon} strokeWidth={3} />
       </CheckboxPrimitive.Indicator>

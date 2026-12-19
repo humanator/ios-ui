@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
+import { DynamicType } from '@demo/dynamic-type'
+import { DemoShell } from '@demo/demo-shell'
 import { Toaster } from '@/components/ui/sonner'
 import { applySavedTint, DEFAULT_TINT, tintCss } from '@demo/tints'
 import './globals.css'
@@ -19,7 +21,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: applySavedTint }} />
       </head>
       <body>
-        {children}
+        <DynamicType />
+        <DemoShell>{children}</DemoShell>
         <Toaster />
       </body>
     </html>

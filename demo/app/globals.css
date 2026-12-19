@@ -4,3 +4,27 @@
 @import "shadcn/tailwind.css";
 @import "../../registry/ios/theme/theme.css";
 @source "../../registry/ios";
+
+.dynamic-type-probe {
+  position: fixed;
+  visibility: hidden;
+  pointer-events: none;
+  font: -apple-system-body;
+  width: 1em;
+  height: 1em;
+}
+
+html {
+  font-size: calc(100% * var(--body-scale, 1));
+}
+
+/* The grouped form keeps its 16pt outer margin and 20pt text inset
+   as Dynamic Type grows. Leave vertical sizing to the content. */
+@media (pointer: coarse) {
+  main {
+    padding-inline: 16px;
+  }
+  [data-slot="field-group"].rounded-group {
+    padding-inline: 20px;
+  }
+}
