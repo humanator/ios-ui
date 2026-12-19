@@ -1,6 +1,5 @@
-// The browser composites HTML behind the bar separately. Only an explicitly
-// supplied canvas can be sampled as a texture. Leave the CSS material intact
-// everywhere else, including when the GPU context is unavailable.
+import { createGlassBackdrop, glassMargin } from '@/components/glass-backdrop'
+
 const vertex = `#version 300 es
 out vec2 uv;
 void main() {
@@ -16,7 +15,7 @@ out vec4 color;
 uniform vec2 size;
 uniform vec4 pill, source;
 uniform sampler2D backdrop;
-uniform float dark;
+uniform float dark, html;
 
 float capsule(vec2 p, vec2 halfSize, out vec2 normal) {
   float span = max(0.0, halfSize.x - halfSize.y);
@@ -55,9 +54,12 @@ void main() {
       }
     }
     vec3 tint = mix(vec3(0.98), vec3(0.294), dark);
+    if (html > 0.5) sampleColor.rgb /= max(sampleColor.a, 0.001);
     vec3 material = mix(sampleColor.rgb, tint, mix(0.45, 0.30, dark));
     float weight = sampleColor.a * smoothstep(0.0, 5.0, min(min(local.x, local.y),
                         min(source.z - local.x, source.w - local.y)));
+    // Keep the browser's full-fidelity blur across the centre of HTML.
+    weight *= mix(1.0, max(rim * 0.85, lip * 0.45), html);
     color += vec4(material, 1.0) * weight * (1.0 - shine);
   }
   color *= smoothstep(-0.5, 0.5, d);
@@ -109,10 +111,17 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
     gl.generateMipmap(gl.TEXTURE_2D)
     const uniform = (name: string) => gl.getUniformLocation(program, name)
     const size = uniform('size'), pill = uniform('pill'), source = uniform('source'), mode = uniform('dark')
-    const element = sourceId ? document.getElementById(sourceId) : null
-    const input = element instanceof HTMLCanvasElement ? element : null
+    const sibling = bar.nextElementSibling
+    const element = sourceId ? document.getElementById(sourceId) : sibling?.matches('main') ? sibling : null
+    const html = uniform('html')
+    const input = element instanceof HTMLCanvasElement && element !== canvas ? element : null
     let dirty = true
     let frame = 0
+    const backdrop = !input && element instanceof HTMLElement && !element.contains(bar) && !bar.contains(element)
+      ? createGlassBackdrop(element, invalidate) : null
+    gl.uniform1f(html, Number(Boolean(backdrop)))
+    if (backdrop) gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+    let strip: HTMLCanvasElement | null = null
     function schedule() {
       if (!frame) frame = requestAnimationFrame(draw)
     }
@@ -139,7 +148,17 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
       if (rect) gl.uniform4f(pill, rect.x - box.x + rect.width / 2, rect.y - box.y + rect.height / 2, rect.width / 2, rect.height / 2)
       else gl.uniform4f(pill, -100, -100, 0, 0)
       gl.uniform4f(source, 0, 0, 0, 0)
-      if (input && input.width && input.height) {
+      if (backdrop) {
+        if (dirty) {
+          strip = backdrop.paint(box)
+          if (strip) {
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, strip)
+            gl.generateMipmap(gl.TEXTURE_2D)
+          }
+          dirty = false
+        }
+        if (strip) gl.uniform4f(source, -glassMargin, -glassMargin, strip.width, strip.height)
+      } else if (input && input.width && input.height) {
         const r = input.getBoundingClientRect()
         if (r.bottom > box.top && r.top < box.bottom && r.right > box.left && r.left < box.right) {
           if (dirty) {
@@ -165,10 +184,11 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
       input.addEventListener('glasschange', invalidate)
       window.addEventListener('scroll', schedule, true)
     }
+    if (backdrop) window.addEventListener('scroll', invalidate, true)
     const changes = new MutationObserver(schedule)
     changes.observe(bar.querySelector('ul')!, { childList: true, subtree: true, attributes: true })
     bar.addEventListener('transitionrun', schedule)
-    dark.addEventListener('change', schedule)
+    dark.addEventListener('change', invalidate)
     schedule()
     dispose = () => {
       cancelAnimationFrame(frame)
@@ -177,7 +197,9 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
       input?.removeEventListener('glasschange', invalidate)
       window.removeEventListener('scroll', schedule, true)
       bar.removeEventListener('transitionrun', schedule)
-      dark.removeEventListener('change', schedule)
+      dark.removeEventListener('change', invalidate)
+      window.removeEventListener('scroll', invalidate, true)
+      backdrop?.dispose()
       gl.deleteProgram(program)
       gl.deleteTexture(texture)
     }

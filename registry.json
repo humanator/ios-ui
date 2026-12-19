@@ -376,6 +376,11 @@
           "path": "registry/ios/blocks/tab-glass.ts",
           "type": "registry:component",
           "target": "components/tab-glass.ts"
+        },
+        {
+          "path": "registry/ios/blocks/glass-backdrop.ts",
+          "type": "registry:component",
+          "target": "components/glass-backdrop.ts"
         }
       ]
     },

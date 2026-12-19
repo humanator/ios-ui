@@ -234,3 +234,29 @@ test('a released pill stays at its destination while the route loads', async ({ 
   }
   await expect(page.locator('[aria-current=page]')).toHaveText('Lists')
 })
+
+test('ordinary HTML changes the refracted rim while the centre stays transparent', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch glass')
+  await page.goto('./lists/')
+  const glass = page.locator('[data-slot=tab-glass]')
+  await expect(glass).toBeVisible()
+  // Isolate shader output from the browser's own backdrop blur.
+  await page.addStyleTag({ content: '[data-slot=tab-bar] { background: black !important; backdrop-filter: none !important }' })
+  const box = (await glass.boundingBox())!
+  const list = page.getByTestId('glass-itinerary')
+  await list.evaluate((el, y) => scrollBy(0, el.getBoundingClientRect().top - y + 48), box.y)
+  const row = list.locator('li').nth(1)
+  await row.evaluate(el => { el.style.backgroundColor = 'red' })
+  const sample = (offset: number) => page.screenshot({ clip: {
+    x: box.x + 107, y: box.y + offset, width: 12, height: 4,
+  } })
+  const centre = await sample(25)
+  const red = await sample(1)
+  await row.evaluate(el => { el.style.backgroundColor = 'blue' })
+  await expect.poll(async () => (await sample(1)).equals(red)).toBe(false)
+  expect((await sample(25)).equals(centre)).toBe(true)
+  const blue = await sample(1)
+  await page.evaluate(() => scrollBy(0, 48))
+  await expect.poll(async () => (await sample(1)).equals(blue)).toBe(false)
+  await expect(list.getByRole('listitem')).toHaveCount(6)
+})

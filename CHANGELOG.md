@@ -4,6 +4,13 @@ Versions cover the registry and demo together. During 0.x development, minor
 releases introduce features or breaking changes and patch releases contain fixes.
 Each release uses a matching package version and annotated Git tag.
 
+## 0.3.0 (unreleased)
+
+- Added automatic tab bar edge refraction over HTML in `PageShell`. Standalone
+  bars can pass an HTML element ID to `glassSource`. Canvas sources still work.
+- Added an itinerary example to Lists and a regression test that isolates
+  refraction from the browser's backdrop blur.
+
 ## 0.2.1
 
 - Keep the destination highlighted while Next.js loads a tab. The current

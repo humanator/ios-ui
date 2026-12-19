@@ -151,8 +151,22 @@ Next.js swaps pages. Use a route group if login pages should omit the tabs.
 #### Tab bar glass
 
 On touch screens a WebGL2 canvas draws highlights around the bar and moving selection.
-Links, labels and focus stay in HTML. Safari supplies the live CSS blur over page content.
-WebGL cannot sample arbitrary HTML underneath the bar.
+Links, labels and focus stay in HTML. `PageShell` automatically uses its main content
+as the backdrop. For a standalone `TabBar`, set `glassSource` to the ID of a mounted
+content element outside the bar. Scroll the itinerary on the demo's Lists tab to try it.
+
+Browsers do not expose the composited page as a WebGL texture. The renderer reconstructs
+a narrow strip of solid backgrounds, rounded cards and text from layout measurements.
+The shader bends this strip at the rim and selection pill, leaving the browser's live
+blur in the centre. Wrapped text is approximated by line shapes. Media, gradients,
+pseudo-elements, transforms and overlapping layers can differ from the page. The
+renderer skips form values and editable text. Mark a subtree with `data-glass-ignore`
+to exclude it or add that attribute to the source to keep only blur and highlights.
+
+Scroll, content changes, font loads and resizing invalidate the strip. For a change
+that occurs entirely in CSS, dispatch `new Event('glasschange')` on the source after
+the change. Work is limited to one update per animation frame. If traversal exceeds
+the node budget, the bar keeps the CSS material and shader highlights for that frame.
 
 For a canvas-backed map, illustration or pattern, pass its ID to `PageShell` or `TabBar`:
 

@@ -229,9 +229,18 @@ then drag from Theme to Lists and back. The material followed the
 stripes and moving selection. Linear interpolation between mip levels
 and neighbouring texels removed the hard bands visible with nearest
 texel sampling. Native glass has stronger local colour adaptation,
-especially around the selected icon in dark mode. The web shader
-displaces the supplied canvas texture only. For ordinary page content
-the browser composites the blur and the shader adds edge reflections.
+especially around the selected icon in dark mode. The Theme example uses a supplied canvas texture.
+
+For ordinary HTML, open Lists and move the itinerary under the bar.
+In the iOS 27.2 simulator a CSS backdrop filter with an SVG offset was
+accepted but left stripe positions unchanged. Canvas lacked
+`drawElementImage`. The HTML path instead reconstructed a 392 × 94px
+strip for the 360 × 62pt bar. In both appearances, the colour followed
+the list through a 98pt upward drag and an 80pt reversal. Compare with
+the glass canvas hidden to see the difference at the outer rim and pill.
+The WebKit regression covers a colour change and scroll with a black,
+opaque bar so ordinary backdrop blur cannot produce a false positive.
+These checks do not establish a frame rate on physical devices.
 
 Launch with `-controls`. Prominent button heights were 28, 34.3 and
 50.3pt. The packing symbol had a 25.7pt frame and a 22pt visible circle.

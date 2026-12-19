@@ -42,6 +42,19 @@ export default function ListsPage() {
         </GroupedList>
       </Example>
 
+      <div className="desktop:hidden">
+        <Example title="Tab bar glass" items="tab-bar">
+          <p className="text-sm text-muted-foreground">Scroll the itinerary behind the bar to see the glass bend the rows.</p>
+          <ul data-testid="glass-itinerary" className="overflow-hidden rounded-group font-semibold text-white">
+            {['Harbour ferry', 'Coastal walk', 'Lunch at the pier', 'Gallery visit', 'Market square', 'Train home'].map((stop, i) => (
+              <li key={stop} className="flex h-12 items-center gap-4 px-4 odd:bg-[#0063b7] even:bg-[#a84904]">
+                <span className="tabular-nums">{9 + i}:00</span>{stop}
+              </li>
+            ))}
+          </ul>
+        </Example>
+      </div>
+
       <Example title="Toasts" items="sonner">
         <Toasts />
       </Example>
