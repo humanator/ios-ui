@@ -25,7 +25,8 @@ The following observations take precedence over the older Figma kit.
   RGB 60/60/67 at 12% in light mode and 84/84/88 at 50% in dark mode.
   The colour probe prints the sRGB values with and without Increase Contrast.
 - The standalone menu uses the tint. Inside a form the value uses the primary label colour
-  and the chevrons retain the tint. Both fields are 52pt rows before sheet scaling.
+  and the chevrons retain the tint. The standalone picker sits in a 64pt row with a 32pt leading inset,
+  including 12pt inside the picker. The form sheet row is 52pt before sheet scaling.
 - On a 370pt wide, 52pt tall row, the Delete action is an 87 × 44pt horizontal pill.
   Packed is 92 × 44pt. Both have roughly 10pt of space on each side.
 - With XCUITest, press for 0.08s and drag left at 270pt/s. Hold for 0.25s before release.

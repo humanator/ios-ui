@@ -105,18 +105,22 @@ export default function FormsPage() {
       </Example>
 
       <Example title="Select" items="native-select label">
-        <div className={`${panel} flex flex-col gap-4`}>
-          <Field>
-            <Label htmlFor="transport">Transport</Label>
-            <NativeSelect id="transport">
-              <option>Train</option>
-              <option>Car</option>
-              <option>Plane</option>
-            </NativeSelect>
-          </Field>
-          <NativeSelect aria-label="Seat" disabled>
-            <option>Disabled</option>
-          </NativeSelect>
+        <div className="flex flex-col gap-2 desktop:rounded-group desktop:bg-card desktop:p-4">
+          <Label htmlFor="transport" className="touch:px-5 touch:font-medium touch:text-muted-foreground">Transport</Label>
+          <div className="flex flex-col gap-4 touch:gap-0 touch:rounded-group touch:bg-card touch:px-5 touch:divide-y touch:divide-border touch:[&>div]:flex touch:[&>div]:items-center touch:[&>div]:py-2.5 touch:**:data-[slot=native-select]:ps-3">
+            <div>
+              <NativeSelect id="transport">
+                <option>Train</option>
+                <option>Car</option>
+                <option>Plane</option>
+              </NativeSelect>
+            </div>
+            <div>
+              <NativeSelect aria-label="Seat" disabled>
+                <option>Disabled</option>
+              </NativeSelect>
+            </div>
+          </div>
         </div>
       </Example>
     </DemoPage>

@@ -32,6 +32,12 @@ struct Controls: View {
                     }
                     .labelsHidden()
                     .pickerStyle(.menu)
+                    Picker("Seat", selection: .constant("Disabled")) {
+                        Text("Disabled").tag("Disabled")
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .disabled(true)
                 }
                 Section("Packing") {
                     ForEach(items, id: \.self) { item in
