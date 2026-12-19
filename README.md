@@ -172,3 +172,8 @@ at once.
 
 `tests/apple.ts` holds Apple's values and our known differences. When you change one, run `npx vitest run -u` to
 update [the list](docs/apple-differences.md).
+
+## Native reference
+
+The target is iOS 27. Use the [SwiftUI reference and UIKit colour probe](reference/README.md)
+to compare the demo in Safari with native controls on the same simulator.

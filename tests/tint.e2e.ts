@@ -85,3 +85,13 @@ test('tints and colour names fit their cells at doubled text size', async ({ pag
   }).map((el) => el.textContent))
   expect(clipped).toEqual([])
 })
+
+test('Increase Contrast uses the native warning and secondary label colours', async ({ page, colorScheme }) => {
+  await page.emulateMedia({ contrast: 'more' })
+  await page.goto('./theme/')
+  const dark = colorScheme === 'dark'
+  await expect(page.getByTestId('color-warning')).toHaveCSS('background-color', rgb(dark ? '#ffa056' : '#c55300'))
+  await expect(page.getByTestId('color-muted-foreground')).toHaveCSS(
+    'background-color', dark ? 'rgba(235, 235, 245, 0.7)' : 'rgba(60, 60, 67, 0.8)'
+  )
+})

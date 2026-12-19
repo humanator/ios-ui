@@ -4,7 +4,7 @@ import type { Locator } from '@playwright/test'
  * Drags a finger across a row. Playwright can't, so this sends the pointer events Safari would: all to the
  * element first touched, and in separate calls so React renders between them.
  */
-export async function swipe(row: Locator, { dx, dy = 0, fromX }: { dx: number; dy?: number; fromX?: number }) {
+export async function swipe(row: Locator, { dx, dy = 0, fromX, cancel = false }: { dx: number; dy?: number; fromX?: number; cancel?: boolean }) {
   await row.scrollIntoViewIfNeeded()
   const touched = await row.evaluateHandle((el, fromX) => {
     const box = el.getBoundingClientRect()
@@ -31,5 +31,5 @@ export async function swipe(row: Locator, { dx, dy = 0, fromX }: { dx: number; d
     )
   await send('pointerdown', 0)
   for (let step = 1; step <= 5; step++) await send('pointermove', step / 5)
-  await send('pointerup', 1)
+  await send(cancel ? 'pointercancel' : 'pointerup', 1)
 }

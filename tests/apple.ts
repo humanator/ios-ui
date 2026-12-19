@@ -5,7 +5,7 @@ type Value = string | { light?: string; dark?: string } // a missing mode isn't 
 
 export type AppleCheck = {
   id: string // "Large button: height"
-  source: string // page and layer in Apple's iOS 26 Figma library
+  source: string // native reference or Figma page and layer
   on: 'iphone' | 'desktop'
   path: string
   prepare?: (page: Page) => Promise<void> // open a sheet, swipe a row
@@ -37,7 +37,7 @@ const swipeFirstRow = (page: Page) => swipe(page.getByTestId('packing-list').get
 
 const sheet = { on: 'iphone', path: './forms/', prepare: openSheet, source: 'Sheets, Inspector' } as const
 const dialog = { on: 'iphone', path: './forms/', prepare: openDialog, source: 'Alerts' } as const
-const swiped = { on: 'iphone', path: './lists/', prepare: swipeFirstRow, source: 'Lists, Row with Swipe Actions' } as const
+const swiped = { on: 'iphone', path: './lists/', prepare: swipeFirstRow, source: 'iOS 27.2, SwiftUI List.swipeActions' } as const
 const tint = { light: '#0088ff', dark: '#0091ff' }
 
 /** Apple's values, read from its library. Its 590 and 510 weights are 600 and 500 in CSS. */
@@ -69,7 +69,7 @@ export const CHECKS: readonly AppleCheck[] = [
   ),
   ...measure(
     { name: 'Destructive button', source: 'Colors, Accents', ...controls, target: '[data-testid=button-destructive]' },
-    { text: ['color', { light: '#ff383c', dark: '#ff4245' }, { ours: { light: '#e9152d', dark: '#ff6165' }, webForcesIt: false, note: "Apple's increased-contrast red, chosen for legibility." }] }
+    { text: ['color', { light: '#ff383c', dark: '#ff4245' }] }
   ),
   ...measure(
     { name: 'Checkbox', source: 'Lists, selection circle', ...controls, target: '[data-testid=checkbox]' },
@@ -81,8 +81,8 @@ export const CHECKS: readonly AppleCheck[] = [
     }
   ),
   ...measure(
-    { name: 'Separator', source: 'Colors, Separators', ...controls, target: '[data-testid=separator]' },
-    { colour: ['background-color', { light: 'rgb(0 0 0 / 12%)', dark: 'rgb(255 255 255 / 17%)' }] }
+    { name: 'Separator', source: 'iOS 27.2, UIColor.separator', ...controls, target: '[data-testid=separator]' },
+    { colour: ['background-color', { light: 'rgb(60 60 67 / 12%)', dark: 'rgb(84 84 88 / 50%)' }] }
   ),
 
   ...measure(
@@ -125,10 +125,10 @@ export const CHECKS: readonly AppleCheck[] = [
   ),
 
   ...measure({ name: 'Swiped row', ...swiped, target: '[data-swiped] > div' }, { background: ['background-color', { light: '#e5e5ea' }] }),
-  ...measure({ name: 'Swipe button', ...swiped, target: '[data-swiped] > button:last-child' }, { 'label size': ['font-size', '15px', { ours: '13px', webForcesIt: false, note: 'Smaller, to suit the smaller circle.' }] }),
+  ...measure({ name: 'Swipe button', ...swiped, target: '[data-swiped] > button:last-child' }, { 'label size': ['font-size', '13px'] }),
   ...measure(
-    { name: 'Swipe button circle', ...swiped, target: '[data-swiped] > button:last-child > span' },
-    { width: ['width', '50px', { ours: '44px', webForcesIt: false, note: "Smaller than Apple's." }], 'red background': ['background-color', { light: '#ff383c', dark: '#ff4245' }] }
+    { name: 'Swipe action pill', ...swiped, target: '[data-swiped] > button:last-child' },
+    { width: ['width', '87px'], height: ['height', '44px'], 'red background': ['background-color', { light: '#ff383c', dark: '#ff4245' }] }
   ),
 
   ...measure(
@@ -150,12 +150,12 @@ export const CHECKS: readonly AppleCheck[] = [
   ),
   ...measure({ name: 'Sheet dimming', ...sheet, target: '.bg-overlay' }, { colour: ['background-color', { light: 'rgb(0 0 0 / 20%)' }] }),
   ...measure(
-    { name: 'Sheet field', ...sheet, source: 'Text Fields', target: '[role=dialog] :has(> [for=trip-name])' },
-    { height: ['height', '52px', { ours: '53px', webForcesIt: false, note: 'A row with a divider under it is 1px taller, because the divider adds to its height.' }], 'text size': ['font-size', '17px'] }
+    { name: 'Sheet field', ...sheet, source: 'iOS 27.2, SwiftUI Form', target: '[role=dialog] :has(> [for=trip-name])' },
+    { height: ['height', '52px'], 'text size': ['font-size', '17px'] }
   ),
   ...measure(
-    { name: 'Sheet field placeholder', ...sheet, source: 'Text Fields', target: '#trip-name', pseudo: '::placeholder' },
-    { colour: ['color', { light: 'rgb(60 60 67 / 30%)' }, { ours: { light: 'rgb(60 60 67 / 80%)' }, webForcesIt: false, note: 'Placeholders use the secondary text colour, which is much darker.' }] }
+    { name: 'Sheet field placeholder', ...sheet, source: 'iOS 27.2, SwiftUI Form', target: '#trip-name', pseudo: '::placeholder' },
+    { colour: ['color', { light: 'rgb(60 60 67 / 30%)', dark: 'rgb(235 235 245 / 30%)' }] }
   ),
 
   ...measure(
@@ -170,16 +170,16 @@ export const CHECKS: readonly AppleCheck[] = [
   ),
 
   ...measure(
-    { name: 'Secondary text', source: 'Colors, Labels', on: 'iphone', path: './lists/', target: 'h1 + div' },
-    { colour: ['color', { light: 'rgb(60 60 67 / 60%)', dark: 'rgb(235 235 245 / 70%)' }, { ours: { light: 'rgb(60 60 67 / 80%)' }, webForcesIt: false, note: 'Stronger in light mode, chosen for legibility.' }] }
+    { name: 'Secondary text', source: 'iOS 27.2, UIColor.secondaryLabel', on: 'iphone', path: './lists/', target: 'h1 + div' },
+    { colour: ['color', { light: 'rgb(60 60 67 / 60%)', dark: 'rgb(235 235 245 / 60%)' }] }
   ),
   ...measure(
     { name: 'Warning text', source: 'Colors, Accents', on: 'iphone', path: './theme/', target: '[data-testid=color-warning]' },
-    { colour: ['background-color', { light: '#ff8d28', dark: '#ff9230' }, { ours: { light: '#c55300', dark: '#ffa056' }, webForcesIt: false, note: "Apple's increased-contrast orange, chosen for legibility." }] }
+    { colour: ['background-color', { light: '#ff8d28', dark: '#ff9230' }] }
   ),
   ...measure(
-    { name: 'Control outline', source: 'Colors, Separators', on: 'iphone', path: './forms/', target: '#city' },
-    { colour: ['border-top-color', { light: 'rgb(0 0 0 / 12%)', dark: 'rgb(255 255 255 / 17%)' }, { ours: { light: 'lab(55.7952 1.43167 -5.06187)', dark: 'lab(47.6931 1.22502 -4.34002)' }, webForcesIt: false, note: "A solid mid grey, darker than Apple's separators, so controls stand out." }] }
+    { name: 'Control outline', source: 'iOS 27.2, UIColor.separator', on: 'iphone', path: './forms/', target: '#city' },
+    { colour: ['border-top-color', { light: 'rgb(60 60 67 / 12%)', dark: 'rgb(84 84 88 / 50%)' }] }
   ),
   ...measure(
     {
@@ -205,15 +205,15 @@ export const CHECKS: readonly AppleCheck[] = [
   ),
 
   ...measure(
-    { name: 'Select', source: 'Pop-up Buttons', on: 'iphone', path: './forms/', target: '#transport' },
-    { height: ['height', '44px'], outline: ['border-top-width', '0px', { ours: '1px', webForcesIt: false, note: "An outlined box, to match our text field. Apple's has no box." }], 'text colour': ['color', tint, { ours: { light: '#000', dark: '#fff' }, webForcesIt: false, note: 'Ordinary text colour. Apple uses the tint.' }] }
+    { name: 'Select', source: 'iOS 27.2, SwiftUI menu picker', on: 'iphone', path: './forms/', target: '#transport' },
+    { height: ['height', '44px'], outline: ['border-top-width', '0px'], 'text colour': ['color', tint] }
   ),
   ...measure(
-    { name: 'Select in a sheet', ...sheet, source: 'Lists, Trailing, Pop-up', target: '#trip-type' },
+    { name: 'Select in a sheet', ...sheet, source: 'iOS 27.2, SwiftUI Form menu picker', target: '#trip-type' },
     {
       'text size': ['font-size', '17px'],
       'text weight': ['font-weight', '400'],
-      'text colour': ['color', { light: 'rgb(60 60 67 / 60%)', dark: 'rgb(235 235 245 / 70%)' }, { ours: { light: '#000', dark: '#fff' }, webForcesIt: false, note: 'Ordinary text colour. Apple uses the secondary one.' }],
+      'text colour': ['color', { light: '#000', dark: '#fff' }],
     }
   ),
 ]
@@ -229,17 +229,21 @@ export function differencesMarkdown(checks: readonly AppleCheck[]) {
 
 Generated from \`tests/apple.ts\` by \`npx vitest run -u\`. Don't edit it.
 
-${checks.length} measurements are compared with Apple's iOS 26 Figma library, on a 402px wide iPhone unless the name
-says otherwise. ${rows.length} differ:
+The target is iOS 27. We check ${checks.length} measurements on a 402px wide iPhone unless noted.
+The [native reference](../reference/README.md) takes precedence over the iOS 26 Figma library.
+Measurements without a newer native comparison still use Figma.
+
+${rows.length ? `${rows.length} measurements differ.
 
 | What | Apple | Ours | Does the web force it? | Note |
 | --- | --- | --- | --- | --- |
-${rows.join('\n')}
+${rows.join('\n')}` : 'No known differences in the measured properties.'}
 
 ## What isn't compared
 
 - A list's corner radius, because the library doesn't draw a whole list. Its row height and text size come from the
   app, not the component.
+- Swipe release thresholds approximate slow drags. Velocity, spring timing and interruption are not measured.
 - A select's open menu, because the phone draws it.
 - \`card\`, \`collapsible\`, \`badge\`, \`textarea\`, \`label\`, \`field\` and \`sonner\`, which have no page in the library.
 - Desktop sizes, apart from the tab bar's.

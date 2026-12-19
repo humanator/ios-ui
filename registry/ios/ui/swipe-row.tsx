@@ -12,8 +12,8 @@ export interface SwipeAction {
   run: () => void
 }
 
-/** How far an open row sits from its place: the width of its button. */
-const OPEN = 82
+/** The native pill has 10pt clearance at either end. */
+const GUTTER = 10
 /** A drag this long decides between swiping and scrolling. */
 const DECIDES = 10
 /** Swipes that start this close to the screen's edge belong to the system's back gesture. */
@@ -82,9 +82,11 @@ export function SwipeRow({ lead, trail, children }: { lead?: SwipeAction; trail?
     const d = drag.current
     if (!d || !e.isPrimary) return
     if (d.swiping) {
-      const outcome = e.type === 'pointerup' ? swipeOutcome(offset(e), has) : 'closed'
+      const outcome = e.type === 'pointerup' ? swipeOutcome(offset(e), has, row.current?.clientWidth) : 'closed'
       setDragging(false)
-      setDx(outcome === 'lead-open' ? OPEN : outcome === 'trail-open' ? -OPEN : 0)
+      const side = outcome === 'lead-open' ? 'lead' : outcome === 'trail-open' ? 'trail' : null
+      const button = side && row.current?.querySelector<HTMLElement>(`[data-action="${side}"]`)
+      setDx(button ? (side === 'lead' ? 1 : -1) * (button.offsetWidth + 2 * GUTTER) : 0)
       if (outcome === 'lead-run') lead!.run()
       if (outcome === 'trail-run') trail!.run()
     }
@@ -115,31 +117,31 @@ export function SwipeRow({ lead, trail, children }: { lead?: SwipeAction; trail?
       >
         {children}
       </div>
-      {buttons && <SwipeButton action={lead} shown={dx > 0} className="left-0" onRun={() => setDx(0)} />}
-      {buttons && <SwipeButton action={trail} shown={dx < 0} className="right-0" onRun={() => setDx(0)} />}
+      {buttons && <SwipeButton action={lead} shown={dx > 0} side="lead" onRun={() => setDx(0)} />}
+      {buttons && <SwipeButton action={trail} shown={dx < 0} side="trail" onRun={() => setDx(0)} />}
     </div>
   )
 }
 
 /** The button behind a row. Fades as the row slides back. */
-function SwipeButton({ action, shown, className, onRun }: { action?: SwipeAction; shown: boolean; className: string; onRun: () => void }) {
+function SwipeButton({ action, shown, side, onRun }: { action?: SwipeAction; shown: boolean; side: 'lead' | 'trail'; onRun: () => void }) {
   if (!action) return null
   return (
     <button
       type="button"
+      data-action={side}
+      style={{ [side === 'lead' ? 'left' : 'right']: GUTTER }}
       onClick={() => {
         onRun()
         action.run()
       }}
       className={cn(
-        'absolute inset-y-0 flex w-[82px] flex-col items-center justify-center gap-0.5 text-[min(0.8125rem,16px)]/[1.2] font-medium text-muted-foreground transition-[opacity,visibility] duration-200 motion-reduce:transition-none',
-        !shown && 'invisible opacity-0',
-        className
+        'absolute top-1/2 flex h-[44px] min-w-[87px] max-w-[70%] -translate-y-1/2 items-center justify-center gap-[4px] rounded-full px-[13px] text-[min(0.8125rem,17px)]/[1.2] font-medium text-white transition-[opacity,visibility] duration-200 active:brightness-90 motion-reduce:transition-none',
+        action.tone === 'green' ? 'bg-swipe-green' : 'bg-swipe-red',
+        !shown && 'invisible opacity-0'
       )}
     >
-      <span className={cn('grid size-[44px] place-items-center rounded-full text-white', action.tone === 'green' ? 'bg-swipe-green' : 'bg-swipe-red')}>
-        <HugeiconsIcon icon={action.icon} strokeWidth={2.5} className="size-[22px]" />
-      </span>
+      <HugeiconsIcon icon={action.icon} strokeWidth={2.5} className="size-[16px] shrink-0" />
       {action.label}
     </button>
   )
