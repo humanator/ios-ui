@@ -21,6 +21,12 @@ test.describe('with a finger', () => {
     await swipe(row, { dx: -250 })
     await expect(row.locator('[data-swiped]')).toBeVisible()
     await expect(row.getByRole('button', { name: 'Delete' })).toBeVisible()
+    // The centre of the row is briefly uncovered while it slides back from -250.
+    const content = row.locator('[data-swiped] > div')
+    await expect.poll(async () => {
+      const start = (await row.boundingBox())!.x
+      return Math.round(start - (await content.boundingBox())!.x)
+    }).toBe(107)
     await swipe(row, { dx: 107 })
     await expect(row.locator('[data-swiped]')).toHaveCount(0)
     await expect(row).toContainText('Passport')
