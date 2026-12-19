@@ -69,7 +69,12 @@ export const CHECKS: readonly AppleCheck[] = [
   ),
   ...measure(
     { name: 'Checkbox', source: 'Lists, selection circle', ...controls, target: '[data-testid=checkbox]' },
-    { width: ['width', '22px', { ours: '16px', webForcesIt: false, note: "A small desktop checkbox. Apple's is a larger circle." }], 'corner radius': ['border-top-left-radius', '100px', { ours: '4px', webForcesIt: false, note: 'A square with rounded corners. Apple uses a circle.' }] }
+    {
+      width: ['width', '22px'],
+      height: ['height', '22px'],
+      'corner radius': ['border-top-left-radius', '100px'],
+      'outline colour': ['border-top-color', { light: '#c7c7cc' }],
+    }
   ),
   ...measure(
     { name: 'Separator', source: 'Colors, Separators', ...controls, target: '[data-testid=separator]' },
@@ -78,7 +83,7 @@ export const CHECKS: readonly AppleCheck[] = [
 
   ...measure(
     { name: 'Tab bar', source: 'Tab Bars, iPhone, 4 tabs', ...controls, target: '[data-slot=tab-bar]' },
-    { height: ['height', '62px'], width: ['width', '360px', { ours: '396px', webForcesIt: false, note: 'Our tabs keep their width. Apple narrows four tabs to leave a margin each side.' }] }
+    { height: ['height', '62px'], width: ['width', '360px'] }
   ),
   ...measure(
     { name: 'Tab', source: 'Tab Bars, iPhone', ...controls, target: '[data-slot=tab-bar] a:not([aria-current])' },
@@ -86,7 +91,7 @@ export const CHECKS: readonly AppleCheck[] = [
       height: ['height', '54px'],
       'label size': ['font-size', '10px'],
       'label weight': ['font-weight', '600'],
-      'label colour': ['color', { light: '#1a1a1a' }, { ours: { light: '#000' }, webForcesIt: false, note: 'Pure black. Apple uses a very dark grey.' }],
+      'label colour': ['color', { light: '#1a1a1a' }],
     }
   ),
   ...measure(

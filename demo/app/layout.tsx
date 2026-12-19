@@ -13,20 +13,14 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      data-tint={DEFAULT_TINT}
-      // On touch screens, above the tab bar, which ends 83px from the bottom.
-      className="[--toast-bottom:24px] touch:[--toast-bottom:96px]"
-      suppressHydrationWarning
-    >
+    <html lang="en" data-tint={DEFAULT_TINT} suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: tintCss() }} />
         <script dangerouslySetInnerHTML={{ __html: applySavedTint }} />
       </head>
       <body>
         {children}
-        <Toaster offset={{ bottom: 'var(--toast-bottom)' }} mobileOffset={{ bottom: 'var(--toast-bottom)' }} />
+        <Toaster />
       </body>
     </html>
   )

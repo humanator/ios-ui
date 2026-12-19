@@ -59,3 +59,20 @@ test('the header action stays on screen after scrolling on a phone', async ({ pa
   await expect(page.locator('[data-slot=bar-title]')).toBeVisible()
   await expect(source).toBeInViewport()
 })
+
+test('four tabs shrink equally inside the phone margins', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone only')
+  await page.goto('./')
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  for (const width of [320, 393, 402]) {
+    await page.setViewportSize({ width, height: 874 })
+    const bar = (await nav.boundingBox())!
+    expect(bar.x).toBe(21)
+    expect(bar.width).toBe(width - 42)
+    const links = await nav.getByRole('link').evaluateAll((items) => items.map((el) => el.getBoundingClientRect()))
+    expect(links).toHaveLength(4)
+    expect(links[0].left).toBe(bar.x + 4)
+    expect(links[3].right).toBe(bar.x + bar.width - 4)
+    for (const link of links) expect(link.width).toBeCloseTo(links[0].width, 1)
+  }
+})

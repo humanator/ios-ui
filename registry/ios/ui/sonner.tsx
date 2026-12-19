@@ -8,6 +8,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme="system"
+      offset={{ bottom: "var(--ios-toast-bottom, 24px)" }}
+      mobileOffset={{ bottom: "var(--ios-toast-bottom, 16px)" }}
       className="toaster group"
       icons={{
         success: (

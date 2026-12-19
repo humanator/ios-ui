@@ -31,7 +31,7 @@ export function TintPicker() {
     if (ticked && ticked !== DEFAULT_TINT) choose(ticked)
   }, [])
   return (
-    <fieldset ref={picker} className="grid grid-cols-4 gap-x-2 gap-y-4 rounded-group bg-card p-4 desktop:grid-cols-6">
+    <fieldset ref={picker} className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(4rem,1fr))] desktop:grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-x-2 gap-y-4 rounded-group bg-card p-4">
       <legend className="sr-only">Tint</legend>
       {TINTS.map((t) => (
         <label key={t.name} className="flex flex-col items-center gap-1.5 text-[0.8125rem]/[1.125rem] capitalize">

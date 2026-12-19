@@ -2,8 +2,8 @@
 
 Generated from `tests/apple.ts` by `npx vitest run -u`. Don't edit it.
 
-72 measurements are compared with Apple's iOS 26 Figma library, on a 402px wide iPhone unless the name
-says otherwise. 30 differ:
+74 measurements are compared with Apple's iOS 26 Figma library, on a 402px wide iPhone unless the name
+says otherwise. 26 differ:
 
 | What | Apple | Ours | Does the web force it? | Note |
 | --- | --- | --- | --- | --- |
@@ -16,10 +16,6 @@ says otherwise. 30 differ:
 | Secondary button: background | rgb(118 118 128 / 12%) (light) | rgb(120 120 128 / 16%) (light) | No | A slightly darker grey fill. |
 | Disabled button: opacity | 1 | 0.5 | No | We fade the whole button. Apple turns it grey. |
 | Destructive button: text | #ff383c (light), #ff4245 (dark) | #e9152d (light), #ff6165 (dark) | No | Apple's increased-contrast red, chosen for legibility. |
-| Checkbox: width | 22px | 16px | No | A small desktop checkbox. Apple's is a larger circle. |
-| Checkbox: corner radius | 100px | 4px | No | A square with rounded corners. Apple uses a circle. |
-| Tab bar: width | 360px | 396px | No | Our tabs keep their width. Apple narrows four tabs to leave a margin each side. |
-| Tab: label colour | #1a1a1a (light) | #000 (light) | No | Pure black. Apple uses a very dark grey. |
 | Swipe button: label size | 15px | 13px | No | Smaller, to suit the smaller circle. |
 | Swipe button circle: width | 50px | 44px | No | Smaller than Apple's. |
 | Sheet field: height | 52px | 53px | No | A row with a divider under it is 1px taller, because the divider adds to its height. |

@@ -223,6 +223,12 @@
   }
 }
 
+@media not ((hover: hover) and (pointer: fine)) {
+  /* The bottom bar ends 21px above the edge and is 62px tall. Leave another 13px for the toast. */
+  body:has([data-slot="tab-bar"]) {
+    --ios-toast-bottom: 96px;
+  }
+}
 
 @media (hover: hover) and (pointer: fine) {
   :root {

@@ -13,15 +13,28 @@ test('shows every button and badge variant', async ({ page }) => {
   for (const s of sizes) await expect(page.getByTestId(`button-${s}`).first()).toBeVisible()
 })
 
-test('a disabled button and checkbox do nothing', async ({ page }) => {
+test('the disabled button is marked disabled', async ({ page }) => {
   await expect(page.getByTestId('button-disabled')).toBeDisabled()
-  await expect(page.getByRole('checkbox', { name: 'Unavailable' })).toBeDisabled()
+})
+
+test('the disabled checkbox is dimmed and stays unchecked when its label is clicked', async ({ page }) => {
+  const box = page.getByRole('checkbox', { name: 'Unavailable' })
+  await expect(box).toBeDisabled()
+  await expect(box).toHaveCSS('opacity', '0.5')
+  await expect(page.getByTestId('checkbox')).toHaveCSS('opacity', '1')
+  await expect(box).not.toBeChecked()
+  // Playwright normally waits for the label's control to become enabled before clicking.
+  await page.getByText('Unavailable', { exact: true }).click({ force: true })
+  await expect(box).not.toBeChecked()
 })
 
 test('a checkbox toggles from its label', async ({ page }) => {
   const box = page.getByRole('checkbox', { name: 'Window seat' })
   await page.getByText('Window seat', { exact: true }).click()
   await expect(box).toBeChecked()
+  await expect(box.locator('[data-slot=checkbox-indicator]')).toBeVisible()
+  const tint = await page.getByTestId('button-default').evaluate((el) => getComputedStyle(el).backgroundColor)
+  await expect(box).toHaveCSS('background-color', tint)
   await page.getByText('Window seat', { exact: true }).click()
   await expect(box).not.toBeChecked()
 })

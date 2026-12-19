@@ -53,15 +53,15 @@ export default function ThemePage() {
         <TintPicker />
       </Example>
       <Example title="Colours" items="theme">
-        <ul className="grid grid-cols-2 gap-3 rounded-group bg-card p-4 text-[0.8125rem]/[1.125rem] desktop:grid-cols-3">
+        <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3 rounded-group bg-card p-4 text-[0.8125rem]/[1.125rem]">
           {colors.map((name) => (
-            <li key={name} className="flex min-w-0 items-center gap-2">
+            <li key={name} className="flex flex-wrap items-center gap-2">
               <span
                 data-testid={`color-${name}`}
                 style={{ backgroundColor: `var(--${name})` }}
                 className="size-8 shrink-0 rounded-full ring-1 ring-border"
               />
-              <span className="min-w-0">{name}</span>
+              <span className="[overflow-wrap:normal]">{name}</span>
             </li>
           ))}
         </ul>

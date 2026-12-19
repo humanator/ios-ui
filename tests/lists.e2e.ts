@@ -72,3 +72,10 @@ for (const [name, size] of [
     expect(await overlaps()).toBe(false)
   })
 }
+
+test('a toast uses the regular mobile gap without a tab bar', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone only')
+  await page.locator('[data-slot=tab-bar]').evaluate((bar) => bar.remove())
+  await page.getByRole('button', { name: 'Plain' }).click()
+  await expect(page.locator('[data-sonner-toaster]')).toHaveCSS('bottom', '16px')
+})
