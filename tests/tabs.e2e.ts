@@ -160,3 +160,52 @@ test('the selected tab tracks the backdrop as stripes move underneath', async ({
   await page.evaluate(() => { document.body.style.backgroundPositionY = '64px' })
   await expect.poll(async () => (await page.screenshot({ clip })).equals(first)).toBe(false)
 })
+
+test('glass samples the canvas, refreshes on demand and yields to contrast settings', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch glass')
+  await page.goto('./theme/')
+  const glass = page.locator('[data-slot=tab-glass]')
+  const stripes = page.locator('#glass-stripes')
+  await expect(glass).toBeVisible()
+  await stripes.evaluate(el => {
+    const bar = document.querySelector('[data-slot=tab-bar]')!
+    scrollBy(0, el.getBoundingClientRect().top - bar.getBoundingClientRect().top + 91)
+  })
+  // Change only the uploaded texture after painting. The CSS background
+  // beneath the glass stays fixed between the two screenshots.
+  await stripes.evaluate((el: HTMLCanvasElement) => {
+    const ctx = el.getContext('2d')!
+    ctx.fillStyle = 'red'
+    ctx.fillRect(0, 0, el.width, el.height)
+    el.dispatchEvent(new Event('glasschange'))
+  })
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => {
+    requestAnimationFrame(() => resolve())
+  })))
+  const { x, y } = (await glass.boundingBox())!
+  const clip = { x: x + 100, y: y + 15, width: 12, height: 20 }
+  await stripes.evaluate((el: HTMLCanvasElement) => {
+    const ctx = el.getContext('2d')!
+    ctx.fillStyle = 'blue'
+    ctx.fillRect(0, 0, el.width, el.height)
+  })
+  const before = await page.screenshot({ clip })
+  await stripes.dispatchEvent('glasschange')
+  await expect.poll(async () => (await page.screenshot({ clip })).equals(before)).toBe(false)
+  await page.emulateMedia({ contrast: 'more' })
+  await expect(glass).toBeHidden()
+  await expect(page.getByRole('link', { name: 'Theme', exact: true })).toHaveAttribute('aria-current', 'page')
+})
+
+test('tabs still navigate without WebGL', async ({ page }) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof getContext>) {
+      return args[0] === 'webgl2' ? null : Reflect.apply(getContext, this, args)
+    } as typeof getContext
+  })
+  await page.goto('./')
+  await expect(page.locator('[data-slot=tab-glass]')).toBeHidden()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Lists' }).click()
+  await expect(page.getByRole('heading', { name: 'Lists', level: 1 })).toBeVisible()
+})

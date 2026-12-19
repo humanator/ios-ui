@@ -16,7 +16,7 @@ const tabs = [
 export function DemoShell({ children }: { children: ReactNode }) {
   const current = usePathname().replace(/\/$/, '') || '/'
   return (
-    <PageShell tabs={tabs} current={current}>
+    <PageShell tabs={tabs} current={current} glassSource={current === '/theme' ? 'glass-stripes' : undefined}>
       {children}
     </PageShell>
   )

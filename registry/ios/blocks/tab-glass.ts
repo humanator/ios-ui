@@ -1,0 +1,201 @@
+// The browser composites HTML behind the bar separately. Only an explicitly
+// supplied canvas can be sampled as a texture. Leave the CSS material intact
+// everywhere else, including when the GPU context is unavailable.
+const vertex = `#version 300 es
+out vec2 uv;
+void main() {
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  uv = vec2(p.x, 1.0 - p.y);
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`
+
+const fragment = `#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 color;
+uniform vec2 size;
+uniform vec4 pill, source;
+uniform sampler2D backdrop;
+uniform float dark;
+
+float capsule(vec2 p, vec2 halfSize, out vec2 normal) {
+  float span = max(0.0, halfSize.x - halfSize.y);
+  p.x -= clamp(p.x, -span, span);
+  float r = length(p);
+  normal = p / max(r, 0.001);
+  return halfSize.y - r;
+}
+
+void main() {
+  vec2 p = uv * size;
+  vec2 n, pn;
+  float d = capsule(p - size * 0.5, size * 0.5, n);
+  float dp = capsule(p - pill.xy, pill.zw, pn);
+  float rim = 1.0 - smoothstep(0.0, 9.0, d);
+  float lip = smoothstep(-1.0, 0.0, dp) * (1.0 - smoothstep(0.0, 5.0, dp));
+  vec2 light = vec2(-0.45, -0.89);
+  float glint = pow(abs(dot(n, light)), 4.0) * exp(-max(d, 0.0) * 1.5);
+  float shine = glint * 0.38 + lip * max(0.0, dot(pn, light)) * 0.10;
+  // Premultiplied white reflections over Safari's live backdrop blur.
+  color = vec4(shine);
+  vec2 local = p - source.xy;
+  if (all(greaterThanEqual(local, vec2(0))) && all(lessThan(local, source.zw))) {
+    vec2 bend = n * (8.0 * rim) + pn * (2.5 * lip);
+    vec2 coord = (local - bend) / source.zw;
+    // A mip level alone preserves hard seams aligned with its texel grid.
+    // Filter across neighbouring texels and sharpen the curved rim.
+    vec2 texels = vec2(textureSize(backdrop, 0)) / source.zw;
+    float lod = log2(max(1.0, min(texels.x, texels.y) * 10.0)) - rim;
+    vec2 stepUV = (10.0 - 4.0 * rim) / source.zw;
+    vec4 sampleColor = vec4(0.0);
+    for (int y = -1; y <= 1; ++y) {
+      for (int x = -1; x <= 1; ++x) {
+        float weight = (x == 0 ? 0.5 : 0.25) * (y == 0 ? 0.5 : 0.25);
+        sampleColor += weight * textureLod(backdrop, coord + vec2(x, y) * stepUV, lod);
+      }
+    }
+    vec3 tint = mix(vec3(0.98), vec3(0.294), dark);
+    vec3 material = mix(sampleColor.rgb, tint, mix(0.45, 0.30, dark));
+    float weight = sampleColor.a * smoothstep(0.0, 5.0, min(min(local.x, local.y),
+                        min(source.z - local.x, source.w - local.y)));
+    color += vec4(material, 1.0) * weight * (1.0 - shine);
+  }
+  color *= smoothstep(-0.5, 0.5, d);
+}`
+
+function createProgram(gl: WebGL2RenderingContext) {
+  const program = gl.createProgram()
+  if (!program) return null
+  for (const [type, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
+    const shader = gl.createShader(type)
+    if (!shader) {
+      gl.deleteProgram(program)
+      return null
+    }
+    gl.shaderSource(shader, code)
+    gl.compileShader(shader)
+    gl.attachShader(program, shader)
+    gl.deleteShader(shader)
+  }
+  gl.linkProgram(program)
+  if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program
+  gl.deleteProgram(program)
+  return null
+}
+
+export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
+  if (typeof matchMedia === 'undefined') return
+  const disabled = matchMedia('(hover: hover) and (pointer: fine), (prefers-contrast: more), (prefers-reduced-transparency: reduce)')
+  const dark = matchMedia('(prefers-color-scheme: dark)')
+  const bar = canvas.parentElement!
+  let dispose: (() => void) | undefined
+
+  function start() {
+    dispose?.()
+    dispose = undefined
+    canvas.hidden = true
+    if (disabled.matches) return
+    const gl = canvas.getContext('webgl2', { antialias: false, depth: false })
+    if (!gl) return
+    const program = createProgram(gl)
+    if (!program) return
+    gl.useProgram(program)
+    const texture = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    const uniform = (name: string) => gl.getUniformLocation(program, name)
+    const size = uniform('size'), pill = uniform('pill'), source = uniform('source'), mode = uniform('dark')
+    const element = sourceId ? document.getElementById(sourceId) : null
+    const input = element instanceof HTMLCanvasElement ? element : null
+    let dirty = true
+    let frame = 0
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(draw)
+    }
+    function invalidate() {
+      dirty = true
+      schedule()
+    }
+    function draw() {
+      frame = 0
+      if (!gl || gl.isContextLost()) return
+      const box = bar.getBoundingClientRect()
+      if (!box.width || !box.height) return
+      const scale = Math.min(devicePixelRatio, 2)
+      const w = Math.round(box.width * scale), h = Math.round(box.height * scale)
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w
+        canvas.height = h
+      }
+      gl.viewport(0, 0, w, h)
+      gl.uniform2f(size, box.width, box.height)
+      gl.uniform1f(mode, Number(dark.matches))
+      const selection = bar.querySelector('[data-slot=tab-selection]')
+      const rect = selection?.getBoundingClientRect()
+      if (rect) gl.uniform4f(pill, rect.x - box.x + rect.width / 2, rect.y - box.y + rect.height / 2, rect.width / 2, rect.height / 2)
+      else gl.uniform4f(pill, -100, -100, 0, 0)
+      gl.uniform4f(source, 0, 0, 0, 0)
+      if (input && input.width && input.height) {
+        const r = input.getBoundingClientRect()
+        if (r.bottom > box.top && r.top < box.bottom && r.right > box.left && r.left < box.right) {
+          if (dirty) {
+            try {
+              gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, input)
+              gl.generateMipmap(gl.TEXTURE_2D)
+              dirty = false
+            } catch {
+              // A cross-origin canvas cannot be read. Keep the CSS backdrop.
+            }
+          }
+          if (!dirty) gl.uniform4f(source, r.x - box.x, r.y - box.y, r.width, r.height)
+        }
+      }
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+      canvas.hidden = false
+      if (selection?.getAnimations().some(a => a.playState === 'running')) schedule()
+    }
+    const resize = new ResizeObserver(invalidate)
+    resize.observe(bar)
+    if (input) {
+      resize.observe(input)
+      input.addEventListener('glasschange', invalidate)
+      window.addEventListener('scroll', schedule, true)
+    }
+    const changes = new MutationObserver(schedule)
+    changes.observe(bar.querySelector('ul')!, { childList: true, subtree: true, attributes: true })
+    bar.addEventListener('transitionrun', schedule)
+    dark.addEventListener('change', schedule)
+    schedule()
+    dispose = () => {
+      cancelAnimationFrame(frame)
+      resize.disconnect()
+      changes.disconnect()
+      input?.removeEventListener('glasschange', invalidate)
+      window.removeEventListener('scroll', schedule, true)
+      bar.removeEventListener('transitionrun', schedule)
+      dark.removeEventListener('change', schedule)
+      gl.deleteProgram(program)
+      gl.deleteTexture(texture)
+    }
+  }
+  function lost(event: Event) {
+    event.preventDefault()
+    canvas.hidden = true
+    dispose?.()
+    dispose = undefined
+  }
+  canvas.addEventListener('webglcontextlost', lost)
+  canvas.addEventListener('webglcontextrestored', start)
+  disabled.addEventListener('change', start)
+  start()
+  return () => {
+    dispose?.()
+    disabled.removeEventListener('change', start)
+    canvas.removeEventListener('webglcontextlost', lost)
+    canvas.removeEventListener('webglcontextrestored', start)
+  }
+}

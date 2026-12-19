@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { mountTabGlass } from '@/components/tab-glass'
 import Link from 'next/link'
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
 import { cn } from '@/lib/utils'
@@ -14,8 +15,10 @@ export const tabBarWidth = (n: number) => 94 * n + 20
  * Floating tab bar: iPhone-style at the bottom on touch screens, iPad-style (words only) at the top with a mouse.
  * Tabs shrink equally to leave 21px on each side. Label growth is capped to fit the fixed height.
  */
-export function TabBar({ tabs, current }: { tabs: readonly Tab[]; current: string }) {
+export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; current: string; glassSource?: string }) {
   const bar = useRef<HTMLElement>(null)
+  const glass = useRef<HTMLCanvasElement>(null)
+  useEffect(() => mountTabGlass(glass.current!, glassSource), [glassSource])
   const pointer = useRef<number | null>(null)
   const suppressClick = useRef(false)
   const [preview, setPreview] = useState<number | null>(null)
@@ -83,6 +86,7 @@ export function TabBar({ tabs, current }: { tabs: readonly Tab[]; current: strin
       style={{ width: tabBarWidth(tabs.length) }}
       className="touch:touch-none touch:[-webkit-touch-callout:none] select-none fixed bottom-[21px] left-1/2 z-40 h-[62px] touch:max-w-[calc(100%_-_42px)] -translate-x-1/2 rounded-full p-[4px] glass touch:[--glass:rgb(250_250_250/52%)] touch:dark:[--glass:rgb(75_75_75/40%)] desktop:top-[16px] desktop:bottom-auto desktop:h-[44px] desktop:!w-max"
     >
+      <canvas ref={glass} hidden aria-hidden="true" data-slot="tab-glass" className="pointer-events-none absolute inset-0 size-full rounded-full desktop:hidden" />
       <ul className="relative flex">
         {selected >= 0 && (
           <li

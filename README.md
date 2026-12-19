@@ -144,10 +144,37 @@ export default function Page() {
 }
 ```
 
+#### Tab bar glass
+
+On touch screens a WebGL2 canvas draws highlights around the bar and moving selection.
+Links, labels and focus stay in HTML. Safari supplies the live CSS blur over page content.
+WebGL cannot sample arbitrary HTML underneath the bar.
+
+For a canvas-backed map, illustration or pattern, pass its ID to `PageShell` or `TabBar`:
+
+```tsx
+<PageShell tabs={tabs} current="/" glassSource="map">
+  <canvas id="map" width={800} height={600} />
+</PageShell>
+```
+
+Use an origin-clean canvas with no border or padding. Mount it with the bar. After
+painting or repositioning it, call `canvas.dispatchEvent(new Event('glasschange'))`.
+Scroll and resize are handled automatically. The shader samples the overlapping rectangle,
+so avoid covering that part of the source with other elements. It assumes an axis-aligned
+canvas. For a working example, scroll the stripes on the demo's Theme tab on a phone.
+
+Without WebGL2, with increased contrast, or when the browser reports reduced transparency,
+the bar uses its CSS material alone. Reduce Motion keeps the selection change immediate.
+
 ### Updating
 
 Run the same `npx shadcn add @ios/<item> --overwrite`, then review the git diff. The tint block above
 is never touched.
+
+See the [changelog](CHANGELOG.md) for registry versions. The hosted registry tracks the
+latest deployment. To reproduce a specific release, check out its `vX.Y.Z` tag and serve
+the committed `public/r` directory. A package version alone does not pin shadcn downloads.
 
 ## Development
 

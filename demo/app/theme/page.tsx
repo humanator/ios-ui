@@ -1,3 +1,4 @@
+import { GlassStripes } from '@demo/glass-stripes'
 import { DemoPage } from '@demo/demo-page'
 import { Example } from '@demo/example'
 import { FinePointer } from '@demo/fine-pointer'
@@ -66,6 +67,12 @@ export default function ThemePage() {
           ))}
         </ul>
       </Example>
+      <div className="desktop:hidden">
+        <Example title="Tab bar glass" items="tab-bar">
+          <p className="text-sm text-muted-foreground">Scroll the stripes behind the tab bar to see the edges bend.</p>
+          <GlassStripes />
+        </Example>
+      </div>
       <Example title="Text sizes" items="theme">
         <ul className="flex flex-col gap-3 rounded-group bg-card p-4">
           {sizes.map(([name, size, className]) => (

@@ -21,4 +21,4 @@ No known differences in the measured properties.
 ## What a web page can't copy
 
 - Liquid Glass bends the light behind it. Ours blurs and tints it instead.
-- The selected tab darkens the blurred backdrop. Safari approximates native glass with blur and tint, without refraction.
+- The selected tab darkens the blurred backdrop. The shader refracts an optional canvas source. Ordinary HTML uses live CSS blur and tint with shader highlights.

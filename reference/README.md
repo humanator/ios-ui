@@ -221,6 +221,18 @@ filter could make the selected region lighter than the dark bar. A plain
 translucent tint tracks the changing material, though the native pill
 adjusts its contrast locally and bends the stripes around its edge. In dark mode the selected region over black and white measured 9 and 144 natively, compared with 19 and 118 in Safari.
 
+For the WebGL2 comparison, open Theme in Safari and scroll the 32pt
+stripes behind the tab bar. Compare with Theme in the native fixture.
+On iOS 27.2 in both appearances, the 360 × 62pt bar drew into a
+720 × 124px canvas. Drag up 98pt over 1.2s, reverse 80pt over 800ms,
+then drag from Theme to Lists and back. The material followed the
+stripes and moving selection. Linear interpolation between mip levels
+and neighbouring texels removed the hard bands visible with nearest
+texel sampling. Native glass has stronger local colour adaptation,
+especially around the selected icon in dark mode. The web shader
+displaces the supplied canvas texture only. For ordinary page content
+the browser composites the blur and the shader adds edge reflections.
+
 Launch with `-controls`. Prominent button heights were 28, 34.3 and
 50.3pt. The packing symbol had a 25.7pt frame and a 22pt visible circle.
 Leaving Primary and releasing outside recorded no hit. Moving from

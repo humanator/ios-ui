@@ -1,0 +1,17 @@
+# Changelog
+
+Versions cover the registry and demo together. During 0.x development, minor
+releases introduce features or breaking changes and patch releases contain fixes.
+Each release uses a matching package version and annotated Git tag.
+
+## 0.2.0
+
+- Added WebGL2 highlights to the touch tab bar and selection pill.
+- Added an optional `glassSource` canvas ID to `TabBar` and `PageShell` for
+  refraction over canvas content. Existing callers need no changes.
+- Added a scrolling stripe example to Theme. The CSS fallback preserves tab
+  navigation when WebGL2 is unavailable or transparency needs to be disabled.
+
+## 0.1.0
+
+- Initial registry and demo with iOS 27.2 reference measurements and tests.

@@ -371,6 +371,11 @@
           "path": "registry/ios/blocks/tab-bar.tsx",
           "type": "registry:component",
           "target": "components/tab-bar.tsx"
+        },
+        {
+          "path": "registry/ios/blocks/tab-glass.ts",
+          "type": "registry:component",
+          "target": "components/tab-glass.ts"
         }
       ]
     },
