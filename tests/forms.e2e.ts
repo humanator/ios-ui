@@ -65,3 +65,16 @@ test('alert actions share a row and stack when text doubles', async ({ page, isM
   await remove.click()
   await expect(dialog).toBeHidden()
 })
+
+test('the touch alert blurs the backdrop under a translucent fill', async ({ page, isMobile, colorScheme }) => {
+  test.skip(!isMobile, 'touch layout only')
+  await page.getByRole('button', { name: 'Open dialog' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toHaveCSS('backdrop-filter', /blur\(\d+px\)/)
+  if (colorScheme === 'light') {
+    await expect(dialog).toHaveCSS('background-color', 'rgba(245, 245, 245, 0.6)')
+  } else {
+    await expect(dialog).toHaveCSS('background-color', /rgba\(0, 0, 0, 0\.39/)
+    await expect(dialog).toHaveCSS('background-image', /linear-gradient\(rgba\(255, 255, 255, 0\.04/)
+  }
+})
