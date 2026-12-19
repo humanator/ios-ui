@@ -81,7 +81,7 @@ export function TabBar({ tabs, current }: { tabs: readonly Tab[]; current: strin
       data-slot="tab-bar"
       aria-label="Main"
       style={{ width: tabBarWidth(tabs.length) }}
-      className="touch:touch-none touch:[-webkit-touch-callout:none] select-none fixed bottom-[21px] left-1/2 z-40 h-[62px] touch:max-w-[calc(100%_-_42px)] -translate-x-1/2 rounded-full p-[4px] glass desktop:top-[16px] desktop:bottom-auto desktop:h-[44px] desktop:!w-max"
+      className="touch:touch-none touch:[-webkit-touch-callout:none] select-none fixed bottom-[21px] left-1/2 z-40 h-[62px] touch:max-w-[calc(100%_-_42px)] -translate-x-1/2 rounded-full p-[4px] glass touch:[--glass:rgb(250_250_250/52%)] touch:dark:[--glass:rgb(75_75_75/40%)] desktop:top-[16px] desktop:bottom-auto desktop:h-[44px] desktop:!w-max"
     >
       <ul className="relative flex">
         {selected >= 0 && (
@@ -89,7 +89,7 @@ export function TabBar({ tabs, current }: { tabs: readonly Tab[]; current: strin
             aria-hidden
             data-slot="tab-selection"
             className={cn(
-              'pointer-events-none absolute top-0 h-[54px] rounded-full bg-tab-selected dark:backdrop-contrast-110 contrast-more:backdrop-filter-none transition-[inset-inline-start,scale] duration-300 ease-sheet motion-reduce:transition-none desktop:hidden',
+              'pointer-events-none absolute top-0 h-[54px] rounded-full bg-tab-selected dark:bg-black/35 transition-[inset-inline-start,scale] duration-300 ease-sheet motion-reduce:transition-none desktop:hidden',
               preview !== null && 'scale-110'
             )}
             style={{

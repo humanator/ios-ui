@@ -153,7 +153,7 @@ struct Components: View {
                 Text("Packing").badge(4)
                 Text("Status").badge("Packed")
                 DisclosureGroup("More details", isExpanded: $expanded) {
-                    Text("Liquids go in a clear bag, in containers of up to 100 ml.")
+                    Text(CommandLine.arguments.contains("-short") ? "Pack liquids separately." : "Liquids go in a clear bag, in containers of up to 100 ml.")
                 }
             }
 

@@ -114,7 +114,11 @@ test('releasing outside a button or checkbox cancels activation and allows a new
     await page.mouse.up()
     await expect(control).not.toHaveAttribute('data-activated', 'true')
     if (await control.getAttribute('data-slot') === 'checkbox') await expect(control).not.toBeChecked()
-    await control.click()
+    await page.mouse.move(x + width / 2, y + height / 2)
+    await page.mouse.down()
+    await page.mouse.move(x + width / 2, y + height + 70)
+    await page.mouse.move(x + width / 2, y + height / 2)
+    await page.mouse.up()
     await expect(control).toHaveAttribute('data-activated', 'true')
   }
 })
@@ -147,4 +151,32 @@ test('the disclosure chevron trails the expanding rows', async ({ page, isMobile
   for (const [i, expected] of [33, 68, 90].entries()) {
     expect(Math.abs(angles[i] - expected)).toBeLessThan(8)
   }
+})
+
+test('one-line disclosure settles at a full row after reversal', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'iPhone disclosure')
+  await page.setViewportSize({ width: 740, height: 874 })
+  const trigger = page.getByRole('button', { name: 'More details' })
+  const panel = page.getByTestId('collapsible-content')
+  await trigger.click()
+  await expect(panel).toHaveCSS('height', '52px')
+  await trigger.evaluate(async (el: HTMLElement) => {
+    const content = document.querySelector('[data-slot=collapsible-content]')!
+    const started = new Promise<void>(resolve => {
+      content.addEventListener('transitionrun', () => resolve(), { once: true })
+    })
+    el.click()
+    await started
+    el.click()
+  })
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  await expect(panel).toHaveCSS('height', '52px')
+})
+
+test('the touch checkmark appears without a separate scale animation', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'iPhone selection circle')
+  const box = page.getByTestId('checkbox')
+  await box.click()
+  await expect(box).toBeChecked()
+  await expect(box.locator('[data-slot=checkbox-indicator]')).toHaveCSS('transition-property', 'none')
 })

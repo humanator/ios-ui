@@ -41,7 +41,7 @@ function CollapsibleContent({ className, children, ...props }: CollapsiblePrimit
       )}
       {...props}
     >
-      <div className="mx-5 shadow-[inset_0_1px_var(--border)] py-3.5 ps-5 desktop:mx-3 desktop:py-2 desktop:ps-3">{children}</div>
+      <div className="mx-5 touch:min-h-13 shadow-[inset_0_1px_var(--border)] py-3.5 ps-5 desktop:mx-3 desktop:py-2 desktop:ps-3">{children}</div>
     </CollapsiblePrimitive.Panel>
   )
 }

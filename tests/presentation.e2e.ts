@@ -156,3 +156,23 @@ test('the sheet follows the finger once and can be grabbed during snap-back', as
   await page.mouse.up()
   await expect.poll(top).toBeCloseTo(rest, 0)
 })
+
+test('a second swipe cannot recall a sheet after dismissal commits', async ({ page }) => {
+  await page.goto('./forms/')
+  const open = page.getByRole('button', { name: 'New trip' })
+  await open.click()
+  const sheet = page.getByRole('dialog')
+  await sheet.hover()
+  const { y, height } = (await sheet.boundingBox())!
+  await page.mouse.move(201, y + 30)
+  await page.mouse.down()
+  await page.mouse.move(201, y + height * 0.7, { steps: 8 })
+  await page.mouse.up()
+  await page.mouse.move(201, y + height * 0.85)
+  await page.mouse.down()
+  await page.mouse.move(201, y + 65, { steps: 6 })
+  await page.mouse.up()
+  await expect(sheet).toBeHidden()
+  await open.click()
+  await expect(sheet).toBeVisible()
+})

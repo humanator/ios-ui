@@ -135,6 +135,14 @@ checks allow 4pt for movement and 8° for the small rasterized chevron.
 The rows and chevron have separate curves. CSS reversal keeps position
 but cannot carry the native spring's velocity.
 
+Launch with `-components -short` to repeat with a single line. Save moved
+from y=700 to 752pt, reaching 725pt about 60ms into expansion and 749pt
+by 200ms. During rapid activation it reversed at y=743 without snapping
+to either endpoint. In Safari, use “Pack liquids separately.” as the panel
+text. Opening, closing, then toggling again after 105ms and 95ms gave
+52, 0, 47, 31 and 52pt in light mode and 52, 0, 43, 23 and 52pt in dark
+mode. Intermediate samples depend on when Safari paints the first frame.
+
 Tap Save, then Undo. Native Undo moved up about 66pt from its first
 legible frame, within 1pt of rest by about 450ms. Entry was roughly
 45%, 80% and 94% complete at 100, 200 and 300ms. Safari had covered
@@ -165,6 +173,11 @@ y=367pt with a resting y=355pt. Both settled again without dismissal.
 The web uses Base UI's transform alone. Applying its CSS displacement
 as well had moved the sheet 258pt for a 140pt drag.
 
+For a committed dismissal, drag down 160pt in 90ms, wait 40ms and
+swipe up 165pt starting 230pt below the first touch. The second swipe
+did not recall the sheet in either app in light or dark mode. The delay
+is the requested interval between gestures, excluding input dispatch.
+
 The native grabber was 58pt wide. The alert measured 320 × 152pt with
 140 × 48pt actions, an 8pt gap and about 20% dimming. It opened from
 about 116% scale over 250ms and faded out without shrinking.
@@ -185,16 +198,38 @@ and 12pt. A 30pt pull down moved the large pair down 30pt. Safari uses
 the measured switch point at default size and adjusts it for text height.
 Native scroll snapping and refraction are still approximations.
 
+Repeat with a 112pt drag over 1.3s, then a 300pt flick over 150ms
+and a 265pt reverse drag after 80ms. Safari reached offsets of 451pt
+and 464pt in the light and dark runs. The compact pair disappeared
+together on reversal and stayed hidden through negative overscroll.
+The gradient fades in over the 54pt heading, without a separate hairline
+or a timed transition that could lag behind the scroll position.
+
 Dragging Lists to Theme selected Theme. Releasing over Controls horizontally
 and 200pt above the bar still selected Controls. In Safari, suppressing
 default single-touch link handling avoided premature pointer cancellation.
 A 150ms press followed by a 500pt/s drag from Forms to Lists and a tap back
 passed in both appearances.
 
+Use Controls, Forms and Theme in the native navigation fixture for
+white, black and moving 32pt blue/orange stripes. In Safari hide the main
+content and scroll the same pattern behind the bar. Over black, native
+bar samples outside the pill were about 131/255 in light and 30/255 in
+dark. Safari went from 179 and 20 to 129 and 28. Over white in dark
+mode, the bar measured 183 native and 181 in Safari. A nested backdrop
+filter could make the selected region lighter than the dark bar. A plain
+translucent tint tracks the changing material, though the native pill
+adjusts its contrast locally and bends the stripes around its edge. In dark mode the selected region over black and white measured 9 and 144 natively, compared with 19 and 118 in Safari.
+
 Launch with `-controls`. Prominent button heights were 28, 34.3 and
 50.3pt. The packing symbol had a 25.7pt frame and a 22pt visible circle.
 Leaving Primary and releasing outside recorded no hit. Moving from
 (200,176) to (340,176) and back over 800ms recorded one hit.
+On selection, the blue circle reached 20pt in the first visible frame
+and 22pt 17ms later. Deselection took about one frame too. The touch
+checkbox now changes fill and mark together without a 150ms scale-in.
+Safari uses a 22px circle with a 48px target. The surrounding SwiftUI
+list row highlights independently of the symbol.
 
 ### Accessibility settings
 

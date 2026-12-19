@@ -27,6 +27,9 @@ export function AppHeader({ title, subtitle, action }: { title: string; subtitle
       const progress = compactSubtitle
         ? Number(overlap >= expanded.offsetHeight + 18)
         : Math.min(1, Math.max(0, overlap / bounds.height))
+      // Fade the scroll edge as the heading passes underneath. The
+      // compact title still switches at the same offset in either direction.
+      toolbar.style.setProperty('--edge', String(Math.min(1, Math.max(0, overlap / expanded.offsetHeight))))
       toolbar.style.setProperty('--collapse', String(progress))
       expanded.style.setProperty('--collapse', String(progress))
     }
@@ -48,7 +51,7 @@ export function AppHeader({ title, subtitle, action }: { title: string; subtitle
         className={cn(
           'pointer-events-none sticky top-0 z-30 -mx-[16px] -mt-[env(safe-area-inset-top,0px)] grid min-h-[calc(env(safe-area-inset-top,0px)+60px)] grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] items-center gap-2 px-[16px] pt-[calc(env(safe-area-inset-top,0px)+10px)] pb-1.5',
           // Content fades out under the bar.
-          'touch:before:absolute touch:before:inset-x-0 touch:before:top-0 touch:before:-bottom-5 touch:before:-z-10 touch:before:bg-linear-to-b touch:before:from-background touch:before:from-65% touch:before:to-transparent touch:before:opacity-[var(--collapse,0)] touch:before:backdrop-blur-md touch:before:mask-linear-to-b touch:before:mask-linear-from-65% touch:before:mask-linear-to-100% contrast-more:before:backdrop-blur-none',
+          'touch:before:absolute touch:before:inset-x-0 touch:before:top-0 touch:before:-bottom-5 touch:before:-z-10 touch:before:bg-linear-to-b touch:before:from-background touch:before:from-65% touch:before:to-transparent touch:before:opacity-[var(--edge,0)] touch:before:backdrop-blur-md touch:before:mask-linear-to-b touch:before:mask-linear-from-65% touch:before:mask-linear-to-100% contrast-more:before:backdrop-blur-none',
           'desktop:pointer-events-auto desktop:static desktop:order-last desktop:m-0 desktop:flex desktop:min-h-0 desktop:p-0'
         )}
       >

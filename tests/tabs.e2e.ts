@@ -116,6 +116,9 @@ test('the title and subtitle collapse together and reverse at the same offset', 
   for (const offset of [0, 20, 71, 72, 109, 72, 71, 20, 0]) {
     await page.evaluate((y) => window.scrollTo(0, y), offset)
     const progress = Number(offset >= 72)
+    await expect.poll(() => compact.evaluate(el =>
+      Number(getComputedStyle(el.parentElement!, '::before').opacity)
+    )).toBeCloseTo(Math.min(offset / 54, 1), 1)
     await expect.poll(async () => compact.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeCloseTo(progress, 1)
     await expect.poll(async () => expanded.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeCloseTo(1 - progress, 1)
   }
@@ -140,4 +143,20 @@ test('a drag still selects the destination when pointerup targets the final link
   })
   await expect(nav.locator('[aria-current=page]')).toHaveText('Lists')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lists')
+})
+
+test('the selected tab tracks the backdrop as stripes move underneath', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch glass')
+  await page.goto('./theme/')
+  await page.addStyleTag({ content: `
+    main { visibility: hidden }
+    body { background: repeating-linear-gradient(black 0 64px, white 64px 128px) }
+  ` })
+  const pill = page.locator('[data-slot=tab-selection]')
+  await expect(pill).toBeVisible()
+  const { x, y } = (await pill.boundingBox())!
+  const clip = { x: x + 12, y: y + 22, width: 8, height: 8 }
+  const first = await page.screenshot({ clip })
+  await page.evaluate(() => { document.body.style.backgroundPositionY = '64px' })
+  await expect.poll(async () => (await page.screenshot({ clip })).equals(first)).toBe(false)
 })
