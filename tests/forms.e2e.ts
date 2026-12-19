@@ -78,3 +78,13 @@ test('the touch alert blurs the backdrop under a translucent fill', async ({ pag
     await expect(dialog).toHaveCSS('background-image', /linear-gradient\(rgba\(255, 255, 255, 0\.04/)
   }
 })
+
+test('a menu selection updates both the standalone control and the sheet value', async ({ page }) => {
+  const transport = page.getByLabel('Transport')
+  await transport.selectOption('Plane')
+  await expect(transport).toHaveValue('Plane')
+  await page.getByRole('button', { name: 'New trip' }).click()
+  const type = page.getByRole('dialog').getByLabel('Type', { exact: true })
+  await type.selectOption('Holiday')
+  await expect(type).toHaveValue('Holiday')
+})

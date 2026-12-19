@@ -123,7 +123,7 @@ export function FieldGroup({ children, className }: { children: ReactNode; class
   return (
     <div
       className={cn(
-        'flex flex-col divide-y divide-border overflow-hidden rounded-group bg-sheet-card px-4 desktop:gap-4 desktop:divide-y-0 desktop:overflow-visible desktop:rounded-none desktop:bg-transparent desktop:px-0',
+        'flex flex-col touch:[&>*:not(:last-child)]:shadow-[inset_0_-1px_var(--border)] overflow-hidden rounded-group bg-sheet-card px-4 desktop:gap-4 desktop:overflow-visible desktop:rounded-none desktop:bg-transparent desktop:px-0',
         className
       )}
     >
@@ -139,10 +139,10 @@ export function FieldRow({ label, htmlFor, stacked, children }: { label: string;
       className={cn(
         'flex min-h-13 gap-x-3 text-[1.0625rem]/[1.375rem] desktop:min-h-0 desktop:flex-col desktop:gap-1.5',
         'touch:**:data-[slot=input]:border-0 touch:**:data-[slot=input]:bg-transparent touch:**:data-[slot=input]:px-0 touch:**:data-[slot=input]:text-[1.0625rem] touch:**:data-[slot=input]:ring-0',
-        'touch:**:data-[slot=native-select]:border-0 touch:**:data-[slot=native-select]:bg-transparent touch:**:data-[slot=native-select]:px-0 touch:**:data-[slot=native-select]:text-[1.0625rem] touch:**:data-[slot=native-select]:ring-0',
+        'touch:[&_[data-slot=native-select]]:text-foreground',
         'touch:**:data-[slot=textarea]:border-0 touch:**:data-[slot=textarea]:bg-transparent touch:**:data-[slot=textarea]:p-0 touch:**:data-[slot=textarea]:text-[1.0625rem] touch:**:data-[slot=textarea]:ring-0',
         stacked ? 'flex-col gap-1 py-3' : // At large text sizes the control wraps under its label.
-            'flex-wrap items-center touch:py-1 touch:**:data-[slot=input]:flex-[1_1_9rem] touch:**:data-[slot=input]:text-right touch:**:data-[slot=native-select]:flex-[1_1_9rem] touch:**:data-[slot=native-select]:text-right desktop:flex-nowrap desktop:items-stretch'
+            'flex-wrap items-center touch:py-1 touch:**:data-[slot=input]:flex-[1_1_9rem] touch:**:data-[slot=input]:text-right touch:**:data-[slot=select-container]:ml-auto touch:**:data-[slot=select-container]:justify-end desktop:flex-nowrap desktop:items-stretch'
       )}
     >
       <label htmlFor={htmlFor} className="shrink-0 desktop:text-xs/relaxed desktop:font-medium">
@@ -160,7 +160,7 @@ export function FieldAction({ destructive, className, ...props }: React.Componen
       type="button"
       variant={destructive ? 'destructive' : 'outline'}
       className={cn(
-        'touch:h-13 touch:justify-start touch:rounded-none touch:border-x-0 touch:border-t-0 touch:border-border touch:bg-transparent touch:px-0 touch:text-[1.0625rem] touch:font-normal touch:last:border-b-0',
+        'touch:h-13 touch:justify-start touch:rounded-none touch:border-x-0 touch:border-t-0 touch:border-border touch:bg-transparent touch:disabled:bg-transparent touch:dark:disabled:bg-transparent touch:px-0 touch:text-[1.0625rem] touch:font-normal touch:last:border-b-0',
         !destructive && 'touch:text-primary',
         className
       )}

@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "registry/ios/lib/swipe.ts",
-      "content": "/** What a swiped row does when the finger lifts. Right is the leading action, left the trailing one. */\n\nconst OPENS_PAST = 40\nconst RUNS_PAST = 190\n\nexport type SwipeOutcome = 'closed' | 'lead-open' | 'trail-open' | 'lead-run' | 'trail-run'\n\nexport function swipeOutcome(dx: number, has: { lead: boolean; trail: boolean }): SwipeOutcome {\n  const side = dx > 0 ? 'lead' : 'trail'\n  const distance = Math.abs(dx)\n  if (!has[side] || distance <= OPENS_PAST) return 'closed'\n  return distance > RUNS_PAST ? `${side}-run` : `${side}-open`\n}\n",
+      "content": "/** What a swiped row does when the finger lifts. Right is the leading action, left the trailing one. */\n\n// iOS 27.2, 370pt row, slow release: 15 closes, 25 opens, 250 stays open, 260 commits.\n// Scale the full swipe down for narrow rows and keep it reachable on tablets.\nconst OPENS_PAST = 20\nconst RUNS_PAST = 255\n\nexport type SwipeOutcome = 'closed' | 'lead-open' | 'trail-open' | 'lead-run' | 'trail-run'\n\nexport function swipeOutcome(dx: number, has: { lead: boolean; trail: boolean }, width = 370): SwipeOutcome {\n  const side = dx > 0 ? 'lead' : 'trail'\n  const distance = Math.abs(dx)\n  if (!has[side] || distance <= OPENS_PAST) return 'closed'\n  return distance > RUNS_PAST * Math.min(width / 370, 1) ? `${side}-run` : `${side}-open`\n}\n",
       "type": "registry:lib"
     }
   ],
