@@ -44,24 +44,28 @@ const tint = { light: '#0088ff', dark: '#0091ff' }
 export const CHECKS: readonly AppleCheck[] = [
   ...measure(
     { name: 'Large button', source: 'Buttons, Large', ...controls, target: '[data-testid=button-lg]' },
-    { height: ['height', '50px', { ours: '48px', webForcesIt: false, note: 'The theme has one 48px touch size.' }], 'text size': ['font-size', '17px', { ours: '16px', webForcesIt: false, note: "Text uses the preset's sizes, not Apple's body size." }], 'text weight': ['font-weight', '400', { ours: '500', webForcesIt: false, note: 'Every button label is medium weight.' }] }
+    { height: ['height', '50px'], 'text size': ['font-size', '17px'], 'text weight': ['font-weight', '400'] }
   ),
   ...measure(
     { name: 'Small button', source: 'Buttons, Medium', ...controls, target: '[data-testid=button-sm]' },
-    { height: ['height', '34px', { ours: '36px', webForcesIt: false, note: 'Between the two Apple sizes, 34 and 50.' }], 'text size': ['font-size', '15px', { ours: '14px', webForcesIt: false, note: "Text uses the preset's sizes, not Apple's subheadline size." }] }
+    { height: ['height', '34px'], 'text size': ['font-size', '15px'] }
   ),
-  ...measure({ name: 'Extra small button', source: 'Buttons, Small', ...controls, target: '[data-testid=button-xs]' }, { height: ['height', '28px', { ours: '20px', webForcesIt: false, note: "The preset's desktop size, also used on a phone." }] }),
+  ...measure({ name: 'Extra small button', source: 'Buttons, Small', ...controls, target: '[data-testid=button-xs]' }, { height: ['height', '28px'] }),
   ...measure(
     { name: 'Primary button', source: 'Buttons, Prominent', ...controls, target: '[data-testid=button-default]' },
     { background: ['background-color', tint], text: ['color', '#fff'] }
   ),
   ...measure(
     { name: 'Secondary button', source: 'Buttons, Bordered', ...controls, target: '[data-testid=button-secondary]' },
-    { background: ['background-color', { light: 'rgb(118 118 128 / 12%)' }, { ours: { light: 'rgb(120 120 128 / 16%)' }, webForcesIt: false, note: 'A slightly darker grey fill.' }] }
+    { background: ['background-color', { light: 'rgb(118 118 128 / 12%)' }] }
   ),
   ...measure(
     { name: 'Disabled button', source: 'Buttons, Disabled', ...controls, target: '[data-testid=button-disabled]' },
-    { opacity: ['opacity', '1', { ours: '0.5', webForcesIt: false, note: 'We fade the whole button. Apple turns it grey.' }] }
+    {
+      opacity: ['opacity', '1'],
+      background: ['background-color', { light: 'rgb(118 118 128 / 12%)' }],
+      text: ['color', { light: 'rgb(60 60 67 / 30%)' }],
+    }
   ),
   ...measure(
     { name: 'Destructive button', source: 'Colors, Accents', ...controls, target: '[data-testid=button-destructive]' },
@@ -156,13 +160,13 @@ export const CHECKS: readonly AppleCheck[] = [
 
   ...measure(
     { name: 'Dialog on a phone', ...dialog, target: '[data-slot=dialog-content]' },
-    { width: ['width', '300px', { ours: '370px', webForcesIt: false, note: 'Fills the screen, less a margin, on a 402px phone.' }], 'corner radius': ['border-top-left-radius', '34px', { ours: '16px', webForcesIt: false, note: "The preset's desktop dialog shape." }], padding: ['padding-left', '14px', { ours: '20px', webForcesIt: false, note: "The preset's touch padding." }] }
+    { width: ['width', '300px'], 'corner radius': ['border-top-left-radius', '34px'], padding: ['padding-left', '14px'] }
   ),
-  ...measure({ name: 'Dialog title', ...dialog, target: '[data-slot=dialog-title]' }, { 'text size': ['font-size', '17px', { ours: '16px', webForcesIt: false, note: "Text uses the preset's sizes, not Apple's headline size." }] }),
-  ...measure({ name: 'Dialog description', ...dialog, target: '[data-slot=dialog-description]' }, { 'text size': ['font-size', '17px', { ours: '14px', webForcesIt: false, note: "Text uses the preset's sizes, not Apple's body size." }] }),
+  ...measure({ name: 'Dialog title', ...dialog, target: '[data-slot=dialog-title]' }, { 'text size': ['font-size', '17px'] }),
+  ...measure({ name: 'Dialog description', ...dialog, target: '[data-slot=dialog-description]' }, { 'text size': ['font-size', '17px'] }),
   ...measure(
     { name: 'Dialog dimming', ...dialog, target: '[data-slot=dialog-overlay]' },
-    { colour: ['background-color', { light: 'rgb(41 41 58 / 23%)' }, { ours: { light: 'oklab(0 0 0 / 80%)' }, webForcesIt: false, note: 'Black at 80%, much darker than Apple.' }] }
+    { colour: ['background-color', { light: 'rgb(41 41 58 / 23%)' }] }
   ),
 
   ...measure(
@@ -185,7 +189,7 @@ export const CHECKS: readonly AppleCheck[] = [
       prepare: (page) => page.evaluate(() => document.documentElement.removeAttribute('data-tint')),
       target: '[data-testid=button-default]',
     },
-    { colour: ['background-color', tint, { ours: { dark: '#0088ff' }, webForcesIt: false, note: "With no tint set, dark mode keeps light mode's blue." }] }
+    { colour: ['background-color', tint] }
   ),
   ...measure(
     { name: 'Page', source: 'Colors, Backgrounds - Grouped', on: 'iphone', path: './lists/', target: 'body' },

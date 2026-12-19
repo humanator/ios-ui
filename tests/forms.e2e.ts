@@ -49,3 +49,32 @@ test('an invalid field shows its message', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Email' })).toHaveAttribute('aria-invalid', 'true')
   await expect(page.getByRole('alert').filter({ hasText: 'Enter an email address' })).toBeVisible()
 })
+
+test('alert actions share a row and stack when text doubles', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch layout only')
+  await page.getByRole('button', { name: 'Open dialog' }).click()
+  const dialog = page.getByRole('dialog')
+  const keep = dialog.getByRole('button', { name: 'Keep it' })
+  const remove = dialog.getByRole('button', { name: 'Delete' })
+  await expect(keep).toHaveCSS('height', '48px')
+  await expect.poll(async () => (await keep.boundingBox())!.width).toBe(128)
+  expect((await keep.boundingBox())!.y).toBe((await remove.boundingBox())!.y)
+  await page.addStyleTag({ content: 'html { font-size: 200% }' })
+  await expect.poll(async () => (await remove.boundingBox())!.y).toBeGreaterThan((await keep.boundingBox())!.y)
+  expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+  await remove.click()
+  await expect(dialog).toBeHidden()
+})
+
+test('the touch alert blurs the backdrop under a translucent fill', async ({ page, isMobile, colorScheme }) => {
+  test.skip(!isMobile, 'touch layout only')
+  await page.getByRole('button', { name: 'Open dialog' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toHaveCSS('backdrop-filter', /blur\(\d+px\)/)
+  if (colorScheme === 'light') {
+    await expect(dialog).toHaveCSS('background-color', 'rgba(245, 245, 245, 0.6)')
+  } else {
+    await expect(dialog).toHaveCSS('background-color', /rgba\(0, 0, 0, 0\.39/)
+    await expect(dialog).toHaveCSS('background-image', /linear-gradient\(rgba\(255, 255, 255, 0\.04/)
+  }
+})

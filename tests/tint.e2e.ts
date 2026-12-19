@@ -14,7 +14,9 @@ for (const tint of TINTS) {
   test(`${tint.name} applies to every tab and survives a reload`, async ({ page, colorScheme }) => {
     const color = rgb(colorScheme === 'dark' ? tint.dark : tint.light)
     await page.goto('./theme/')
-    await page.getByRole('radio', { name: new RegExp(`^${tint.name}$`, 'i') }).check()
+    const swatch = page.getByRole('radio', { name: new RegExp(`^${tint.name}$`, 'i') })
+    await expect(swatch).toHaveCSS('background-color', color)
+    await swatch.check()
     await expect(tab(page)).toHaveCSS('color', color)
     await page.getByRole('link', { name: 'Controls' }).click()
     await expect(tab(page)).toHaveText('Controls')

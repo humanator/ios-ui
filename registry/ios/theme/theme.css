@@ -2,7 +2,7 @@
  * ios-ui theme. Installed by `shadcn add @ios/theme` and overwritten by every theme update:
  * don't edit it. Set your tint in your own stylesheet instead (see the README):
  *
- *   --tint             the accent: buttons, links, focus rings (default #0088ff)
+ *   --tint             the accent: buttons, links, focus rings (default #0088ff in light mode, #0091ff in dark mode)
  *   --tint-foreground  text and icons on the tint (default #fff)
  *   --tint-text        the tint as text on light grey, e.g. the selected tab (default --tint)
  */
@@ -85,7 +85,7 @@
     --card-foreground: #fff;
     --popover: #1c1c1e;
     --popover-foreground: #fff;
-    --primary: var(--tint, #0088ff);
+    --primary: var(--tint, #0091ff);
     --primary-foreground: var(--tint-foreground, #fff);
     --tab-text: var(--tint-text, var(--primary));
     --tab-selected: rgb(255 255 255 / 12%);
@@ -193,6 +193,28 @@
   /* Safari doesn't report Reduce Transparency, so Increase Contrast makes the glass solid too. */
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
     background: var(--card);
+    backdrop-filter: none;
+  }
+}
+
+/* Alerts use Apple's Regular Medium glass. Keep the tint separate from the content
+   so the title and actions stay fully opaque. */
+@utility alert-glass {
+  /* Colour dodge with #262626 multiplies the backdrop by 255 / (255 - 38). */
+  backdrop-filter: blur(24px) brightness(1.175);
+  background: rgb(245 245 245 / 60%);
+  box-shadow:
+    inset 0 0 0 0.5px var(--glass-edge),
+    0 8px 40px rgb(0 0 0 / 12%);
+
+  @media (prefers-color-scheme: dark) {
+    /* Approximate the #ccc colour burn. The 67% fill group layers 6% white over 60% black. */
+    backdrop-filter: blur(24px) contrast(1.2) brightness(0.875);
+    background: linear-gradient(rgb(255 255 255 / 4.02%) 0 100%), rgb(0 0 0 / 39.37%);
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    background: var(--popover);
     backdrop-filter: none;
   }
 }

@@ -41,7 +41,6 @@ export function TintPicker() {
             value={t.name}
             checked={current === t.name}
             onChange={() => choose(t.name)}
-            style={{ backgroundColor: `light-dark(${t.light}, ${t.dark})` }}
             className="size-11 appearance-none rounded-full ring-foreground ring-offset-3 ring-offset-card outline-none checked:ring-2 focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-ring"
           />
           {t.name}

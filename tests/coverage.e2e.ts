@@ -1,14 +1,56 @@
 import { expect, test } from '@playwright/test'
 import registry from '../registry.json' with { type: 'json' }
+import { swipe } from './touch'
 
 const pages = ['./', './lists/', './forms/', './theme/']
 
-test('every registry item is shown', async ({ page }) => {
+// Most registry components render their name as a slot. Portals, hooks and helpers need
+// their own checks. The swipe tests exercise both the row and its gesture calculations.
+const slots: Record<string, string[]> = {
+  './': ['button', 'badge', 'card', 'checkbox', 'collapsible', 'separator', 'tab-bar'],
+  './lists/': ['grouped-list'],
+  './forms/': ['field', 'input', 'label', 'textarea', 'native-select'],
+}
+
+test('every registry item is shown', async ({ page, isMobile }) => {
   const shown = new Set<string>()
   for (const path of pages) {
     await page.goto(path)
-    for (const el of await page.locator('[data-items]').all())
-      for (const name of (await el.getAttribute('data-items'))!.split(' ')) shown.add(name)
+    for (const name of slots[path] ?? []) {
+      await expect(page.locator(`[data-slot="${name}"]`).first()).toBeVisible()
+      shown.add(name)
+    }
+    if (path === './') {
+      await expect(page.getByRole('main')).toBeVisible()
+      await expect(page.locator('header h1')).toBeVisible()
+      shown.add('page-shell')
+      shown.add('app-header')
+    } else if (path === './lists/') {
+      await page.getByRole('button', { name: 'Plain' }).click()
+      await expect(page.locator('[data-sonner-toast]')).toBeVisible()
+      shown.add('sonner')
+      if (isMobile) {
+        const row = page.getByTestId('packing-list').getByRole('listitem').first()
+        await swipe(row, { dx: -100 })
+        await expect(row.locator('[data-swiped=true]')).toBeVisible()
+      }
+      shown.add('swipe-row')
+      shown.add('swipe')
+    } else if (path === './forms/') {
+      await page.getByRole('button', { name: 'Open dialog' }).click()
+      await expect(page.locator('[data-slot=dialog-content]')).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog')).toBeHidden()
+      shown.add('dialog')
+      await page.getByRole('button', { name: 'New trip' }).click()
+      await expect(page.getByRole('dialog').getByLabel('Name')).toBeVisible()
+      shown.add('form-sheet')
+    } else {
+      await expect(page.getByTestId('fine-pointer')).toHaveText(String(!isMobile))
+      shown.add('use-fine-pointer')
+      await expect(page.getByTestId('color-primary')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      shown.add('theme')
+    }
   }
   expect([...shown].sort()).toEqual(registry.items.map((i) => i.name).sort())
 })

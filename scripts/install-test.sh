@@ -36,7 +36,7 @@ run() {
 run "creating a blank app" npx --yes create-next-app@16.4.6 "$APP" --yes --typescript --tailwind --app --no-src-dir \
   --no-eslint --import-alias '@/*' --use-npm --skip-install --disable-git
 cd "$APP"
-run "installing the blank app" npm install -E shadcn@4.23.0 tw-animate-css@1.5.0 clsx@2.1.1 tailwind-merge@3.7.0
+run "installing the blank app" npm install -E shadcn@4.24.1 tw-animate-css@1.5.0 clsx@2.1.1 tailwind-merge@3.7.0
 mkdir -p lib
 cp "$ROOT/registry/ios/lib/utils.ts" lib/utils.ts
 

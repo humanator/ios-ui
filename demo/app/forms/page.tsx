@@ -32,14 +32,14 @@ export default function FormsPage() {
       <Example title="Dialog" items="dialog">
         <Dialog>
           <DialogTrigger render={<Button variant="outline" className="self-start" />}>Open dialog</DialogTrigger>
-          <DialogContent>
+          <DialogContent showCloseButton={false}>
             <DialogHeader>
               <DialogTitle>Delete this list?</DialogTitle>
               <DialogDescription>The four items on it are deleted too.</DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <DialogClose render={<Button variant="outline" />}>Keep it</DialogClose>
-              <DialogClose render={<Button variant="destructive" />}>Delete</DialogClose>
+              <DialogClose render={<Button variant="outline" className="touch:border-transparent touch:bg-secondary" />}>Keep it</DialogClose>
+              <DialogClose render={<Button variant="destructive" className="touch:border-transparent touch:bg-secondary" />}>Delete</DialogClose>
             </DialogFooter>
           </DialogContent>
         </Dialog>
