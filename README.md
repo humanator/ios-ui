@@ -58,7 +58,7 @@ The theme reads its accent colour from three variables that the app defines itse
 
 | Variable | Used for | When unset |
 | --- | --- | --- |
-| `--tint` | Buttons, links, focus rings (`--primary`) | `#0088ff` |
+| `--tint` | Buttons, links, focus rings (`--primary`) | `#0088ff` light, `#0091ff` dark |
 | `--tint-foreground` | Text and icons on the tint | `#fff` |
 | `--tint-text` | The tint as text on light grey, such as the selected tab | `--tint` |
 

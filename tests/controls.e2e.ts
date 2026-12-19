@@ -13,8 +13,16 @@ test('shows every button and badge variant', async ({ page }) => {
   for (const s of sizes) await expect(page.getByTestId(`button-${s}`).first()).toBeVisible()
 })
 
-test('the disabled button is marked disabled', async ({ page }) => {
-  await expect(page.getByTestId('button-disabled')).toBeDisabled()
+test('the disabled button suppresses clicks', async ({ page }) => {
+  const button = page.getByTestId('button-disabled')
+  await expect(button).toBeDisabled()
+  const clicked = await button.evaluate((el: HTMLButtonElement) => {
+    let fired = false
+    el.addEventListener('click', () => { fired = true }, { once: true })
+    el.click()
+    return fired
+  })
+  expect(clicked).toBe(false)
 })
 
 test('the disabled checkbox is dimmed and stays unchecked when its label is clicked', async ({ page }) => {

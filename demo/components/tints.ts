@@ -24,7 +24,10 @@ export const TINT_KEY = 'ios-ui-tint'
 /** The tint block an app would write, once for each tint. Apple puts white on all of them. */
 export function tintCss() {
   const rules = (mode: 'light' | 'dark') =>
-    TINTS.map((t) => `:root[data-tint=${t.name}]{--tint:${t[mode]};--tint-foreground:#fff}`).join('')
+    TINTS.map((t) =>
+      `:root[data-tint=${t.name}]{--tint:${t[mode]};--tint-foreground:#fff}` +
+      `input[name=tint][value=${t.name}]{background-color:${t[mode]}}`
+    ).join('')
   return `${rules('light')}@media (prefers-color-scheme:dark){${rules('dark')}}`
 }
 

@@ -2,7 +2,7 @@
  * ios-ui theme. Installed by `shadcn add @ios/theme` and overwritten by every theme update:
  * don't edit it. Set your tint in your own stylesheet instead (see the README):
  *
- *   --tint             the accent: buttons, links, focus rings (default #0088ff)
+ *   --tint             the accent: buttons, links, focus rings (default #0088ff in light mode, #0091ff in dark mode)
  *   --tint-foreground  text and icons on the tint (default #fff)
  *   --tint-text        the tint as text on light grey, e.g. the selected tab (default --tint)
  */
@@ -85,7 +85,7 @@
     --card-foreground: #fff;
     --popover: #1c1c1e;
     --popover-foreground: #fff;
-    --primary: var(--tint, #0088ff);
+    --primary: var(--tint, #0091ff);
     --primary-foreground: var(--tint-foreground, #fff);
     --tab-text: var(--tint-text, var(--primary));
     --tab-selected: rgb(255 255 255 / 12%);

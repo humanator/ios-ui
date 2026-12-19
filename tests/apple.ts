@@ -185,7 +185,7 @@ export const CHECKS: readonly AppleCheck[] = [
       prepare: (page) => page.evaluate(() => document.documentElement.removeAttribute('data-tint')),
       target: '[data-testid=button-default]',
     },
-    { colour: ['background-color', tint, { ours: { dark: '#0088ff' }, webForcesIt: false, note: "With no tint set, dark mode keeps light mode's blue." }] }
+    { colour: ['background-color', tint] }
   ),
   ...measure(
     { name: 'Page', source: 'Colors, Backgrounds - Grouped', on: 'iphone', path: './lists/', target: 'body' },
