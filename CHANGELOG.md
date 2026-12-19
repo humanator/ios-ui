@@ -4,6 +4,11 @@ Versions cover the registry and demo together. During 0.x development, minor
 releases introduce features or breaking changes and patch releases contain fixes.
 Each release uses a matching package version and annotated Git tag.
 
+## 0.2.1
+
+- Keep the destination highlighted while Next.js loads a tab. The current
+  page remains marked for assistive technology until navigation commits.
+
 ## 0.2.0
 
 - Added WebGL2 highlights to the touch tab bar and selection pill.

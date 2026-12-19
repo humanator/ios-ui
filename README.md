@@ -144,6 +144,10 @@ export default function Page() {
 }
 ```
 
+Mount the shell once in a shared layout and pass the current path from
+`usePathname()`. This keeps the selection pill and canvas mounted while
+Next.js swaps pages. Use a route group if login pages should omit the tabs.
+
 #### Tab bar glass
 
 On touch screens a WebGL2 canvas draws highlights around the bar and moving selection.

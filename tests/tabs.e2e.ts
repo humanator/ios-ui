@@ -209,3 +209,28 @@ test('tabs still navigate without WebGL', async ({ page }) => {
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Lists' }).click()
   await expect(page.getByRole('heading', { name: 'Lists', level: 1 })).toBeVisible()
 })
+
+test('a released pill stays at its destination while the route loads', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only')
+  let release!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/lists/**', async route => {
+    await gate
+    await route.continue()
+  })
+  try {
+    await page.goto('./', { waitUntil: 'domcontentloaded' })
+    const nav = page.getByRole('navigation', { name: 'Main' })
+    const lists = nav.getByRole('link', { name: 'Lists' })
+    await expect(nav.locator('[data-slot=tab-glass]')).toBeVisible()
+    await swipe(lists, { dx: 0, hold: 350 })
+    const pill = nav.locator('[data-slot=tab-selection]')
+    // Hold the response beyond the entire 300ms return transition.
+    await page.waitForTimeout(450)
+    await expect(nav.locator('[aria-current=page]')).toHaveText('Controls')
+    expect((await pill.boundingBox())!.x).toBeCloseTo((await lists.boundingBox())!.x, 0)
+  } finally {
+    release()
+  }
+  await expect(page.locator('[aria-current=page]')).toHaveText('Lists')
+})

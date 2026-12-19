@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { startTransition, useEffect, useOptimistic, useRef, useState, type PointerEvent } from 'react'
 import { mountTabGlass } from '@/components/tab-glass'
 import Link from 'next/link'
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
@@ -22,7 +22,10 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
   const pointer = useRef<number | null>(null)
   const suppressClick = useRef(false)
   const [preview, setPreview] = useState<number | null>(null)
-  const selected = preview ?? tabs.findIndex((tab) => tab.href === current)
+  // Keep the destination highlighted through the link's navigation transition.
+  // React restores the committed path if navigation is interrupted.
+  const [destination, select] = useOptimistic(current)
+  const selected = preview ?? tabs.findIndex((tab) => tab.href === destination)
 
   useEffect(() => {
     // Safari may start a link drag and cancel the pointer before its first
@@ -109,14 +112,15 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
               <Link
                 draggable={false}
                 href={t.href}
+                onNavigate={() => startTransition(() => select(t.href))}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex h-[54px] flex-col items-center justify-center gap-[3px] rounded-full pt-[2px] text-[min(0.625rem,13px)]/[1.2] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   'desktop:h-[36px] desktop:w-auto desktop:px-[18px] desktop:pt-0 desktop:text-[min(0.9375rem,18px)] desktop:font-medium',
-                  active ? 'desktop:bg-tab-selected text-tab-text desktop:font-bold' : 'touch:text-[#1a1a1a] touch:dark:text-foreground desktop:hover:bg-muted'
+                  destination === t.href ? 'desktop:bg-tab-selected text-tab-text desktop:font-bold' : 'touch:text-[#1a1a1a] touch:dark:text-foreground desktop:hover:bg-muted'
                 )}
               >
-                <HugeiconsIcon icon={t.icon} strokeWidth={active ? 2.25 : 1.75} className="size-[24px] desktop:hidden" />
+                <HugeiconsIcon icon={t.icon} strokeWidth={destination === t.href ? 2.25 : 1.75} className="size-[24px] desktop:hidden" />
                 {t.label}
               </Link>
             </li>
