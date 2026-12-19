@@ -6,7 +6,7 @@ import { TabBar, type Tab } from '@/components/tab-bar'
  * A page's content column. With tabs it leaves room for the tab bar: at the bottom on touch screens, at the
  * top with a mouse. Without tabs it has plain padding.
  */
-export function PageShell({ tabs, current, glassSource, children }: { tabs?: readonly Tab[]; current?: string; glassSource?: string; children: ReactNode }) {
+export function PageShell({ tabs, current, glassSource, children }: { tabs?: readonly Tab[]; current?: string; glassSource?: string | false; children: ReactNode }) {
   return (
     <>
       {tabs && <TabBar tabs={tabs} glassSource={glassSource} current={current ?? ''} />}

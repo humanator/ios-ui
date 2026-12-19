@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { DemoPage } from '@demo/demo-page'
 import { Example } from '@demo/example'
 import { PackingList } from '@demo/packing-list'
@@ -54,6 +55,8 @@ export default function ListsPage() {
           </ul>
         </Example>
       </div>
+
+      <Link href="/stress" className="mt-4 block text-primary underline-offset-4 hover:underline">Run the glass stress test →</Link>
 
       <Example title="Toasts" items="sonner">
         <Toasts />

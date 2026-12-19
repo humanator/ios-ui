@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { LeftToRightListBulletIcon, NoteEditIcon, PaintBoardIcon, SlidersHorizontalIcon } from '@hugeicons/core-free-icons'
 import { PageShell } from '@/components/page-shell'
 
-const tabs = [
+export const tabs = [
   { href: '/', label: 'Controls', icon: SlidersHorizontalIcon },
   { href: '/lists', label: 'Lists', icon: LeftToRightListBulletIcon },
   { href: '/forms', label: 'Forms', icon: NoteEditIcon },
@@ -15,6 +15,7 @@ const tabs = [
 // Keep the selection animation alive while Next swaps the page underneath it.
 export function DemoShell({ children }: { children: ReactNode }) {
   const current = usePathname().replace(/\/$/, '') || '/'
+  if (current === '/stress') return children
   return (
     <PageShell tabs={tabs} current={current} glassSource={current === '/theme' ? 'glass-stripes' : undefined}>
       {children}

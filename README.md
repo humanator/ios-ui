@@ -185,6 +185,17 @@ canvas. For a working example, scroll the stripes on the demo's Theme tab on a p
 Without WebGL2, with increased contrast, or when the browser reports reduced transparency,
 the bar uses its CSS material alone. Reduce Motion keeps the selection change immediate.
 
+#### Glass stress test
+
+Open `/ios-ui/stress/` on a touch device, select a row count and tap **Compare both**.
+The test runs the same out-and-back scroll with CSS blur alone (`glassSource={false}`)
+and with HTML glass. It alternates which runs first on each comparison. Each pass has
+a 750ms warm-up and six seconds of sampling. Repeat several times in the foreground.
+The results use animation frame callbacks, so they measure scheduling delays rather
+than GPU presentation times. Compare p95 and frames over 25ms as well as average FPS.
+A fallback frame exceeded the renderer's traversal budget and skipped HTML refraction.
+The 1,000-row case deliberately exercises this limit.
+
 ### Updating
 
 Run the same `npx shadcn add @ios/<item> --overwrite`, then review the git diff. The tint block above

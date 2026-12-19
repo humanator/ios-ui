@@ -151,6 +151,8 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
       if (backdrop) {
         if (dirty) {
           strip = backdrop.paint(box)
+          const status = strip ? 'html' : 'budget'
+          if (canvas.dataset.backdrop !== status) canvas.dataset.backdrop = status
           if (strip) {
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, strip)
             gl.generateMipmap(gl.TEXTURE_2D)
@@ -200,6 +202,7 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
       dark.removeEventListener('change', invalidate)
       window.removeEventListener('scroll', invalidate, true)
       backdrop?.dispose()
+      delete canvas.dataset.backdrop
       gl.deleteProgram(program)
       gl.deleteTexture(texture)
     }

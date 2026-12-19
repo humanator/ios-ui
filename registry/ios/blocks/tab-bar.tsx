@@ -15,10 +15,17 @@ export const tabBarWidth = (n: number) => 94 * n + 20
  * Floating tab bar: iPhone-style at the bottom on touch screens, iPad-style (words only) at the top with a mouse.
  * Tabs shrink equally to leave 21px on each side. Label growth is capped to fit the fixed height.
  */
-export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; current: string; glassSource?: string }) {
+export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; current: string; glassSource?: string | false }) {
   const bar = useRef<HTMLElement>(null)
   const glass = useRef<HTMLCanvasElement>(null)
-  useEffect(() => mountTabGlass(glass.current!, glassSource), [glassSource])
+  useEffect(() => {
+    const canvas = glass.current!
+    if (glassSource === false) {
+      canvas.hidden = true
+      return
+    }
+    return mountTabGlass(canvas, glassSource)
+  }, [glassSource])
   const pointer = useRef<number | null>(null)
   const suppressClick = useRef(false)
   const [preview, setPreview] = useState<number | null>(null)
