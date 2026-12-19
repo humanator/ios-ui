@@ -38,9 +38,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast touch:rounded-group!",
+          toast: "cn-toast touch:glass! touch:min-h-13! touch:motion-reduce:transition-none! touch:rounded-group! touch:border-0! touch:px-5! touch:py-1! touch:gap-3! touch:text-foreground!",
+          title: "touch:text-[0.9375rem]/[1.25rem]! touch:font-semibold!",
+          description: "touch:text-[0.8125rem]/[1.125rem]! touch:text-muted-foreground!",
           actionButton:
-            "bg-primary! font-semibold! text-primary-foreground! touch:h-[44px]! touch:rounded-full! touch:px-4! touch:text-[0.9375rem]!",
+            "bg-primary! font-semibold! text-primary-foreground! touch:bg-transparent! touch:text-primary! touch:h-[44px]! touch:rounded-full! touch:px-0! touch:text-[0.9375rem]!",
         },
       }}
       {...props}

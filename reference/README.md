@@ -9,6 +9,7 @@ xcrun simctl list devices available
 # Use the UDID from the iOS 27 section if more than one simulator is running.
 reference/run.sh booted
 reference/run.sh booted -sheet
+reference/run.sh booted -components
 reference/run.sh booted --colors
 ```
 
@@ -31,3 +32,18 @@ The following observations take precedence over the older Figma kit.
   A 15pt drag closed, 25–250pt samples opened the action and 260pt deleted the row.
   The web implementation interpolates those boundaries. Faster releases, different row
   widths and spring timing have not been calibrated.
+
+## Component matches
+
+Open **Components** in the native app, or launch with `-components`. Add `-expanded`
+to start with the disclosure open. Compare with Controls, Forms and Lists in Safari.
+
+| Registry component | Native reference | Scope |
+| --- | --- | --- |
+| Card | SwiftUI `GroupBox` | Standard title, body, 16pt inset and system fill. On a grouped light background the fill blends into the page. |
+| Badge | `List` row with `.badge` | The default count or status uses trailing secondary text. Coloured variants remain available. |
+| Collapsible | `DisclosureGroup` inside a form | Full-width 52pt trigger with a chevron and indented content. Timing is approximate. |
+| Field | `Form` section and `LabeledContent` | Use `FieldGroup inset` and responsive rows for inline values. Vertical layouts and validation remain available. |
+| Label | Form row title | Body typography for the label, footnote typography for supporting text. |
+| Textarea | `TextEditor` in a form row | The row starts at 68pt. The web editor grows with its contents. |
+| Sonner | SwiftUI status overlay with `.glassEffect()` | Tap Save to show it and Undo to dismiss. This is an app composition. Sonner provides queueing, dismissal and timing. |

@@ -88,3 +88,11 @@ test('a menu selection updates both the standalone control and the sheet value',
   await type.selectOption('Holiday')
   await expect(type).toHaveValue('Holiday')
 })
+
+test('notes grow with their contents and locked notes stay disabled', async ({ page }) => {
+  const notes = page.getByRole('textbox', { name: 'Notes', exact: true })
+  const initial = (await notes.boundingBox())!.height
+  await notes.fill('Passport\nTickets\nCharger\nHeadphones\nUmbrella')
+  await expect.poll(async () => (await notes.boundingBox())!.height).toBeGreaterThan(initial)
+  await expect(page.getByLabel('Locked notes')).toBeDisabled()
+})

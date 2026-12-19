@@ -30,7 +30,7 @@ function FieldLegend({
       data-slot="field-legend"
       data-variant={variant}
       className={cn(
-        "mb-2 font-medium data-[variant=label]:text-xs/relaxed data-[variant=legend]:text-sm",
+        "mb-2 font-medium touch:text-muted-foreground touch:text-[1.0625rem]/[1.375rem] touch:font-semibold desktop:data-[variant=label]:text-xs/relaxed desktop:data-[variant=legend]:text-sm",
         className
       )}
       {...props}
@@ -38,12 +38,13 @@ function FieldLegend({
   )
 }
 
-function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
+function FieldGroup({ className, inset = false, ...props }: React.ComponentProps<"div"> & { inset?: boolean }) {
   return (
     <div
       data-slot="field-group"
       className={cn(
         "group/field-group @container/field-group flex w-full flex-col gap-4 data-[slot=checkbox-group]:gap-3 *:data-[slot=field-group]:gap-4",
+        inset && "rounded-group bg-card p-4 touch:gap-0 touch:px-5 touch:py-0 touch:[&>*:not(:last-child)]:shadow-[inset_0_-1px_var(--border)] touch:[&>*]:py-1 touch:[&>*:last-child[data-orientation=vertical]]:pb-4",
         className
       )}
       {...props}
@@ -52,7 +53,7 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 const fieldVariants = cva(
-  "group/field flex w-full gap-2 data-[invalid=true]:text-destructive",
+  "group/field flex w-full gap-2 touch:min-h-13 touch:text-[1.0625rem]/[1.375rem] data-[invalid=true]:text-destructive",
   {
     variants: {
       orientation: {
@@ -60,7 +61,7 @@ const fieldVariants = cva(
         horizontal:
           "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
         responsive:
-          "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+          "flex-col *:w-full touch:flex-row touch:flex-wrap touch:items-center touch:*:w-auto touch:*:data-[slot=input]:flex-[1_1_9rem] touch:*:data-[slot=input]:border-0 touch:*:data-[slot=input]:bg-transparent touch:*:data-[slot=input]:px-0 touch:*:data-[slot=input]:text-end touch:*:data-[slot=input]:text-[1.0625rem] touch:*:data-[slot=field-description]:w-full touch:*:data-[slot=field-error]:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
       },
     },
     defaultVariants: {
@@ -120,7 +121,7 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="field-label"
       className={cn(
-        "flex w-fit items-center gap-2 text-xs/relaxed font-medium group-data-[disabled=true]/field:opacity-50",
+        "flex w-fit items-center gap-2 text-xs/relaxed font-medium touch:text-[1.0625rem]/[1.375rem] touch:font-normal group-data-[disabled=true]/field:opacity-50",
         className
       )}
       {...props}
@@ -133,7 +134,7 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="field-description"
       className={cn(
-        "text-left text-xs/relaxed leading-normal font-normal text-muted-foreground group-has-data-horizontal/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
+        "text-left text-xs/relaxed leading-normal touch:text-[0.8125rem]/[1.125rem] font-normal text-muted-foreground group-has-data-horizontal/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
         "last:mt-0 nth-last-2:-mt-1",
         "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
         className
@@ -216,7 +217,7 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-xs/relaxed font-normal text-destructive", className)}
+      className={cn("text-xs/relaxed font-normal text-destructive touch:text-[0.8125rem]/[1.125rem]", className)}
       {...props}
     >
       {content}

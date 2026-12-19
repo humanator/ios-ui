@@ -46,21 +46,21 @@ export default function FormsPage() {
       </Example>
 
       <Example title="Field" items="field label input">
-        <FieldGroup className={panel}>
-          <Field>
+        <FieldGroup inset>
+          <Field orientation="responsive">
             <FieldLabel htmlFor="city">City</FieldLabel>
             <Input id="city" placeholder="Where to?" />
           </Field>
-          <Field>
+          <Field orientation="responsive">
             <FieldLabel htmlFor="nights">Nights</FieldLabel>
             <Input id="nights" inputMode="numeric" defaultValue="2" />
             <FieldDescription>Count the nights, not the days.</FieldDescription>
           </Field>
-          <Field data-disabled="true">
+          <Field orientation="responsive" data-disabled="true">
             <FieldLabel htmlFor="booking">Booking number</FieldLabel>
             <Input id="booking" disabled defaultValue="Not booked yet" />
           </Field>
-          <Field data-invalid="true">
+          <Field orientation="responsive" data-invalid="true">
             <FieldLabel htmlFor="email">Email</FieldLabel>
             <Input id="email" type="email" aria-invalid defaultValue="not an address" />
             <FieldError>Enter an email address</FieldError>
@@ -97,7 +97,7 @@ export default function FormsPage() {
       </Example>
 
       <Example title="Textarea" items="textarea">
-        <div className={`${panel} flex flex-col gap-4`}>
+        <div className="flex flex-col gap-4 rounded-group bg-card p-4 touch:gap-0 touch:divide-y touch:divide-border touch:py-0">
           <Textarea aria-label="Notes" placeholder="Grows as you type" />
           <Textarea aria-label="Locked notes" disabled defaultValue="Disabled" />
           <Textarea aria-label="Short notes" aria-invalid defaultValue="Invalid" />
