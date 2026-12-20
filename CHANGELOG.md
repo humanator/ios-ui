@@ -6,6 +6,11 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Added Stepper. Holding a button repeats and speeds up on the cadence measured on iOS 27.3,
+  and stops on release, cancellation and unmount.
+- Slider touches now drag the thumb from where it was, ignore the rest of the track, stretch
+  past the ends and glide on release, as UISlider does. A mouse keeps the browser's behaviour.
+  Added optional `ticks`.
 - Added a circular FloatingButton and shared refractive edges for touch
   alerts and form sheets. Try all three in the floating buttons demo under Forms.
 

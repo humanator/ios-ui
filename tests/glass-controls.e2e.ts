@@ -34,7 +34,7 @@ test('switch, range and group expose native keyboard and form behaviour', async 
     el.querySelectorAll('input').forEach(input => input.setAttribute('form', form.id))
     return Object.fromEntries(new FormData(form))
   })
-  expect(values).toEqual({ notifications: 'on', volume: '0', view: 'Month' })
+  expect(values).toEqual({ notifications: 'on', volume: '0', temperature: '20', copies: '2', bags: '2', view: 'Month' })
 })
 
 test('track dragging, reversal, cancellation and RTL isolate the active lens', async ({ page }) => {
@@ -65,7 +65,7 @@ test('only the pressed thumb lifts and Reduce Motion restores its resting size',
   const down = { isPrimary: true, pointerId: 18, pointerType: 'touch', button: 0, clientX: 300 }
   await toggle.dispatchEvent('pointerdown', down)
   await expect.poll(async () => (await lens.boundingBox())!.width).toBeGreaterThan(55)
-  expect((await page.locator('[data-slot=slider] [data-slot=glass-lens]').boundingBox())!.width).toBeCloseTo(36)
+  expect((await page.locator('[data-slot=slider] [data-slot=glass-lens]').first().boundingBox())!.width).toBeCloseTo(36)
   await page.emulateMedia({ reducedMotion: 'reduce', contrast: 'more' })
   await expect.poll(async () => (await lens.boundingBox())!.width).toBeCloseTo(36)
   await toggle.dispatchEvent('pointercancel', down)

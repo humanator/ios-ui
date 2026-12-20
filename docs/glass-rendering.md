@@ -15,7 +15,8 @@ grabber in HTML above the effect so they stay sharp and interactive.
   `PageShell` in a persistent layout so the lens survives route changes.
   See the [tab bar guide](../README.md#tab-bar-glass) for source options.
 - Switch, slider and segmented control use the control lens. Check the
-  [control comparisons](../reference/README.md#glass-controls) before
+  [control](../reference/README.md#glass-controls) and
+  [slider and stepper](../reference/README.md#slider-and-stepper) comparisons before
   changing their gesture handling or spring motion.
 
 ### How HTML becomes a texture

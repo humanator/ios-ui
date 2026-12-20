@@ -97,7 +97,7 @@ export default function ControlsPage() {
       </Example>
 
       <div id="glass-controls" className="scroll-mt-24">
-        <Example title="Glass controls" items="switch slider segmented-control glass-lens">
+        <Example title="Glass controls" items="switch slider stepper segmented-control glass-lens">
           <GlassControls />
         </Example>
       </div>

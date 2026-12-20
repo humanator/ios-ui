@@ -1,18 +1,18 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from 'react'
 import { cn } from '@/lib/utils'
 
 // Closed-form damped spring. Position and velocity survive interruption and
 // use elapsed seconds, independent of the display's callback frequency.
-export function spring(x: number, v: number, target: number, dt: number) {
+export function spring(x: number, v: number, target: number, dt: number, damping = 22, frequency = 14) {
   const delta = x - target
-  const decay = Math.exp(-22 * dt)
-  const c = Math.cos(14 * dt), s = Math.sin(14 * dt)
-  const b = (v + 22 * delta) / 14
+  const decay = Math.exp(-damping * dt)
+  const c = Math.cos(frequency * dt), s = Math.sin(frequency * dt)
+  const b = (v + damping * delta) / frequency
   return {
     x: target + decay * (delta * c + b * s),
-    v: decay * (v * c - (14 * delta + 22 * b) * s),
+    v: decay * (v * c - (frequency * delta + damping * b) * s),
   }
 }
 
@@ -22,9 +22,14 @@ export function LensSurface() {
 
 // A lens over a known track only needs the edge, shadow and transmitted
 // track colour. No extra WebGL contexts or background sampling per control.
-export function ControlLens({ offset, raised, segmented = false }: {
+export function ControlLens({ offset, raised, segmented = false, tracking = raised, response }: {
   offset: string; raised: boolean; segmented?: boolean
+  /** The offset already moves every frame, so don't ease it. */
+  tracking?: boolean
+  /** Damping and frequency of the lift spring, per second. */
+  response?: readonly [damping: number, frequency: number]
 }) {
+  const [damping, frequency] = response ?? []
   const ref = useRef<HTMLSpanElement>(null)
   const motion = useRef({ x: 0, v: 0 })
   useLayoutEffect(() => {
@@ -34,7 +39,7 @@ export function ControlLens({ offset, raised, segmented = false }: {
     function tick(now: number) {
       const target = Number(raised && !reduced.matches)
       const { x, v } = reduced.matches ? { x: 0, v: 0 } :
-        spring(motion.current.x, motion.current.v, target, Math.max(0, now - last) / 1000)
+        spring(motion.current.x, motion.current.v, target, Math.max(0, now - last) / 1000, damping, frequency)
       last = now
       const done = Math.abs(target - x) < 0.002 && Math.abs(v) < 0.05
       motion.current = done ? { x: target, v: 0 } : { x, v }
@@ -51,11 +56,11 @@ export function ControlLens({ offset, raised, segmented = false }: {
       cancelAnimationFrame(frame)
       reduced.removeEventListener('change', restart)
     }
-  }, [raised])
+  }, [raised, damping, frequency])
   return (
     <span ref={ref} aria-hidden data-slot="glass-lens" data-pressed={raised || undefined}
       className={cn('pointer-events-none absolute top-1/2 -translate-y-1/2 rounded-full [--lift:0]',
-        !raised && 'transition-[inset-inline-start] duration-200 ease-sheet motion-reduce:transition-none',
+        !tracking && 'transition-[inset-inline-start] duration-200 ease-sheet motion-reduce:transition-none',
         segmented ? 'h-[calc(100%-4px)] w-[calc(100%/var(--count)-4px)]' : 'h-6 w-9')}
       style={{ insetInlineStart: offset, transform: segmented
         ? 'scale(calc(1 + var(--lift) * .17),calc(1 + var(--lift) * .55))'
@@ -143,4 +148,43 @@ export function useControlValue<T>(value: T | undefined, initial: T, change?: (v
     change?.(next)
   }
   return { root, current: value ?? local, update }
+}
+
+const nativeValue = typeof HTMLInputElement === 'undefined' ? undefined :
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')
+
+// Change an input as the browser would, so its own rounding, React and form
+// listeners all see the edit.
+export function editInput(input: HTMLInputElement, value: number) {
+  const before = input.value
+  nativeValue?.set?.call(input, String(value))
+  if (input.value !== before) input.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
+// A quick vertical flick scrolls the page. Any other touch belongs to the
+// control until it lifts, as it does inside UIScrollView. Safari lets a page
+// refuse scrolling only from the first touchmove, so claim small ones too.
+export function useHeldTouch(root: RefObject<HTMLElement | null>, disabled = false) {
+  useEffect(() => {
+    if (disabled) return
+    const node = root.current
+    let start = { x: 0, y: 0, t: 0 }, scrolls: boolean | undefined
+    function down(event: TouchEvent) {
+      const { clientX: x, clientY: y } = event.touches[0]
+      start = { x, y, t: event.timeStamp }
+      scrolls = undefined
+    }
+    function move(event: TouchEvent) {
+      const { clientX, clientY } = event.touches[0]
+      const x = Math.abs(clientX - start.x), y = Math.abs(clientY - start.y)
+      if (event.timeStamp - start.t > 150 || Math.max(x, y) >= 3) scrolls ??= event.timeStamp - start.t <= 150 && y > x
+      if (!scrolls && event.cancelable) event.preventDefault()
+    }
+    node?.addEventListener('touchstart', down, { passive: true })
+    node?.addEventListener('touchmove', move, { passive: false })
+    return () => {
+      node?.removeEventListener('touchstart', down)
+      node?.removeEventListener('touchmove', move)
+    }
+  }, [root, disabled])
 }
