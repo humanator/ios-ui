@@ -221,7 +221,7 @@ test('ticks sit where the thumb stops', async ({ page }) => {
     for (const i of [0, 1, 2]) {
       const tick = await centre(ticks.nth(i))
       await expect.poll(async () => Math.abs(await centre(root.locator('[data-slot=glass-lens]')) - tick)).toBeLessThan(1)
-      await temperature.press(dir === 'ltr' ? 'ArrowRight' : 'ArrowLeft')
+      await temperature.press('ArrowUp')
     }
   }
 })
