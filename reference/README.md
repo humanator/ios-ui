@@ -93,6 +93,7 @@ the frame rate on one before relying on them.
 | Second touch | Slides between actions. Leaving the menu runs nothing | Same |
 | Tap outside, or on the preview | Dismisses | Same |
 | Drag outside | The menu stays | Same |
+| Hold another row while one row's swipe actions are open | Only closes the swipe actions: no lift, menu or tap. Jobsworth observed this on an iPhone with iOS 27.3 | Same |
 
 - The row's shadow matched native pixel for pixel in light at 3, 10, 20, 30 and 45 device pixels above it.
   A translucent button casts a much fainter one, which shows through it.

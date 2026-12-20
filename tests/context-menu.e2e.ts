@@ -213,6 +213,42 @@ test.describe('with a finger', () => {
     await again.release()
   })
 
+  // Jobsworth observed this on an iPhone with iOS 27.3: while one row's swipe actions are open, holding another
+  // row only closes them. That touch lifts nothing, opens no menu and taps nothing.
+  test('holding another row while a swipe is open only closes the swipe', async ({ page }) => {
+    const list = page.getByTestId('packing-list')
+    const passport = list.getByRole('listitem').filter({ hasText: 'Passport' })
+    const charger = list.getByRole('listitem').filter({ hasText: 'Charger' })
+    await charger.scrollIntoViewIfNeeded()
+    await nextFrame(page)
+
+    // With nothing open, the same hold opens Charger's menu.
+    const first = await hold(charger, 900, { x: 200 })
+    await first.release()
+    await expect(page.getByRole('menu', { name: 'Actions for Charger' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('menu')).toHaveCount(0)
+    await expect(page.locator('[data-slot=context-menu-preview]')).toHaveCount(0)
+
+    const swipe = await hold(passport, 50, { x: 300 })
+    await swipe.move(-100, 0)
+    await swipe.release(-100, 0)
+    await expect(passport.locator('[data-swiped=true]')).toBeVisible()
+
+    const finger = await hold(charger, 900, { x: 200 })
+    await expect(page.locator('[data-slot=context-menu-preview]')).toHaveCount(0)
+    await finger.release()
+    await expect(page.locator('[data-swiped]')).toHaveCount(0)
+    await page.waitForTimeout(400)
+    await expect(page.getByRole('menu')).toHaveCount(0)
+    await expect(page.locator('[data-slot=context-menu-preview]')).toHaveCount(0)
+    // Releasing on Charger's label would otherwise tick it.
+    await expect(charger.getByRole('checkbox')).not.toBeChecked()
+    await expect(passport.getByRole('checkbox')).not.toBeChecked()
+    await expect(list.getByRole('listitem')).toHaveCount(4)
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
+  })
+
   test('an action can delete its own row, and the close still plays out', async ({ page }) => {
     await open(page, 'Coastal walk')
     await item(page, 'Delete').click()

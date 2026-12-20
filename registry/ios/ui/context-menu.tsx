@@ -261,6 +261,13 @@ export function ContextMenu({
       return
     }
     swallow.current = false
+    // On iOS, touching one row while another's swipe actions are open only closes them. SwipeRow closes them,
+    // and this row lifts nothing and takes no tap.
+    const swipeOpen = document.querySelector('[data-swiped]')
+    if (e.pointerType !== 'mouse' && swipeOpen && !root.current!.contains(swipeOpen)) {
+      swallow.current = true
+      return
+    }
     // An open swipe row keeps its touch, and so does anything inside another menu.
     if (disabled || open || e.pointerType === 'mouse' || !root.current!.contains(e.target as Node) || root.current!.querySelector('[data-swiped]')) return
     letGo()
