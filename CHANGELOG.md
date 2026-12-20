@@ -6,6 +6,10 @@ Each release uses a matching package version and annotated Git tag.
 
 ## 0.3.0 (unreleased)
 
+- Limited glass sampling to nearby list rows and reduced rendering cost during sustained frame delays.
+- Improved selected tab contrast over coloured content in light and dark appearances.
+- Added a 16-pass device benchmark with callback cadence, fallback reasons and JSON export.
+
 - Added automatic tab bar edge refraction over HTML in `PageShell`. Standalone
   bars can pass an HTML element ID to `glassSource`. Canvas sources still work.
 - Added an itinerary example to Lists and a regression test that isolates

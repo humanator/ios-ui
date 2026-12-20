@@ -8,12 +8,19 @@ export function createGlassBackdrop(root: HTMLElement, invalidate: () => void) {
   const ctx = canvas.getContext('2d')
   if (!ctx?.roundRect) return null
   const range = document.createRange()
-  const resize = new ResizeObserver(invalidate)
+  // Prove the row order once per layout, then binary-search live bounds.
+  // Grids, overlapping rows and reordered lists use the generic walker.
+  let ordered = new WeakMap<Element, boolean>()
+  function layoutChanged() {
+    ordered = new WeakMap()
+    invalidate()
+  }
+  const resize = new ResizeObserver(layoutChanged)
   resize.observe(root)
-  const changes = new MutationObserver(invalidate)
+  const changes = new MutationObserver(layoutChanged)
   changes.observe(root, { subtree: true, childList: true, characterData: true, attributes: true })
-  root.addEventListener('glasschange', invalidate)
-  document.fonts.addEventListener('loadingdone', invalidate)
+  root.addEventListener('glasschange', layoutChanged)
+  document.fonts.addEventListener('loadingdone', layoutChanged)
 
   function paint(box: DOMRect, c: CanvasRenderingContext2D) {
     const margin = glassMargin
@@ -31,9 +38,9 @@ export function createGlassBackdrop(root: HTMLElement, invalidate: () => void) {
     // for the whole frame instead of leaving a partially painted strip.
     let budget = 600
     function visit(el: Element) {
-      if (--budget < 0) return
       const r = el.getBoundingClientRect()
       if (r.height && !intersects(r)) return
+      if (--budget < 0) return
       const style = getComputedStyle(el)
       if (style.display === 'none' || style.visibility !== 'visible' || style.opacity === '0') return
       if (el.matches('script,style,template,svg,input,textarea,select,[contenteditable],[data-glass-ignore]')) return
@@ -52,6 +59,33 @@ export function createGlassBackdrop(root: HTMLElement, invalidate: () => void) {
         if (style.backgroundImage !== 'none' || el.matches('img,video,canvas,iframe')) {
           c.clip()
           c.clearRect(r.left, r.top, r.width, r.height)
+          c.restore()
+          return
+        }
+      }
+      if (el.children.length >= 48 && el.matches('ol,ul')) {
+        const rows = el.children
+        if (!ordered.has(el)) {
+          resize.observe(el)
+          let bottom = -Infinity
+          ordered.set(el, Array.from(rows).every(row => {
+            const bounds = row.getBoundingClientRect()
+            if (!bounds.height || bounds.top < bottom) return false
+            bottom = bounds.bottom
+            return row.tagName === 'LI'
+          }))
+        }
+        if (ordered.get(el)) {
+          let lo = 0, hi = rows.length
+          while (lo < hi) {
+            const mid = (lo + hi) >>> 1
+            if (rows[mid].getBoundingClientRect().bottom <= top) lo = mid + 1
+            else hi = mid
+          }
+          for (let i = lo; i < rows.length && budget >= 0; i++) {
+            if (rows[i].getBoundingClientRect().top >= top + height) break
+            visit(rows[i])
+          }
           c.restore()
           return
         }
@@ -93,8 +127,8 @@ export function createGlassBackdrop(root: HTMLElement, invalidate: () => void) {
     dispose() {
       changes.disconnect()
       resize.disconnect()
-      root.removeEventListener('glasschange', invalidate)
-      document.fonts.removeEventListener('loadingdone', invalidate)
+      root.removeEventListener('glasschange', layoutChanged)
+      document.fonts.removeEventListener('loadingdone', layoutChanged)
     },
   }
 }

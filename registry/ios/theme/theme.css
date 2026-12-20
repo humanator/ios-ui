@@ -208,6 +208,21 @@
   --color-chart-1: var(--chart-1);
 }
 
+/* Bound the tint against the darkest/lightest possible pill composite.
+   Keep the same hue through scrolling, including when WebGL is off. */
+@utility tab-ink {
+  color: #111;
+  @supports (color: oklch(from red l c h)) {
+    color: oklch(from var(--tab-text) min(l, 0.38) min(c, 0.14) h / 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    color: #fff;
+    @supports (color: oklch(from red l c h)) {
+      color: oklch(from var(--tab-text) max(l, 0.81) min(c, 0.14) h / 1);
+    }
+  }
+}
+
 /* Apple's Liquid Glass, approximated: blur and tint, without the bent light. */
 @utility glass {
   background: var(--glass);

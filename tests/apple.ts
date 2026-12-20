@@ -138,7 +138,11 @@ export const CHECKS: readonly AppleCheck[] = [
   ),
   ...measure(
     { name: 'Selected tab', source: 'Tab Bars, iPhone', ...controls, target: '[data-slot=tab-bar] [aria-current=page]' },
-    { label: ['color', tint] }
+    { label: ['color', tint, {
+      ours: { light: 'oklch(from #0088ff min(l, 0.38) min(c, 0.14) h / 1)', dark: 'oklch(from #0091ff max(l, 0.81) min(c, 0.14) h / 1)' },
+      webForcesIt: false,
+      note: 'Bound selected tint lightness for small text over moving backgrounds.',
+    }] }
   ),
   ...measure(
     { name: 'Selection pill', source: 'iOS 27.2, TabView', ...controls, target: '[data-slot=tab-selection]' },
@@ -294,6 +298,6 @@ ${rows.join('\n')}` : 'No known differences in the measured properties.'}
 ## What a web page can't copy
 
 - Liquid Glass bends the light behind it. Ours blurs and tints it instead.
-- The selected tab darkens the blurred backdrop. The shader bends a reconstruction of nearby HTML at the rim or samples an explicit canvas. Safari supplies the live blur underneath.
+- The selected tab uses a translucent neutral pill and limits tint lightness to keep small text readable over moving colours. The shader bends a reconstruction of nearby HTML at the rim or samples an explicit canvas. Safari supplies the live blur underneath.
 `
 }

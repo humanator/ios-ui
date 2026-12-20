@@ -381,6 +381,11 @@
           "path": "registry/ios/blocks/glass-backdrop.ts",
           "type": "registry:component",
           "target": "components/glass-backdrop.ts"
+        },
+        {
+          "path": "registry/ios/blocks/glass-quality.ts",
+          "type": "registry:component",
+          "target": "components/glass-quality.ts"
         }
       ]
     },

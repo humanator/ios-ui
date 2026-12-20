@@ -276,3 +276,30 @@ keeps fixed insets, caps its title at 20px and places the picker below
 its label. Neither page nor sheet overflowed horizontally. The demo's
 extra description, Notes and Clear notes require more vertical space
 than the two-row reference, especially with Safari's larger toolbar.
+
+### Glass device runs
+
+The original iPhone 14 Pro screenshots showed 60 FPS for both renderers at 500
+rows, 17 ms p95 and no frames over 25 ms. At 1,000 rows CSS blur recorded 60 FPS,
+18 ms p95 and no slow frames. The glass pass recorded 60 FPS, 17 ms p95 and one
+slow frame, but hit the node limit throughout. That pass measured fallback.
+Power and refresh settings were not recorded.
+
+1. Open the demo at `/ios-ui/stress/` in Safari. Under **Device test and export**
+   enter the model, iOS version, appearance, Low Power Mode, Limit Frame Rate and
+   any experimental browser frame-rate settings. Use standard transparency and
+   contrast for timing. Test accessibility fallbacks separately.
+2. Tap **Run all 16 passes**. Keep the page in front for about two minutes.
+   Each size runs CSS and glass in both orders. **Export JSON** after completion.
+3. Add the stress page to the Home Screen as a web app. Launch it there and
+   repeat. Check that the export reports standalone mode. Repeat in dark mode.
+4. Compare warm-up cadence (Hz), callback FPS, p95 (ms), count over 25 ms and
+   percentages for reduced sampling, node budget and timing fallback. The 750 ms
+   warm-up excludes the first 150 ms. A callback near 120 Hz shows scheduling
+   capacity only. Confirm displayed frames with a separate presentation trace
+   or high-speed recording. Simulator results cannot establish ProMotion support.
+
+On the iOS 27.3 iPhone 17 Simulator, Safari recorded 60 callback FPS, 17 ms p95,
+zero intervals above 25 ms and zero fallback at 500 rows in dark mode and 1,000
+rows in light mode. A separate WebKit run completed all 16 passes with no node
+or timing fallback. Physical iPhone results for the revised renderer are pending.

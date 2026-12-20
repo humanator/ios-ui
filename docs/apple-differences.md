@@ -6,7 +6,11 @@ The target is iOS 27. We check 100 measurements on a 402px wide iPhone unless no
 The [native reference](../reference/README.md) takes precedence over the iOS 26 Figma library.
 Measurements without a newer native comparison still use Figma.
 
-No known differences in the measured properties.
+1 measurements differ.
+
+| What | Apple | Ours | Does the web force it? | Note |
+| --- | --- | --- | --- | --- |
+| Selected tab: label | #0088ff (light), #0091ff (dark) | oklch(from #0088ff min(l, 0.38) min(c, 0.14) h / 1) (light), oklch(from #0091ff max(l, 0.81) min(c, 0.14) h / 1) (dark) | No | Bound selected tint lightness for small text over moving backgrounds. |
 
 ## What isn't compared
 
@@ -21,4 +25,4 @@ No known differences in the measured properties.
 ## What a web page can't copy
 
 - Liquid Glass bends the light behind it. Ours blurs and tints it instead.
-- The selected tab darkens the blurred backdrop. The shader bends a reconstruction of nearby HTML at the rim or samples an explicit canvas. Safari supplies the live blur underneath.
+- The selected tab uses a translucent neutral pill and limits tint lightness to keep small text readable over moving colours. The shader bends a reconstruction of nearby HTML at the rim or samples an explicit canvas. Safari supplies the live blur underneath.

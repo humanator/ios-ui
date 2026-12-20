@@ -168,6 +168,17 @@ that occurs entirely in CSS, dispatch `new Event('glasschange')` on the source a
 the change. Work is limited to one update per animation frame. If traversal exceeds
 the node budget, the bar keeps the CSS material and shader highlights for that frame.
 
+For long vertical HTML lists the renderer checks row order once per layout, then
+searches for rows within the glass and a 16px margin. More than 600 nodes in the
+strip still triggers fallback. The selected tab limits the tint's lightness over a
+translucent pill so the label stays readable as the background changes.
+
+The renderer starts with a 60 Hz target and recognises faster scheduling after eight
+consecutive intervals under 11 ms. Intervals above 1.5 times the target add one miss,
+and good intervals remove one. Eight accumulated misses reduce sampling and another
+eight disable refraction. Each 90 consecutive good intervals restores one level.
+Idle and hidden periods reset the timing sample.
+
 For a canvas-backed map, illustration or pattern, pass its ID to `PageShell` or `TabBar`:
 
 ```tsx
@@ -193,8 +204,10 @@ and with HTML glass. It alternates which runs first on each comparison. Each pas
 a 750ms warm-up and six seconds of sampling. Repeat several times in the foreground.
 The results use animation frame callbacks, so they measure scheduling delays rather
 than GPU presentation times. Compare p95 and frames over 25ms as well as average FPS.
-A fallback frame exceeded the renderer's traversal budget and skipped HTML refraction.
-The 1,000-row case deliberately exercises this limit.
+The result separates reduced sampling, the visible-node limit and timing fallback.
+Open **Device test and export** to record settings and run both orders at all four
+sizes. Export the JSON before starting another comparison. See the
+[device protocol](reference/README.md#glass-device-runs) for the iPhone baseline.
 
 ### Updating
 

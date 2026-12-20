@@ -1,3 +1,4 @@
+import { createGlassQuality } from '@/components/glass-quality'
 import { createGlassBackdrop, glassMargin } from '@/components/glass-backdrop'
 
 const vertex = `#version 300 es
@@ -16,6 +17,7 @@ uniform vec2 size;
 uniform vec4 pill, source;
 uniform sampler2D backdrop;
 uniform float dark, html;
+uniform bool reduced;
 
 float capsule(vec2 p, vec2 halfSize, out vec2 normal) {
   float span = max(0.0, halfSize.x - halfSize.y);
@@ -47,10 +49,14 @@ void main() {
     float lod = log2(max(1.0, min(texels.x, texels.y) * 10.0)) - rim;
     vec2 stepUV = (10.0 - 4.0 * rim) / source.zw;
     vec4 sampleColor = vec4(0.0);
-    for (int y = -1; y <= 1; ++y) {
-      for (int x = -1; x <= 1; ++x) {
-        float weight = (x == 0 ? 0.5 : 0.25) * (y == 0 ? 0.5 : 0.25);
-        sampleColor += weight * textureLod(backdrop, coord + vec2(x, y) * stepUV, lod);
+    if (reduced) {
+      sampleColor = textureLod(backdrop, coord, lod + 0.5);
+    } else {
+      for (int y = -1; y <= 1; ++y) {
+        for (int x = -1; x <= 1; ++x) {
+          float weight = (x == 0 ? 0.5 : 0.25) * (y == 0 ? 0.5 : 0.25);
+          sampleColor += weight * textureLod(backdrop, coord + vec2(x, y) * stepUV, lod);
+        }
       }
     }
     vec3 tint = mix(vec3(0.98), vec3(0.294), dark);
@@ -114,9 +120,12 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
     const sibling = bar.nextElementSibling
     const element = sourceId ? document.getElementById(sourceId) : sibling?.matches('main') ? sibling : null
     const html = uniform('html')
+    const reduced = uniform('reduced')
+    const monitor = createGlassQuality()
     const input = element instanceof HTMLCanvasElement && element !== canvas ? element : null
     let dirty = true
     let frame = 0
+    let probe = 0
     const backdrop = !input && element instanceof HTMLElement && !element.contains(bar) && !bar.contains(element)
       ? createGlassBackdrop(element, invalidate) : null
     gl.uniform1f(html, Number(Boolean(backdrop)))
@@ -129,12 +138,28 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
       dirty = true
       schedule()
     }
-    function draw() {
+    function visibilityChanged() {
+      monitor.reset()
+      if (!document.hidden) invalidate()
+    }
+    document.addEventListener('visibilitychange', visibilityChanged)
+    function draw(now: number) {
       frame = 0
-      if (!gl || gl.isContextLost()) return
+      if (!gl || gl.isContextLost() || document.hidden) return
+      // Sparse input events are not evidence of missed rendering deadlines.
+      cancelAnimationFrame(probe)
+      probe = requestAnimationFrame(() => {
+        if (!frame) monitor.reset()
+      })
+      const quality = monitor.sample(now)
+      if (canvas.dataset.quality !== quality) {
+        canvas.dataset.quality = quality
+        dirty = true
+      }
+      gl.uniform1i(reduced, Number(quality === 'reduced'))
       const box = bar.getBoundingClientRect()
       if (!box.width || !box.height) return
-      const scale = Math.min(devicePixelRatio, 2)
+      const scale = Math.min(devicePixelRatio, quality === 'full' ? 2 : 1)
       const w = Math.round(box.width * scale), h = Math.round(box.height * scale)
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w
@@ -148,7 +173,9 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
       if (rect) gl.uniform4f(pill, rect.x - box.x + rect.width / 2, rect.y - box.y + rect.height / 2, rect.width / 2, rect.height / 2)
       else gl.uniform4f(pill, -100, -100, 0, 0)
       gl.uniform4f(source, 0, 0, 0, 0)
-      if (backdrop) {
+      if (quality === 'blur') {
+        if (canvas.dataset.backdrop !== 'timing') canvas.dataset.backdrop = 'timing'
+      } else if (backdrop) {
         if (dirty) {
           strip = backdrop.paint(box)
           const status = strip ? 'html' : 'budget'
@@ -161,6 +188,7 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
         }
         if (strip) gl.uniform4f(source, -glassMargin, -glassMargin, strip.width, strip.height)
       } else if (input && input.width && input.height) {
+        if (canvas.dataset.backdrop !== 'canvas') canvas.dataset.backdrop = 'canvas'
         const r = input.getBoundingClientRect()
         if (r.bottom > box.top && r.top < box.bottom && r.right > box.left && r.left < box.right) {
           if (dirty) {
@@ -194,6 +222,7 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
     schedule()
     dispose = () => {
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(probe)
       resize.disconnect()
       changes.disconnect()
       input?.removeEventListener('glasschange', invalidate)
@@ -202,6 +231,8 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
       dark.removeEventListener('change', invalidate)
       window.removeEventListener('scroll', invalidate, true)
       backdrop?.dispose()
+      document.removeEventListener('visibilitychange', visibilityChanged)
+      delete canvas.dataset.quality
       delete canvas.dataset.backdrop
       gl.deleteProgram(program)
       gl.deleteTexture(texture)

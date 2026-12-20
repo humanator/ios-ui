@@ -103,7 +103,7 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
             aria-hidden
             data-slot="tab-selection"
             className={cn(
-              'pointer-events-none absolute top-0 h-[54px] rounded-full bg-tab-selected dark:bg-black/35 transition-[inset-inline-start,scale] duration-300 ease-sheet motion-reduce:transition-none desktop:hidden',
+              'pointer-events-none absolute top-0 h-[54px] rounded-full bg-[rgb(235_235_240/84%)] dark:bg-black/78 contrast-more:bg-[#e5e5ea] dark:contrast-more:bg-black transition-[inset-inline-start,scale] duration-300 ease-sheet motion-reduce:transition-none desktop:hidden',
               preview !== null && 'scale-110'
             )}
             style={{
@@ -112,8 +112,9 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
             }}
           />
         )}
-        {tabs.map((t) => {
+        {tabs.map((t, index) => {
           const active = current === t.href
+          const highlighted = selected === index
           return (
             <li key={t.href} className="relative touch:min-w-0 touch:flex-[1_1_106px] -me-[12px] last:me-0 desktop:me-0">
               <Link
@@ -124,10 +125,10 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
                 className={cn(
                   'flex h-[54px] flex-col items-center justify-center gap-[3px] rounded-full pt-[2px] text-[min(0.625rem,13px)]/[1.2] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   'desktop:h-[36px] desktop:w-auto desktop:px-[18px] desktop:pt-0 desktop:text-[min(0.9375rem,18px)] desktop:font-medium',
-                  destination === t.href ? 'desktop:bg-tab-selected text-tab-text desktop:font-bold' : 'touch:text-[#1a1a1a] touch:dark:text-foreground desktop:hover:bg-muted'
+                  highlighted ? 'desktop:bg-tab-selected desktop:text-tab-text touch:tab-ink desktop:font-bold' : 'touch:text-[#1a1a1a] touch:dark:text-foreground desktop:hover:bg-muted'
                 )}
               >
-                <HugeiconsIcon icon={t.icon} strokeWidth={destination === t.href ? 2.25 : 1.75} className="size-[24px] desktop:hidden" />
+                <HugeiconsIcon icon={t.icon} strokeWidth={highlighted ? 2.25 : 1.75} className="size-[24px] desktop:hidden" />
                 {t.label}
               </Link>
             </li>
