@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Installs every registry item from public/r into a blank Next app, the way an app would, then type-checks
 # and builds it. Also checks that the README's tint block survives, that dark mode follows the device, and
-# that installing again changes nothing.
+# that installing again changes nothing. INSTALL_REGISTRY_URL installs from that namespace URL (with {name}) instead
+# of serving public/r on this machine, to check the pinned URLs of a release.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -50,7 +51,12 @@ cat > app/globals.css <<EOF
 $TINT
 EOF
 
-PORT="$(node -p 'const s = require("net").createServer().listen(0, "127.0.0.1", () => { console.log(s.address().port); s.close() }); ""' | tr -d '\n')"
+if [ -n "${INSTALL_REGISTRY_URL:-}" ]; then
+  REGISTRY_URL="$INSTALL_REGISTRY_URL"
+else
+  PORT="$(node -p 'const s = require("net").createServer().listen(0, "127.0.0.1", () => { console.log(s.address().port); s.close() }); ""' | tr -d '\n')"
+  REGISTRY_URL="http://127.0.0.1:$PORT/r/{name}.json"
+fi
 cat > components.json <<EOF
 {
   "\$schema": "https://ui.shadcn.com/schema.json",
@@ -66,14 +72,16 @@ cat > components.json <<EOF
     "lib": "@/lib",
     "hooks": "@/hooks"
   },
-  "registries": { "@ios": "http://127.0.0.1:$PORT/r/{name}.json" }
+  "registries": { "@ios": "$REGISTRY_URL" }
 }
 EOF
 
-node "$ROOT/scripts/serve.mjs" "$ROOT/public" "$PORT" &
-SERVER=$!
-disown # no "Terminated" message when it's stopped
-run "starting the registry server" curl --silent --fail --retry 20 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$PORT/r/theme.json"
+if [ -z "${INSTALL_REGISTRY_URL:-}" ]; then
+  node "$ROOT/scripts/serve.mjs" "$ROOT/public" "$PORT" &
+  SERVER=$!
+  disown # no "Terminated" message when it's stopped
+  run "starting the registry server" curl --silent --fail --retry 20 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$PORT/r/theme.json"
+fi
 
 ITEMS=()
 while IFS= read -r name; do ITEMS+=("@ios/$name"); done < <(node -p "require('$ROOT/registry.json').items.map((i) => i.name).join('\n')")
