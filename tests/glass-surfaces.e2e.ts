@@ -122,3 +122,20 @@ test('presentation rims let the blurred material show through over stripes', asy
     await expect(rim).toHaveCount(0)
   }
 })
+
+test('floating button bevels preserve the blur over stripes', async ({ page }) => {
+  await page.goto('./glass/')
+  await page.getByRole('button', { name: 'Change background' }).click()
+  await expect(page.getByText('Stripes · 6 stops')).toBeVisible()
+  const rims = page.locator('[data-shape=button]:visible')
+  await expect(rims).toHaveCount(3)
+  for (const rim of await rims.all()) {
+    const alpha = await rim.evaluate((canvas: HTMLCanvasElement) => {
+      const scale = canvas.width / canvas.clientWidth
+      const ctx = canvas.getContext('2d')!
+      return ctx.getImageData(Math.floor(2 * scale), Math.floor(canvas.height / 2), 1, 1).data[3]
+    })
+    expect(alpha).toBeGreaterThan(0)
+    expect(alpha).toBeLessThan(64)
+  }
+})
