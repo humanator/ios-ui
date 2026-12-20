@@ -4,7 +4,7 @@ Versions cover the registry and demo together. During 0.x development, minor
 releases introduce features or breaking changes and patch releases contain fixes.
 Each release uses a matching package version and annotated Git tag.
 
-## 0.4.0 (unreleased)
+## 0.4.0
 
 - Added Switch, Slider and SegmentedControl with native inputs, shared glass
   lighting and spring motion. Touch drags suppress accidental text selection.
@@ -12,9 +12,9 @@ Each release uses a matching package version and annotated Git tag.
   motion and settles on release. Reduce Motion keeps discrete selection.
 - Kept the resting pill, link targets and committed page independent of the
   visual preview during dragging and interrupted navigation.
-- Magnify live tab content inside the raised lens and refine its curved
+- Magnified live tab content inside the raised lens and refined its curved
   refraction, directional lighting and edge shadows.
-- Add an opt-in comparison of the main-thread and worker tab shaders with
+- Added an opt-in comparison of the main-thread and worker tab shaders with
   input telemetry, visible frame markers and JSON export.
 
 ## 0.3.0
