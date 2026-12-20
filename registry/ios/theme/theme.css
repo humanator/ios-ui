@@ -288,7 +288,7 @@
 @media not ((hover: hover) and (pointer: fine)) {
   /* iOS can expand a long press to the nearest selectable word outside
      the control. Scope suppression to the lifetime of a pressed lens. */
-  body:has([data-slot="glass-lens"][data-pressed]) {
+  body:has(:is([data-slot="glass-lens"], [data-slot="stepper"])[data-pressed]) {
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
