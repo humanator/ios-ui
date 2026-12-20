@@ -6,7 +6,8 @@ name: Release
 # Run it with dry_run on (the default) to run every gate and see what would be tagged. Run it again
 # with dry_run off to publish. Publishing waits for a reviewer on the `release` environment, so
 # that environment needs required reviewers in the repository settings.
-# Every publishing step can be repeated, so a failed run can simply be run again.
+# If a run fails before the tag is pushed, run it again. Once the tag is pushed, use "Re-run failed
+# jobs" on that run instead: a new run starts from the current main, which may no longer be the tagged commit.
 
 on:
   workflow_dispatch:

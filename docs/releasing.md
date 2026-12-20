@@ -49,14 +49,31 @@ After the tag is pushed, the workflow checks the result from the outside:
 
 ## Retry
 
-Every publishing step can be run again.
+Where a retry starts depends on whether the tag has been pushed. The `publish` job logs either
+`Created annotated tag` and `Pushed vX.Y.Z` or `already published`, so check the log.
 
-- `tag` does nothing when the tag already exists on the commit being released, creates a missing tag,
-  and pushes a tag that was created but not pushed.
-- The release page is only created if there is none.
-- If a run fails, fix the cause if it was a gate and run **Release** again with the same version. If the
-  fix needs a new commit, the tag has not been created yet, so the version can still be corrected on `main`
-  through another pull request.
+**Before the tag is pushed** (a gate, or the tag step itself, failed). Nothing is published. Fix the cause
+and run **Release** again with the same version. If the fix needs a new commit, correct the version on
+`main` through another pull request first.
+
+**After the tag is pushed** (the pinned URL check, the pinned install or the release page failed). Do not
+start a new **Release** run. It checks out the current `main`, and if `main` has moved on since the
+tag, `tag` refuses because the published tag is on a different commit. Instead, open the original run in
+Actions and choose **Re-run failed jobs**. That reruns only the failed jobs on the original commit and
+keeps the passed gates. `tag` finds the tag already published and does nothing, and the release page is
+only created if there is none. The rerun waits for the `release` reviewer again.
+
+If the original run can no longer be re-run, leave the tag alone and finish by hand from a checkout of it:
+
+```sh
+git fetch origin tag v0.5.0
+git switch --detach v0.5.0
+node scripts/release.mjs verify-pins 0.5.0
+node scripts/release.mjs notes 0.5.0 > notes.md
+gh release create v0.5.0 --verify-tag --title v0.5.0 --notes-file notes.md   # only if there is no release page
+```
+
+If `verify-pins` still fails after waiting a few minutes, treat the tag as bad (see Rollback).
 
 ## Rollback
 
@@ -70,8 +87,9 @@ points somewhere new makes two projects at the "same" version differ. The script
   changing the tag in their namespace URL.
 - **The release page should not be recommended.** Edit it, mark it a pre-release, or delete the page
   (not the tag), and say which version replaces it. The tag stays so pinned apps keep resolving.
-- **Verification failed after the tag was pushed.** Run **Release** again. If the files really differ
-  from `public/r`, the tag points at the wrong commit and must not be used: release the next patch version.
+- **Verification failed after the tag was pushed.** First retry as described under Retry, because the raw
+  file host can lag behind a push. If the files still differ from `public/r` at the tag, the tag points at
+  the wrong commit and must not be used. Leave it where it is and release the next patch version.
 
 ## Pinning an app
 
