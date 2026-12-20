@@ -16,7 +16,7 @@ out vec4 color;
 uniform vec2 size;
 uniform vec4 pill, source;
 uniform sampler2D backdrop;
-uniform float dark, html;
+uniform float dark, html, lift;
 uniform bool reduced;
 
 float capsule(vec2 p, vec2 halfSize, out vec2 normal) {
@@ -36,12 +36,12 @@ void main() {
   float lip = smoothstep(-1.0, 0.0, dp) * (1.0 - smoothstep(0.0, 5.0, dp));
   vec2 light = vec2(-0.45, -0.89);
   float glint = pow(abs(dot(n, light)), 4.0) * exp(-max(d, 0.0) * 1.5);
-  float shine = glint * 0.38 + lip * max(0.0, dot(pn, light)) * 0.10;
+  float shine = glint * 0.38 + lip * max(0.0, dot(pn, light)) * (0.10 + lift * 0.28);
   // Premultiplied white reflections over Safari's live backdrop blur.
   color = vec4(shine);
   vec2 local = p - source.xy;
   if (all(greaterThanEqual(local, vec2(0))) && all(lessThan(local, source.zw))) {
-    vec2 bend = n * (8.0 * rim) + pn * (2.5 * lip);
+    vec2 bend = n * (8.0 * rim) + pn * ((2.5 + 4.0 * lift) * lip);
     vec2 coord = (local - bend) / source.zw;
     // A mip level alone preserves hard seams aligned with its texel grid.
     // Filter across neighbouring texels and sharpen the curved rim.
@@ -65,7 +65,7 @@ void main() {
     float weight = sampleColor.a * smoothstep(0.0, 5.0, min(min(local.x, local.y),
                         min(source.z - local.x, source.w - local.y)));
     // Keep the browser's full-fidelity blur across the centre of HTML.
-    weight *= mix(1.0, max(rim * 0.85, lip * 0.45), html);
+    weight *= mix(1.0, max(rim * 0.85, lip * (0.45 + lift * 0.4)), html);
     color += vec4(material, 1.0) * weight * (1.0 - shine);
   }
   color *= smoothstep(-0.5, 0.5, d);
@@ -117,6 +117,7 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
     gl.generateMipmap(gl.TEXTURE_2D)
     const uniform = (name: string) => gl.getUniformLocation(program, name)
     const size = uniform('size'), pill = uniform('pill'), source = uniform('source'), mode = uniform('dark')
+    const lift = uniform('lift')
     const sibling = bar.nextElementSibling
     const element = sourceId ? document.getElementById(sourceId) : sibling?.matches('main') ? sibling : null
     const html = uniform('html')
@@ -168,7 +169,9 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
       gl.viewport(0, 0, w, h)
       gl.uniform2f(size, box.width, box.height)
       gl.uniform1f(mode, Number(dark.matches))
-      const selection = bar.querySelector('[data-slot=tab-selection]')
+      const lens = bar.querySelector<HTMLElement>('[data-slot=tab-lens]:not([hidden])')
+      gl.uniform1f(lift, Number(lens?.style.getPropertyValue('--lift') || 0))
+      const selection = lens ?? bar.querySelector('[data-slot=tab-selection]')
       const rect = selection?.getBoundingClientRect()
       if (rect) gl.uniform4f(pill, rect.x - box.x + rect.width / 2, rect.y - box.y + rect.height / 2, rect.width / 2, rect.height / 2)
       else gl.uniform4f(pill, -100, -100, 0, 0)

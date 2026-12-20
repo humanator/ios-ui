@@ -4,6 +4,13 @@ Versions cover the registry and demo together. During 0.x development, minor
 releases introduce features or breaking changes and patch releases contain fixes.
 Each release uses a matching package version and annotated Git tag.
 
+## 0.4.0 (unreleased)
+
+- Added a raised tab lens that tracks touch between links, stretches with
+  motion and settles on release. Reduce Motion keeps discrete selection.
+- Kept the resting pill, link targets and committed page independent of the
+  visual preview during dragging and interrupted navigation.
+
 ## 0.3.0
 
 - Limited glass sampling to nearby list rows and reduced rendering cost during sustained frame delays.

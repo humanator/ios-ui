@@ -1,6 +1,7 @@
 'use client'
 
 import { startTransition, useEffect, useOptimistic, useRef, useState, type PointerEvent } from 'react'
+import { createTabLens } from '@/components/tab-lens'
 import { mountTabGlass } from '@/components/tab-glass'
 import Link from 'next/link'
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
@@ -26,6 +27,16 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
     }
     return mountTabGlass(canvas, glassSource)
   }, [glassSource])
+  const lens = useRef<HTMLLIElement>(null)
+  const motion = useRef<ReturnType<typeof createTabLens> | null>(null)
+  useEffect(() => {
+    const controller = createTabLens(bar.current!, lens.current!)
+    motion.current = controller
+    return () => {
+      controller.dispose()
+      motion.current = null
+    }
+  }, [])
   const pointer = useRef<number | null>(null)
   const suppressClick = useRef(false)
   const [preview, setPreview] = useState<number | null>(null)
@@ -47,17 +58,21 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
 
   // Native tracking follows the nearest tab even when the finger leaves
   // vertically. Read the centres so overlapping targets work in RTL too.
-  function nearest(event: PointerEvent<HTMLElement>) {
-    const links = Array.from(event.currentTarget.querySelectorAll('a'))
-    const distance = links.map((link) => {
+  function centers(nav: HTMLElement) {
+    return Array.from(nav.querySelectorAll('a'), link => {
       const rect = link.getBoundingClientRect()
-      return Math.abs(event.clientX - rect.x - rect.width / 2)
+      return rect.x + rect.width / 2
     })
+  }
+
+  function nearest(event: PointerEvent<HTMLElement>, positions: number[]) {
+    const distance = positions.map(x => Math.abs(event.clientX - x))
     return distance.indexOf(Math.min(...distance))
   }
 
   function cancel(event: PointerEvent<HTMLElement>) {
     if (pointer.current !== event.pointerId) return
+    motion.current?.release(centers(event.currentTarget)[tabs.findIndex(tab => tab.href === destination)], true)
     pointer.current = null
     setPreview(null)
   }
@@ -69,17 +84,27 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
         suppressClick.current = false
         if (event.pointerType !== 'touch' || !event.isPrimary || !tabs.length) return
         pointer.current = event.pointerId
-        setPreview(nearest(event))
+        const positions = centers(event.currentTarget)
+        const index = nearest(event, positions)
+        motion.current?.press(event.clientX, positions[index])
+        setPreview(index)
       }}
       onPointerMove={(event) => {
-        if (pointer.current === event.pointerId) setPreview(nearest(event))
+        if (pointer.current !== event.pointerId) return
+        const positions = centers(event.currentTarget)
+        motion.current?.move(event.clientX, Math.min(...positions), Math.max(...positions))
+        setPreview(nearest(event, positions))
       }}
       onPointerCancel={cancel}
       onLostPointerCapture={cancel}
       onPointerUp={(event) => {
         if (pointer.current !== event.pointerId) return
-        const target = event.currentTarget.querySelectorAll('a')[nearest(event)]
-        cancel(event)
+        const positions = centers(event.currentTarget)
+        const index = nearest(event, positions)
+        const target = event.currentTarget.querySelectorAll('a')[index]
+        motion.current?.release(positions[index])
+        pointer.current = null
+        setPreview(null)
         if (target) {
           suppressClick.current = true
           target.click()
@@ -98,14 +123,21 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
     >
       <canvas ref={glass} hidden aria-hidden="true" data-slot="tab-glass" className="pointer-events-none absolute inset-0 size-full rounded-full desktop:hidden" />
       <ul className="relative flex">
+        <li
+          ref={lens}
+          hidden
+          aria-hidden
+          data-slot="tab-lens"
+          className="peer pointer-events-none absolute left-0 top-0 h-[54px] rounded-full bg-[rgb(235_235_240/84%)] dark:bg-black/78 contrast-more:bg-[#e5e5ea] dark:contrast-more:bg-black desktop:hidden"
+          style={{ width: `calc((100% - 12px) / ${Math.max(1, tabs.length)} + 12px)` }}
+        >
+          <span className="absolute inset-0 rounded-full opacity-[var(--lift)] shadow-[0_4px_10px_#0002,inset_0_0_0_0.75px_#ffffffad,inset_0_3px_7px_#0002] contrast-more:shadow-none" />
+        </li>
         {selected >= 0 && (
           <li
             aria-hidden
             data-slot="tab-selection"
-            className={cn(
-              'pointer-events-none absolute top-0 h-[54px] rounded-full bg-[rgb(235_235_240/84%)] dark:bg-black/78 contrast-more:bg-[#e5e5ea] dark:contrast-more:bg-black transition-[inset-inline-start,scale] duration-300 ease-sheet motion-reduce:transition-none desktop:hidden',
-              preview !== null && 'scale-110'
-            )}
+            className="peer-[:not([hidden])]:invisible peer-[:not([hidden])]:transition-none pointer-events-none absolute top-0 h-[54px] rounded-full bg-[rgb(235_235_240/84%)] dark:bg-black/78 contrast-more:bg-[#e5e5ea] dark:contrast-more:bg-black transition-[inset-inline-start,scale] duration-300 ease-sheet motion-reduce:transition-none desktop:hidden"
             style={{
               width: `calc((100% - 12px) / ${tabs.length} + 12px)`,
               insetInlineStart: `calc((100% - 12px) * ${selected} / ${tabs.length})`,

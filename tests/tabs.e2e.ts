@@ -260,3 +260,75 @@ test('ordinary HTML changes the refracted rim while the centre stays transparent
   await expect.poll(async () => (await sample(1)).equals(blue)).toBe(false)
   await expect(list.getByRole('listitem')).toHaveCount(6)
 })
+
+for (const dir of ['ltr', 'rtl']) {
+  test(`lifted lens follows a partial drag, reverses and cancels in ${dir}`, async ({ page, isMobile }) => {
+    test.skip(!isMobile)
+    await page.goto('./lists/')
+    const nav = page.locator('[data-slot=tab-bar]')
+    await expect(nav.locator('canvas')).toBeVisible()
+    await nav.evaluate((el, dir) => { el.setAttribute('dir', dir) }, dir)
+    const pill = nav.locator('[data-slot=tab-selection]')
+    const lens = nav.locator('[data-slot=tab-lens]')
+    const rect = (await nav.locator('[aria-current=page]').boundingBox())!
+    const center = rect.x + rect.width / 2
+    const send = (type: string, dx: number) => nav.dispatchEvent(type, {
+      pointerType: 'touch', pointerId: 12, isPrimary: true, clientX: center + dx, clientY: rect.y + 20,
+    })
+    const offset = async () => {
+      const box = (await lens.boundingBox())!
+      return box.x + box.width / 2 - center
+    }
+    await send('pointerdown', 0)
+    await expect(lens).toBeVisible()
+    await expect(pill).toBeHidden()
+    await expect.poll(async () => (await lens.boundingBox())!.height).toBeGreaterThan(68)
+    await send('pointermove', 27)
+    await expect.poll(offset).toBeCloseTo(27, 0)
+    await send('pointermove', -30)
+    await expect.poll(offset).toBeCloseTo(-30, 0)
+    await send('pointercancel', -30)
+    await send('pointerdown', 0)
+    await expect(lens).toBeVisible()
+    await send('pointercancel', 0)
+    await expect(lens).toBeHidden()
+    await expect(pill).toBeVisible()
+    await expect(nav.locator('[aria-current=page]')).toHaveText('Lists')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await send('pointerdown', 0)
+    await send('pointermove', 75)
+    await expect(lens).toBeHidden()
+    await send('pointercancel', 75)
+  })
+}
+
+test('a quick pull stretches the raised lens without moving links or requiring WebGL', async ({ page, isMobile }) => {
+  test.skip(!isMobile)
+  await page.emulateMedia({ contrast: 'more' })
+  await page.goto('./lists/')
+  const nav = page.locator('[data-slot=tab-bar]')
+  const link = nav.locator('[aria-current=page]')
+  const rect = (await link.boundingBox())!
+  const lens = nav.locator('[data-slot=tab-lens]')
+  const send = (type: string, dx: number) => nav.dispatchEvent(type, {
+    pointerType: 'touch', pointerId: 5, isPrimary: true, clientX: rect.x + rect.width / 2 + dx,
+  })
+  await send('pointerdown', 0)
+  await expect(lens).toBeVisible()
+  await expect(nav.locator('canvas')).toBeHidden()
+  await expect.poll(async () => (await lens.boundingBox())!.height).toBeGreaterThan(70)
+  await send('pointermove', 280)
+  const peak = await lens.evaluate(async el => {
+    let max = 0
+    for (let i = 0; i < 12; i++) {
+      await new Promise(requestAnimationFrame)
+      max = Math.max(max, el.getBoundingClientRect().width)
+    }
+    return max
+  })
+  expect(peak).toBeGreaterThan(rect.width * 1.22)
+  expect(await link.boundingBox()).toEqual(rect)
+  await send('pointercancel', 280)
+  await expect(lens).toBeHidden()
+  await expect(link).toHaveText('Lists')
+})

@@ -311,3 +311,25 @@ one interval over 25 ms per Safari pass and none in either Home Screen pass.
 The original export labelled both runs as browser. It did not record the iOS
 standalone flag, power mode or frame-rate settings, so the reason for the
 60 Hz cadence remains undetermined.
+
+### Raised tab lens
+
+On an iPhone 17 Simulator running iOS 27.3, start the native navigation fixture
+with Forms selected. Drag along y = 822pt from x = 244 to 74 over two seconds,
+then reverse towards Theme. In Safari open Forms and repeat at y = 724pt
+with the bottom toolbar expanded. Repeat the leftward drag over 280ms.
+Check the middle of the drag and the final position with both appearances.
+
+The native pill measured about 98 × 54pt at rest. During the slow drag the
+raised outline measured about 120 × 72pt. In Safari it was about 116 × 71pt
+on the same four-link layout. Both selected Controls after the leftward drag.
+The native lens distorts and magnifies the icon at the edge. The web lens
+leaves the HTML icon and label stationary pending #53. The shader is clipped
+to the bar, so CSS supplies the raised outline and shadow beyond its bounds.
+
+The 3px drag threshold, resistance, velocity response and spring constants
+are approximations. Simulator captures establish shape and destination,
+not the exact native spring curve. For reversal, cancellation and re-grab,
+drag partway between centres, reverse and interrupt the return. Check that
+the original link stays current until navigation commits. With Reduce Motion
+the discrete preview remains and the raised lens stays hidden.

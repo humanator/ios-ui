@@ -383,6 +383,11 @@
           "target": "components/glass-backdrop.ts"
         },
         {
+          "path": "registry/ios/blocks/tab-lens.ts",
+          "type": "registry:component",
+          "target": "components/tab-lens.ts"
+        },
+        {
           "path": "registry/ios/blocks/glass-quality.ts",
           "type": "registry:component",
           "target": "components/glass-quality.ts"

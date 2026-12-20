@@ -151,6 +151,10 @@ Next.js swaps pages. Use a route group if login pages should omit the tabs.
 #### Tab bar glass
 
 On touch screens a WebGL2 canvas draws highlights around the bar and moving selection.
+A touch lifts a separate lens that follows the drag between tab centres and
+springs to the nearest link on release. The links stay in place. Cancelling
+returns the lens to the previous selection. Reduce Motion disables the lift,
+stretch and spring. The lens works with CSS when WebGL is unavailable.
 Links, labels and focus stay in HTML. `PageShell` automatically uses its main content
 as the backdrop. For a standalone `TabBar`, set `glassSource` to the ID of a mounted
 content element outside the bar. Scroll the itinerary on the demo's Lists tab to try it.
