@@ -295,8 +295,19 @@ Run the same `npx shadcn add @ios/<item> --overwrite`, then review the git diff.
 is never touched.
 
 See the [changelog](CHANGELOG.md) for registry versions. The hosted registry tracks the
-latest deployment. To reproduce a specific release, check out its `vX.Y.Z` tag and serve
-the committed `public/r` directory. A package version alone does not pin shadcn downloads.
+latest deployment. A package version alone does not pin shadcn downloads. To stay on a release,
+put its `vX.Y.Z` tag in place of `main` in the namespace URL:
+
+```json
+{
+  "registries": {
+    "@ios": "https://raw.githubusercontent.com/humanator/ios-ui/v0.4.0/public/r/{name}.json"
+  }
+}
+```
+
+To update, change the tag. Items refer to each other as `@ios/<name>`, so the whole install follows it.
+[Releasing](docs/releasing.md) explains how releases are made, retried and rolled back.
 
 ## Development
 
@@ -308,7 +319,8 @@ npm install
 npx playwright install webkit   # once, for the browser tests
 npm run demo           # the demo, at http://localhost:3000/ios-ui
 npm run build          # shadcn build: registry.json and registry/ to public/r
-npm run check          # fails if public/r is out of date; then runs test:unit and typecheck
+npm run check          # fails if public/r is out of date; then runs test:unit, typecheck and release:check
+npm run release:check  # package, lockfile, changelog and public/r agree (see docs/releasing.md)
 npm run test:unit      # vitest
 npm run typecheck      # tsc, for the registry, tests and demo
 npm run test:e2e       # builds the demo and tests it in Safari's engine, as a phone and a desktop

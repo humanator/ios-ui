@@ -46,3 +46,7 @@ project concern.** Apply this to appearance, interactions and animations.
   a clean `public/r`, including the index. Run `npm run test:install` to
   verify installation, build and reinstallation in a blank app.
   See [Development](README.md#development) for the toolchain and test commands.
+- Releases follow [Releasing](docs/releasing.md). Add entries under `Unreleased`
+  and let `npm run release -- prepare X.Y.Z` bump versions. Never create, move
+  or delete a `v*` tag by hand, and run the release script only with `--dry-run`
+  or in a disposable repository unless a maintainer asks for a release.
