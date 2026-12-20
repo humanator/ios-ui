@@ -44,13 +44,16 @@ export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
     const height = spring(lift, liftVelocity, held ? 1 : 0, dt)
     lift = Math.max(0, height.x)
     liftVelocity = height.v
-    const load = Math.min(1, Math.abs(velocity) / 1400)
-    stretch += (load - stretch) * (1 - Math.exp(-dt * 25))
+    // One tab in 300ms travels around 270px/s. Respond at that speed,
+    // saturate on flicks and let the shape relax more slowly than it loads.
+    const load = phase === 'drag' ? Math.tanh(Math.abs(velocity) / 430) : 0
+    const response = load > stretch ? 36 : 16
+    stretch += (load - stretch) * (1 - Math.exp(-dt * response))
     if (!held && lift < 0.002 && Math.abs(x - target) < 0.1 && Math.abs(velocity) < 3) {
       hide()
       return
     }
-    lens.style.transform = `translateX(${x - origin}px) translateX(-50%) scale(${1 + lift * (0.19 + stretch * 0.12)}, ${1 + lift * (0.33 - stretch * 0.14)})`
+    lens.style.transform = `translateX(${x - origin}px) translateX(-50%) scale(${1 + lift * (0.19 + stretch * 0.26)}, ${1 + lift * (0.33 - stretch * 0.18)})`
     lens.style.setProperty('--lift', String(Math.min(1, lift)))
     lens.hidden = false
     if (Math.abs(x - target) > 0.02 || Math.abs(velocity) > 0.5 ||

@@ -332,3 +332,37 @@ test('a quick pull stretches the raised lens without moving links or requiring W
   await expect(lens).toBeHidden()
   await expect(link).toHaveText('Lists')
 })
+
+test('a normal one-tab drag visibly deforms the already lifted lens and relaxes on hold', async ({ page, isMobile }) => {
+  test.skip(!isMobile)
+  await page.goto('./lists/')
+  const nav = page.locator('[data-slot=tab-bar]')
+  await expect(nav.locator('canvas')).toBeVisible()
+  const result = await nav.evaluate(async el => {
+    const lens = el.querySelector('[data-slot=tab-lens]')!
+    const link = el.querySelector('[aria-current=page]')!.getBoundingClientRect()
+    const send = (type: string, dx: number) => el.dispatchEvent(new PointerEvent(type, {
+      pointerType: 'touch', pointerId: 7, isPrimary: true, bubbles: true,
+      clientX: link.x + link.width / 2 + dx, clientY: link.y + 20,
+    }))
+    const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+    send('pointerdown', 0)
+    await wait(400)
+    const lifted = lens.getBoundingClientRect()
+    let width = 0, height = Infinity
+    for (let i = 1; i <= 18; i++) {
+      send('pointermove', i * 4.5)
+      await new Promise(requestAnimationFrame)
+      const box = lens.getBoundingClientRect()
+      width = Math.max(width, box.width)
+      height = Math.min(height, box.height)
+    }
+    await wait(450)
+    const held = lens.getBoundingClientRect()
+    send('pointercancel', 81)
+    return { gain: width - lifted.width, squeeze: lifted.height - height, drift: held.width - lifted.width }
+  })
+  expect(result.gain).toBeGreaterThan(8)
+  expect(result.squeeze).toBeGreaterThan(3)
+  expect(Math.abs(result.drift)).toBeLessThan(1)
+})
