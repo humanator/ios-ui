@@ -300,8 +300,8 @@ export function ContextMenu({
     const p = press.current
     if (!p || p.id !== e.pointerId) return
     if (p.stage === 'wait') return callOff(null)
-    press.current = null
     if (p.stage === 'held') openHeld(p)
+    press.current = null
     if (p.stage === 'open' && p.armed) choose(actionAt(e))
     setTracked(-1)
   }
@@ -434,17 +434,23 @@ export function ContextMenu({
           }}
         >
           <MenuPrimitive.Portal>
-            {!point && (
-              <MenuPrimitive.Backdrop
-                ref={backdrop}
-                data-slot="context-menu-overlay"
-                className="fixed inset-0 z-50 bg-overlay transition-opacity duration-350 ease-menu data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:duration-450 motion-reduce:ease-menu-fade"
-              />
-            )}
+            <MenuPrimitive.Backdrop
+              ref={backdrop}
+              data-slot="context-menu-overlay"
+              // Base UI ignores outside presses for half a second after opening. iOS doesn't.
+              onClick={hide}
+              className={cn(
+                'fixed inset-0 z-50 transition-opacity duration-350 ease-menu data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:duration-450 motion-reduce:ease-menu-fade',
+                !point && 'bg-overlay'
+              )}
+            />
             <MenuPrimitive.Positioner
               className="z-52 outline-none"
               positionMethod="fixed"
               align="start"
+              // Base UI nudges context menus away from the pointer by default.
+              sideOffset={0}
+              alignOffset={0}
               // A lifted menu is already in place. One opened at the pointer moves to fit.
               collisionAvoidance={point ? undefined : { side: 'none', align: 'none', fallbackAxisSide: 'none' }}
               collisionPadding={point ? 8 : 0}
@@ -475,7 +481,7 @@ export function ContextMenu({
                   'touch:w-[250px] touch:max-w-[calc(100vw-32px)] touch:touch-none touch:rounded-[34px] touch:py-[10px] touch:menu-glass touch:data-scrolls:touch-pan-y touch:data-scrolls:overflow-y-auto touch:data-scrolls:overscroll-contain',
                   'transition-[scale,opacity,translate] duration-350 ease-menu data-ending-style:scale-20 data-ending-style:opacity-0 data-starting-style:scale-20 data-starting-style:opacity-0',
                   // iOS slides and fades the menu instead of growing it.
-                  'motion-reduce:duration-450 motion-reduce:ease-menu-fade motion-reduce:data-ending-style:translate-y-(--slide) motion-reduce:data-ending-style:scale-100 motion-reduce:data-starting-style:translate-y-(--slide) motion-reduce:data-starting-style:scale-100',
+                  'motion-reduce:transition-[opacity,translate] motion-reduce:duration-450 motion-reduce:ease-menu-fade motion-reduce:data-ending-style:translate-y-(--slide) motion-reduce:data-ending-style:scale-100 motion-reduce:data-starting-style:translate-y-(--slide) motion-reduce:data-starting-style:scale-100',
                   'desktop:min-w-40 desktop:rounded-xl desktop:bg-popover desktop:p-1 desktop:shadow-md desktop:ring-1 desktop:ring-foreground/10 desktop:duration-100 desktop:data-ending-style:scale-95 desktop:data-starting-style:scale-95'
                 )}
               >

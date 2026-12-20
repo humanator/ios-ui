@@ -10,6 +10,10 @@ async function settled(page: Page) {
   await page.locator('[data-slot=context-menu-content]').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
 }
 
+/** Lets the event from a scroll arrive, since it would cancel a hold. */
+const nextFrame = (page: Page) =>
+  page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+
 async function open(page: Page, name?: string) {
   const finger = await hold(row(page, name), 900)
   await finger.release()
@@ -20,7 +24,12 @@ async function open(page: Page, name?: string) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./lists/')
-  await row(page).evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 260))
+  await row(page).evaluate(async (el) => {
+    // A finger that lands before React attaches its handlers holds nothing.
+    while (!Object.keys(el).some((key) => key.startsWith('__reactProps'))) await new Promise(requestAnimationFrame)
+    window.scrollBy(0, el.getBoundingClientRect().top - 260)
+  })
+  await nextFrame(page)
 })
 
 test.describe('with a finger', () => {
@@ -38,10 +47,24 @@ test.describe('with a finger', () => {
     const finger = await hold(row(page), 500)
     await expect(page.getByRole('menu')).toHaveCount(0)
     await finger.release()
-    await expect(page.getByRole('menu', { name: 'Actions for Harbour ferry' })).toBeVisible()
+    const menu = page.getByRole('menu', { name: 'Actions for Harbour ferry' })
+    await expect(menu).toBeVisible()
     await settled(page)
+    // The finger is at the middle of a 52px row, 16px from its menu. The menu is 250px wide, centred.
+    const box = (await menu.boundingBox())!
+    expect(Math.abs(box.y - finger.at.y - 26 - 16)).toBeLessThan(1)
+    expect(Math.abs(box.x + 125 - finger.at.x)).toBeLessThan(1)
     await item(page, 'Copy').click()
     await expect(status(page)).toHaveText('Taps 0, last action copy Harbour ferry')
+  })
+
+  test('a menu opened early and dismissed does not come back when the full hold would have opened it', async ({ page }) => {
+    const finger = await hold(row(page), 450)
+    await finger.release()
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(700)
+    await expect(page.getByRole('menu')).toHaveCount(0)
+    await expect(row(page)).toBeVisible()
   })
 
   for (const [direction, dx, dy] of [['across', 1, 0], ['down', 0, 1]] as const) {
@@ -118,11 +141,8 @@ test.describe('with a finger', () => {
 
   test('tapping outside dismisses without tapping what is there', async ({ page }) => {
     await open(page)
-    // Base UI ignores outside presses for the first 500ms of a long-press menu.
-    await expect(async () => {
-      if (await page.getByRole('menu').count()) await page.touchscreen.tap(200, 286)
-      await expect(page.getByRole('menu')).toHaveCount(0, { timeout: 600 })
-    }).toPass()
+    await page.touchscreen.tap(200, 286)
+    await expect(page.getByRole('menu')).toHaveCount(0)
     await expect(page.locator('[data-slot=context-menu-preview]')).toHaveCount(0)
     await expect(status(page)).toHaveText('Taps 0, last action none')
   })
@@ -130,6 +150,7 @@ test.describe('with a finger', () => {
   test('the preview copies the row, and the row returns when it closes', async ({ page }) => {
     const passport = page.getByTestId('packing-list').getByRole('listitem').filter({ hasText: 'Passport' })
     await passport.scrollIntoViewIfNeeded()
+    await nextFrame(page)
     await passport.getByRole('checkbox').click()
     const finger = await hold(passport, 900, { x: 200 })
     await finger.release()
@@ -139,16 +160,19 @@ test.describe('with a finger', () => {
     // The copy can't be reached, or take the original's identity.
     await expect(preview).toHaveAttribute('inert')
     await expect(preview.locator('[id], [name], [data-slot=context-menu-button]')).toHaveCount(0)
-    await expect(passport.locator('[data-slot=context-menu]')).toHaveCSS('opacity', '0')
+    // The menu hides the page from assistive technology, and so from role queries.
+    const original = page.locator('[data-slot=grouped-row]', { hasText: 'Passport' }).first().locator('[data-slot=context-menu]')
+    await expect(original).toHaveCSS('opacity', '0')
     await item(page, 'Unpack').click()
     await expect(preview).toHaveCount(0)
-    await expect(passport.locator('[data-slot=context-menu]')).toHaveCSS('opacity', '1')
+    await expect(original).toHaveCSS('opacity', '1')
     await expect(passport.getByRole('checkbox')).not.toBeChecked()
   })
 
   test('a held row does not swipe, and an open swipe does not hold', async ({ page }) => {
     const charger = page.getByTestId('packing-list').getByRole('listitem').filter({ hasText: 'Charger' })
     await charger.scrollIntoViewIfNeeded()
+    await nextFrame(page)
     const finger = await hold(charger, 900, { x: 200 })
     await finger.move(-120, 0)
     await finger.release(-120, 0)
