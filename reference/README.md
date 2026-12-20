@@ -292,7 +292,9 @@ Power and refresh settings were not recorded.
 2. Tap **Run all 16 passes**. Keep the page in front for about two minutes.
    Each size runs CSS and glass in both orders. **Export JSON** after completion.
 3. Add the stress page to the Home Screen as a web app. Launch it there and
-   repeat. Check that the export reports standalone mode. Repeat in dark mode.
+   repeat. Check that the export reports standalone mode. Either
+   `navigatorStandalone` or `displayModeStandalone` is sufficient. A null
+   `navigatorStandalone` means the browser did not expose that flag. Repeat in dark mode.
 4. Compare warm-up cadence (Hz), callback FPS, p95 (ms), count over 25 ms and
    percentages for reduced sampling, node budget and timing fallback. The 750 ms
    warm-up excludes the first 150 ms. A callback near 120 Hz shows scheduling
@@ -302,4 +304,10 @@ Power and refresh settings were not recorded.
 On the iOS 27.3 iPhone 17 Simulator, Safari recorded 60 callback FPS, 17 ms p95,
 zero intervals above 25 ms and zero fallback at 500 rows in dark mode and 1,000
 rows in light mode. A separate WebKit run completed all 16 passes with no node
-or timing fallback. Physical iPhone results for the revised renderer are pending.
+or timing fallback. On the iPhone 14 Pro, both the Safari and user-confirmed Home Screen runs
+completed all 16 passes with 17 ms p95 throughout, approximately 60 Hz callback
+cadence and no reduced sampling or fallback. At 1,000 rows the glass runs had
+one interval over 25 ms per Safari pass and none in either Home Screen pass.
+The original export labelled both runs as browser. It did not record the iOS
+standalone flag, power mode or frame-rate settings, so the reason for the
+60 Hz cadence remains undetermined.

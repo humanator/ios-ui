@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 test('the stress test keeps refraction on for 1,000 rows and exports both passes', async ({ page, isMobile, colorScheme }) => {
   test.skip(!isMobile || colorScheme !== 'light', 'one timed run on touch WebKit')
   test.setTimeout(45000)
+  await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
   await page.goto('./stress/')
   const canvas = page.locator('[data-slot=tab-glass]')
   await expect(canvas).toHaveAttribute('data-backdrop', 'html')
@@ -22,6 +23,7 @@ test('the stress test keeps refraction on for 1,000 rows and exports both passes
   await page.getByText('Export JSON').click()
   const path = await (await download).path()
   const data = JSON.parse(await (await import('node:fs/promises')).readFile(path!, 'utf8'))
+  expect(data).toMatchObject({ context: 'standalone', navigatorStandalone: true, displayModeStandalone: false })
   expect(data.passes).toMatchObject([{ mode: 'CSS blur', rows: 1000 }, { mode: 'HTML glass', rows: 1000, budget: 0 }])
   expect(data.passes[1].cadence).toBeGreaterThan(0)
   await page.getByText('Device test and export').click()

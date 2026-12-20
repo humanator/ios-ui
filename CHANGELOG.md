@@ -4,12 +4,12 @@ Versions cover the registry and demo together. During 0.x development, minor
 releases introduce features or breaking changes and patch releases contain fixes.
 Each release uses a matching package version and annotated Git tag.
 
-## 0.3.0 (unreleased)
+## 0.3.0
 
 - Limited glass sampling to nearby list rows and reduced rendering cost during sustained frame delays.
 - Improved selected tab contrast over coloured content in light and dark appearances.
 - Added a 16-pass device benchmark with callback cadence, fallback reasons and JSON export.
-
+- Detect Home Screen launches with either the iOS standalone flag or the display-mode query and export both signals.
 - Added automatic tab bar edge refraction over HTML in `PageShell`. Standalone
   bars can pass an HTML element ID to `glassSource`. Canvas sources still work.
 - Added an itinerary example to Lists and a regression test that isolates

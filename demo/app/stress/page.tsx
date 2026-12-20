@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useRef, useState } from 'react'
 import { TabBar } from '@/components/tab-bar'
+import { launchContext } from './launch'
 import { tabs } from '@demo/demo-shell'
 
 const stops = [
@@ -67,7 +68,10 @@ export default function StressPage() {
   function exportResults() {
     const data = {
       date: new Date().toISOString(), notes,
-      context: matchMedia('(display-mode: standalone)').matches ? 'standalone' : 'browser',
+      ...launchContext(
+        (navigator as Navigator & { standalone?: boolean }).standalone,
+        matchMedia('(display-mode: standalone)').matches,
+      ),
       browser: navigator.userAgent, viewport: [innerWidth, innerHeight], pixelRatio: devicePixelRatio,
       warmup, duration, passes: report,
     }
