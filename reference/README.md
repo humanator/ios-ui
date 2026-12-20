@@ -401,7 +401,7 @@ and radio focus. Reduce Motion disables lift and positional transitions.
 
 ### Slider and stepper
 
-Measured on an iPhone 17 Simulator running iOS 27.3 at the default text size.
+All measured on an iPhone 17 Simulator running iOS 27.3 (24C64) at the default text size.
 Launch with `-glass-controls`, and add `-rtl` for right to left. The app prints
 the time and value of each change. Read them with
 
@@ -464,7 +464,9 @@ Approximations and limits:
 - With Increase Contrast, native keeps the slider track unchanged. The web adds an outline.
 - Browsers can't play the native haptics.
 - WebKit doesn't mirror a range input's arrow keys. Right to left, Right still raises the
-  value although the thumb moves left. Up and Down are unaffected.
+  value although the thumb moves left, and Left lowers it. Slider keeps this. Up and Down
+  are unaffected, and Stepper uses only those. The native behaviour is unknown: with Full
+  Keyboard Access on, XCTest's key events didn't move focus in the simulator.
 - The raised thumb's rim is brighter than native in dark mode. It is the lens surface
   shared with the other glass controls.
 - Native exposes one Stepper holding Decrement and Increment buttons. Safari exposes a
