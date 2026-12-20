@@ -223,7 +223,10 @@ struct ButtonReference: View {
 struct GlassControlsReference: View {
     @State private var enabled = true
     @State private var muted = false
-    @State private var level = 0.4
+    @State private var level = 40.0
+    @State private var temperature = 20.0
+    @State private var copies = 2
+    @State private var bags = 2
     @State private var selection = "Week"
 
     var body: some View {
@@ -231,12 +234,27 @@ struct GlassControlsReference: View {
             Toggle("Notifications", isOn: $enabled)
             Toggle("Silent mode", isOn: $muted)
             Toggle("Disabled", isOn: .constant(true)).disabled(true)
-            Slider(value: $level, in: 0...1) { Text("Volume") }
+            Slider(value: $level, in: 0...100) { Text("Volume") }
+                .onChange(of: level) { log("volume", $1) }
+            Slider(value: $temperature, in: 16...28, step: 2) { Text("Temperature") }
+                .onChange(of: temperature) { log("temperature", $1) }
+            Slider(value: .constant(40), in: 0...100) { Text("Disabled slider") }.disabled(true)
+            Stepper("Copies: \(copies)", value: $copies, in: 0...1000)
+                .onChange(of: copies) { log("copies", $1) }
+            Stepper("Bags: \(bags)", value: $bags, in: 0...5)
+                .onChange(of: bags) { log("bags", $1) }
+            Stepper("Disabled stepper", value: .constant(2), in: 0...5).disabled(true)
             Picker("View", selection: $selection) {
                 ForEach(["Day", "Week", "Month"], id: \.self) { Text($0) }
             }.pickerStyle(.segmented)
         }
         .padding(20)
+        .environment(\.layoutDirection, CommandLine.arguments.contains("-rtl") ? .rightToLeft : .leftToRight)
+    }
+
+    // Timestamps for hold, repeat and glide comparisons. Read them with simctl launch --console.
+    private func log(_ name: String, _ value: some Any) {
+        print(String(format: "%.3f", ProcessInfo.processInfo.systemUptime), name, value)
     }
 }
 

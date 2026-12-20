@@ -7,7 +7,7 @@ const pages = ['./', './lists/', './forms/', './theme/']
 // Most registry components render their name as a slot. Portals, hooks and helpers need
 // their own checks. The swipe tests exercise both the row and its gesture calculations.
 const slots: Record<string, string[]> = {
-  './': ['button', 'badge', 'card', 'checkbox', 'collapsible', 'separator', 'tab-bar', 'glass-lens', 'switch', 'slider', 'segmented-control'],
+  './': ['button', 'badge', 'card', 'checkbox', 'collapsible', 'separator', 'tab-bar', 'glass-lens', 'switch', 'slider', 'stepper', 'segmented-control'],
   './lists/': ['grouped-list'],
   './forms/': ['field', 'input', 'label', 'textarea', 'native-select'],
 }

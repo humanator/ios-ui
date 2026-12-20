@@ -100,6 +100,7 @@ If the light `--tint-text` differs from `--tint`, set it again in the dark block
 | `theme` | Apple's system colours, type and variants, in `app/ios.css` |
 | `button`, `badge`, `card`, `checkbox`, `collapsible`, `dialog`, `input`, `label`, `separator`, `sonner`, `textarea`, `native-select` | The base UI pieces, restyled |
 | `switch`, `slider`, `segmented-control` | Native form inputs with a shared glass thumb or selection |
+| `stepper` | Decrement and increment buttons that repeat while held |
 | `floating-button` | Circular glass action with an accessible name |
 | `glass-surface` | Shared refractive edge for buttons, alerts and sheets |
 | `glass-lens` | Shared spring, lens lighting and horizontal tracking |
@@ -119,7 +120,7 @@ Install everything:
 npx shadcn add --yes @ios/theme @ios/button @ios/badge @ios/card @ios/checkbox @ios/collapsible \
   @ios/dialog @ios/field @ios/input @ios/label @ios/separator @ios/sonner @ios/textarea \
   @ios/native-select @ios/grouped-list @ios/form-sheet @ios/swipe-row @ios/swipe \
-  @ios/floating-button @ios/glass-surface @ios/glass-lens @ios/switch @ios/slider @ios/segmented-control \
+  @ios/floating-button @ios/glass-surface @ios/glass-lens @ios/switch @ios/slider @ios/stepper @ios/segmented-control \
   @ios/use-fine-pointer @ios/app-header @ios/tab-bar @ios/page-shell
 ```
 
@@ -139,12 +140,15 @@ track through CSS, without allocating additional WebGL contexts.
 import { Switch } from '@/components/ui/switch'
 import { Slider } from '@/components/ui/slider'
 import { SegmentedControl } from '@/components/ui/segmented-control'
+import { Stepper } from '@/components/ui/stepper'
 
 export function Preferences() {
   return (
     <form>
       <label>Notifications <Switch name="notify" defaultChecked /></label>
       <Slider name="volume" aria-label="Volume" min={0} max={100} step={5} defaultValue={40} />
+      <label htmlFor="copies">Copies</label>
+      <Stepper id="copies" name="copies" min={1} max={10} defaultValue={1} />
       <SegmentedControl name="period" aria-label="Period" defaultValue="week"
         options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }]} />
     </form>
@@ -153,9 +157,16 @@ export function Preferences() {
 ```
 
 For controlled settings, pass `checked` and `onCheckedChange` to Switch, or
-`value` and `onValueChange` to Slider and SegmentedControl. Use unique values
+`value` and `onValueChange` to Slider, Stepper and SegmentedControl. Use unique values
 within each radio group and distinct names across groups. Set `dir="rtl"` on
 the enclosing form for right-to-left layouts.
+
+`Slider` takes `ticks` to mark each step. Pass `aria-valuetext` when the number
+needs a unit. `Stepper` is one spin button for the keyboard, with Up, Down, Home
+and End, plus two buttons for touch and assistive technology. Label it with
+`htmlFor` or `aria-label`. Use `decrementLabel` and `incrementLabel` to translate
+the buttons, or to tell several steppers apart. A step that would pass `min` or
+`max` stops on it, even when the range isn't a whole number of steps.
 
 ### Tabs
 

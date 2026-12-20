@@ -397,6 +397,80 @@ CSS transmits the live track through the lifted surface. Native glass also
 bends the track and glyphs at the edge. The shared spring approximates lift
 timing. The browser handles native range tracking, keyboard increments
 and radio focus. Reduce Motion disables lift and positional transitions.
+[Slider and stepper](#slider-and-stepper) replaces the slider part of this section.
+
+### Slider and stepper
+
+Measured on an iPhone 17 Simulator running iOS 27.3 at the default text size.
+Launch with `-glass-controls`, and add `-rtl` for right to left. The app prints
+the time and value of each change. Read them with
+
+```sh
+xcrun simctl launch --console --terminate-running-process "$UDID" dev.ios-ui.reference -glass-controls
+```
+
+The numbers below came from a temporary XCTest target. It sent continuous touch
+paths, logged each `UITouch` timestamp and sampled the presentation layers with
+CADisplayLink. The same paths then ran in Safari against the built demo, with
+the page logging its own pointer, input and scroll events.
+
+| Stepper | Native | Safari |
+| --- | --- | --- |
+| Tap | Changes on release | Same |
+| Hold, steps 1–5 | 507, 1007, 1508, 2010, 2510ms | 502, 1002, 1502, 2002, 2502ms |
+| Steps 6–20 | About 101ms apart | 100ms apart, within 3ms |
+| From step 21 | About 51ms apart | 50ms apart, within 4ms |
+| Slide to the other half | Reverses on the same beat, and the step count carries on | Same |
+| Leave and return | No steps outside. The next one falls on the original beat | Same |
+| Release outside, or after repeating | No extra step | Same |
+| Step past a bound | 4 → 5 → 3 → 1 → 0 for 0...5 by 2 | Same |
+
+The control is 93 × 32pt, and the pressed half darkens by 20/255 at once, without a
+fade. A button dims at its bound, and loses its highlight if it's held there. The
+fills are 9% and 8% in light and dark, and 40% and 20% with Increase Contrast.
+Safari uses `plus-darker` to match the press, and measured 19/255 darker in dark mode. Other browsers use a plain overlay.
+The web control accepts touches in a 44px tall area, so tracking continues 6px
+further above and below than it does natively.
+
+| Slider | Native |
+| --- | --- |
+| Touch on the track | Ignored. A touch 24pt from the thumb's centre dragged it, and 30pt did nothing. |
+| Press | The thumb grows from 37 × 24pt to 59.9 × 38.8pt in about 115ms, then settles at 57.3 × 37.2pt by 350ms. |
+| Release | Back to size in about 200ms, dipping to 36 × 23.4pt before it settles. |
+| Start of a drag | About 10pt, more when touch samples are further apart. The thumb doesn't jump to catch up. |
+| Tracking | One track width of finger travel covers the range, so the thumb moves about 10% less than the finger. |
+| Vertical strays | Ignored once the drag starts, at least to 150pt. |
+| Past the end | The value waits until the finger returns. The thumb stretched about 1.5pt for 2.7pt and 5.4pt for 14.7pt. |
+| Release in motion | Glides on, slowing by about 1% each millisecond. Travel is about a tenth of a second at the release speed. |
+| Release after holding still | No glide. |
+| Steps | The value and thumb jump to the nearest step. A labelled slider draws 3pt ticks, 7.5pt below the track's centre. |
+| Right to left | Mirrors the track, drag and glide. The stepper puts increment on the left. |
+| Disabled | The slider fades to 50%. The stepper dims its symbols only. |
+| Reduce Motion | The thumb doesn't grow. The glide stays, but slows in about 60ms rather than 100ms. |
+
+In Safari an 80px drag held before release took Volume from 40 to 61 and stayed
+there. A 60px flick took it from 48 at release to 33 over about 360ms. A press
+that strayed 120px vertically kept its drag. A quick vertical flick that started on
+either control scrolled the page. Light and dark gave the same values.
+
+Approximations and limits:
+
+- The web ignores finger movement older than 100ms when it works out the release speed.
+  Simulated touches send nothing while still, so native could glide after a short pause.
+- The spring constants and the 16px limit of the stretch are fitted to these samples.
+- The web thumb is 36px wide, shared with Switch, and doesn't squash with speed.
+- A native stepped slider sometimes settled one step further on after a release, or one
+  step back. The web rounds the end of the glide.
+- With Increase Contrast, native keeps the slider track unchanged. The web adds an outline.
+- Browsers can't play the native haptics.
+- Native exposes one Stepper holding Decrement and Increment buttons. Safari exposes a
+  text field with the value, then the two buttons.
+- Safari kept the previous contrast setting until it was relaunched.
+
+XCTest delivers touches less evenly than a finger. None of this has been checked on a
+physical iPhone or with VoiceOver running, and display refresh wasn't measured. In Safari,
+right to left, Reduce Motion and the disabled states are covered by WebKit tests or the
+resting screenshots, not by simulator gestures.
 
 ## Floating glass and presentations
 

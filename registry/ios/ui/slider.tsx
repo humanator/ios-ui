@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, type ComponentPropsWithoutRef } from 'react'
-import { ControlLens, useControlValue } from '@/components/glass-lens'
+import { useEffect, useRef, useState, type ComponentPropsWithoutRef, type PointerEvent, type RefObject } from 'react'
+import { ControlLens, editInput, useControlValue, useHeldTouch } from '@/components/glass-lens'
 import { cn } from '@/lib/utils'
 
 type SliderProps = Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'value' | 'defaultValue' | 'min' | 'max' | 'step' | 'onChange'> & {
@@ -11,29 +11,148 @@ type SliderProps = Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'value' | 'd
   max?: number
   step?: number | 'any'
   onValueChange?: (value: number) => void
+  /** Mark each step with a dot. Needs a numeric step. */
+  ticks?: boolean
+}
+
+const THUMB = 36
+// The thumb takes touches up to 10px outside its edge and moves after 10px.
+const REACH = THUMB / 2 + 10
+const SLOP = 10
+
+// Touches move the thumb relative to where they started, as UISlider does. A
+// browser's own range centres the thumb on the finger and stops on release.
+function useThumbDrag(root: RefObject<HTMLElement | null>, min: number, max: number, disabled: boolean) {
+  const [pressed, setPressed] = useState(false)
+  const [gliding, setGliding] = useState(false)
+  const [pull, setPull] = useState(0)
+  const frame = useRef(0)
+  const drag = useRef<{
+    id: number; x: number; y: number; rtl: boolean; width: number
+    origin?: number; from: number; samples: { x: number; t: number }[]
+  } | null>(null)
+  const input = () => root.current!.querySelector('input')!
+  const scale = (width: number) => (max - min) / width
+  const clamp = (value: number) => Math.min(max, Math.max(min, value))
+
+  function stop() {
+    cancelAnimationFrame(frame.current)
+    drag.current = null
+    setPressed(false)
+    setGliding(false)
+    setPull(0)
+  }
+  useEffect(() => { if (disabled) stop() }, [disabled])
+  useEffect(() => () => cancelAnimationFrame(frame.current), [])
+
+  function finish() {
+    stop()
+    input().dispatchEvent(new Event('change', { bubbles: true }))
+  }
+  // A release carries on at the finger's speed, slowing by 1% each millisecond.
+  // Reduce Motion shortens the glide but keeps it.
+  function glide(from: number, speed: number, width: number) {
+    const tau = matchMedia('(prefers-reduced-motion: reduce)').matches ? 60 : 100
+    const started = performance.now()
+    setGliding(true)
+    function tick(now: number) {
+      const left = speed * tau * Math.exp(-Math.max(0, now - started) / tau)
+      const value = from + speed * tau - left
+      const done = Math.abs(left) < scale(width) / 2 || value <= min || value >= max
+      editInput(input(), clamp(done ? from + speed * tau : value))
+      if (done) finish()
+      else frame.current = requestAnimationFrame(tick)
+    }
+    frame.current = requestAnimationFrame(tick)
+  }
+
+  const position = (event: PointerEvent, at: NonNullable<typeof drag.current>) =>
+    at.from + (event.clientX - at.origin!) * (at.rtl ? -1 : 1) * scale(at.width)
+
+  return { pressed, setPressed, gliding, pull, stop, handlers: {
+    onPointerDown(event: PointerEvent<HTMLElement>) {
+      // With a mouse the input lies on top and keeps the browser's behaviour.
+      if (event.target !== event.currentTarget || !event.isPrimary || event.button || disabled || max <= min) return
+      const box = event.currentTarget.getBoundingClientRect()
+      const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+      const from = input().valueAsNumber
+      const inset = THUMB / 2 + (from - min) / (max - min) * (box.width - THUMB)
+      if (Math.abs(event.clientX - (rtl ? box.right - inset : box.left + inset)) > REACH) return
+      stop()
+      setPressed(true)
+      if (event.isTrusted) event.currentTarget.setPointerCapture(event.pointerId)
+      drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, rtl, width: box.width, from, samples: [] }
+    },
+    onPointerMove(event: PointerEvent<HTMLElement>) {
+      const at = drag.current
+      if (!at || at.id !== event.pointerId) return
+      if (at.origin === undefined) {
+        if (Math.hypot(event.clientX - at.x, event.clientY - at.y) < SLOP) return
+        at.origin = event.clientX
+      }
+      at.samples = [...at.samples.filter(sample => event.timeStamp - sample.t <= 100), { x: event.clientX, t: event.timeStamp }]
+      const value = position(event, at)
+      const past = (value - clamp(value)) / scale(at.width)
+      // UIKit's rubber band. It approaches 16px however far the finger goes.
+      setPull(Math.sign(past) * 16 * (1 - 1 / (Math.abs(past) * 0.55 / 16 + 1)))
+      editInput(input(), clamp(value))
+    },
+    onPointerUp(event: PointerEvent<HTMLElement>) {
+      const at = drag.current
+      if (!at || at.id !== event.pointerId) return
+      if (at.origin === undefined) return stop()
+      const value = clamp(position(event, at))
+      const recent = at.samples.filter(sample => event.timeStamp - sample.t <= 100)
+      const [first, last] = [recent[0], recent[recent.length - 1]]
+      const speed = last && last.t > first.t
+        ? (last.x - first.x) / (last.t - first.t) * (at.rtl ? -1 : 1) * scale(at.width) : 0
+      stop()
+      if (speed) glide(value, speed, at.width)
+      else finish()
+    },
+    onPointerCancel(event: PointerEvent<HTMLElement>) {
+      if (drag.current?.id === event.pointerId) stop()
+    },
+    onLostPointerCapture(event: PointerEvent<HTMLElement>) {
+      if (drag.current?.id === event.pointerId) stop()
+    },
+  } }
 }
 
 export function Slider({ min = 0, max = 100, step = 1, value, defaultValue = (min + max) / 2,
-  onValueChange, className, disabled, dir, ...props }: SliderProps) {
+  onValueChange, className, disabled = false, ticks = false, dir, ...props }: SliderProps) {
   const { root, current, update } = useControlValue(value, defaultValue, onValueChange)
-  const [pressed, setPressed] = useState(false)
+  const { pressed, setPressed, gliding, pull, stop, handlers } = useThumbDrag(root, min, max, disabled)
+  useHeldTouch(root)
   const bounded = Math.min(max, Math.max(min, current))
+  const steps = step === 'any' || step <= 0 || max <= min ? 0 : Math.floor((max - min) / step + 1e-9)
   const snapped = step === 'any' || step <= 0 ? bounded :
-    min + Math.min(Math.round((bounded - min) / step), Math.floor((max - min) / step + 1e-9)) * step
+    min + Math.min(Math.round((bounded - min) / step), steps) * step
   const fraction = max > min ? (snapped - min) / (max - min) : 0
-  const offset = `calc(${100 * fraction}% - ${36 * fraction}px)`
+  const offset = `calc(${100 * fraction}% - ${THUMB * fraction - pull}px)`
   return (
-    <span ref={root} dir={dir} data-slot="slider" className={cn('relative inline-flex h-11 w-full items-center align-middle select-none [-webkit-touch-callout:none]', disabled && 'opacity-50', className)}>
+    <span ref={root} dir={dir} data-slot="slider" {...handlers}
+      className={cn('relative inline-flex h-11 w-full touch-pan-y items-center align-middle select-none [-webkit-touch-callout:none]', disabled && 'opacity-50', className)}>
       <input {...props} type="range" min={min} max={max} step={step} value={snapped} disabled={disabled}
         onChange={event => update(event.target.valueAsNumber)}
+        onKeyDown={event => { stop(); props.onKeyDown?.(event) }}
         onPointerDown={event => { if (event.isPrimary && !event.button) setPressed(true) }}
         onPointerUp={() => setPressed(false)} onLostPointerCapture={() => setPressed(false)}
         onPointerCancel={() => setPressed(false)} onBlur={() => setPressed(false)}
-        className="peer absolute inset-0 z-10 m-0 select-none size-full cursor-pointer touch-pan-y appearance-none opacity-0 disabled:cursor-not-allowed [&::-webkit-slider-thumb]:h-11 [&::-webkit-slider-thumb]:w-9 [&::-webkit-slider-thumb]:appearance-none [&::-moz-range-thumb]:w-9" />
+        className="peer absolute inset-0 z-10 m-0 select-none size-full cursor-pointer touch-pan-y appearance-none opacity-0 touch:pointer-events-none disabled:cursor-not-allowed [&::-webkit-slider-thumb]:h-11 [&::-webkit-slider-thumb]:w-9 [&::-webkit-slider-thumb]:appearance-none [&::-moz-range-thumb]:w-9" />
       <span aria-hidden className="pointer-events-none h-1.5 w-full rounded-full bg-black/10 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-4 dark:bg-white/10 contrast-more:outline">
-        <span className="block h-full rounded-full bg-primary" style={{ width: `calc(${offset} + 18px)` }} />
+        <span className="block h-full rounded-full bg-primary" style={{ width: `calc(${100 * fraction}% - ${THUMB * fraction}px + 18px)` }} />
       </span>
-      <ControlLens raised={pressed && !disabled} offset={offset} />
+      {ticks && steps > 0 && (
+        <span aria-hidden data-slot="slider-ticks" className="pointer-events-none absolute inset-x-[18px] top-[calc(50%+6px)] h-[3px]">
+          {Array.from({ length: steps + 1 }, (_, i) => (
+            <span key={i} className="absolute -ms-[1.5px] size-[3px] rounded-full bg-[rgb(60_60_67/30%)] dark:bg-[rgb(235_235_245/30%)]"
+              style={{ insetInlineStart: `${100 * i * Number(step) / (max - min)}%` }} />
+          ))}
+        </span>
+      )}
+      <ControlLens raised={pressed && !disabled} tracking={pressed || gliding} offset={offset}
+        response={pressed ? [18.5, 27] : [9.5, 10]} />
     </span>
   )
 }

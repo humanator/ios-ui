@@ -433,13 +433,28 @@
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",
-      "description": "Native range input with a raised glass thumb.",
+      "description": "Native range input with a raised glass thumb that follows and outlasts a drag.",
       "registryDependencies": [
         "@ios/glass-lens"
       ],
       "files": [
         {
           "path": "registry/ios/ui/slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Decrement and increment buttons that repeat, and speed up, while held.",
+      "registryDependencies": [
+        "@ios/glass-lens"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/stepper.tsx",
           "type": "registry:ui"
         }
       ]
