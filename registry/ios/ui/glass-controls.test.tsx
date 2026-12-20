@@ -132,3 +132,41 @@ it('lets assistive technology click the buttons and leaves controlled values alo
   expect(change.mock.calls).toEqual([[3], [3]])
   expect((screen.getByRole('spinbutton') as HTMLInputElement).value).toBe('2')
 })
+
+it('leaves touch scrolling alone when controls become disabled', () => {
+  const controls = (disabled: boolean) => <><Slider disabled={disabled} /><Stepper disabled={disabled} /></>
+  const { rerender } = render(controls(false))
+  for (const disabled of [false, true, false]) {
+    rerender(controls(disabled))
+    for (const role of ['slider', 'spinbutton']) {
+      const root = screen.getByRole(role).parentElement!
+      fireEvent.touchStart(root, { touches: [{ clientX: 0, clientY: 0 }] })
+      expect(fireEvent.touchMove(root, { touches: [{ clientX: 0, clientY: 2 }] })).toBe(disabled)
+    }
+  }
+})
+
+it('commits the release coordinate when there are too few samples to glide', () => {
+  render(<Slider />)
+  const input = screen.getByRole('slider') as HTMLInputElement
+  const root = input.parentElement!
+  vi.spyOn(root, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 44))
+  const commits: string[] = []
+  input.addEventListener('change', () => commits.push(input.value))
+  fireEvent.pointerDown(root, { ...finger, clientX: 50 })
+  fireEvent.pointerMove(root, { ...finger, clientX: 61 })
+  fireEvent.pointerUp(root, { ...finger, clientX: 71 })
+  expect(commits).toEqual(['60'])
+})
+
+it('accepts click-only activations immediately after a pointer step', () => {
+  const change = vi.fn()
+  render(<Stepper aria-label="Copies" onValueChange={change} />)
+  const plus = screen.getByLabelText('Copies, Increment')
+  fireEvent.pointerDown(plus, finger)
+  fireEvent.pointerUp(plus, finger)
+  fireEvent.click(plus, { detail: 1 })
+  fireEvent.click(plus, { detail: 0 })
+  fireEvent.click(screen.getByLabelText('Copies, Decrement'), { detail: 0 })
+  expect(change.mock.calls.flat()).toEqual([1, 2, 1])
+})

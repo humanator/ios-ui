@@ -34,7 +34,7 @@ export function Stepper({ min = 0, max = 100, step = 1, value, defaultValue = mi
   const [pressed, setPressed] = useState<Direction | null>(null)
   const hold = useRef<{ id: number; side: Direction | null; steps: number; due: number; timer: number } | null>(null)
   const released = useRef(-Infinity)
-  useHeldTouch(root)
+  useHeldTouch(root, disabled)
 
   // Timers outlive the render that started them, so read the live input.
   function change(next: (value: number) => number) {
@@ -127,7 +127,7 @@ export function Stepper({ min = 0, max = 100, step = 1, value, defaultValue = mi
               aria-label={props['aria-label'] ? `${props['aria-label']}, ${label}` : label}
               onClick={event => {
                 // Pointers have already stepped. VoiceOver and Switch Control only click.
-                if (event.timeStamp - released.current > 700) move.current(direction)
+                if (event.detail === 0 || event.timeStamp - released.current > 700) move.current(direction)
               }}
               className={cn('relative grid h-full flex-1 cursor-default place-items-center outline-none', spent && 'text-(--quiet)',
                 pressed === direction && !spent && 'before:absolute before:inset-0 before:bg-black/8 before:[mix-blend-mode:plus-darker] dark:not-supports-[mix-blend-mode:plus-darker]:before:bg-black/45')}>

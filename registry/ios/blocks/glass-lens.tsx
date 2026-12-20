@@ -164,8 +164,9 @@ export function editInput(input: HTMLInputElement, value: number) {
 // A quick vertical flick scrolls the page. Any other touch belongs to the
 // control until it lifts, as it does inside UIScrollView. Safari lets a page
 // refuse scrolling only from the first touchmove, so claim small ones too.
-export function useHeldTouch(root: RefObject<HTMLElement | null>) {
+export function useHeldTouch(root: RefObject<HTMLElement | null>, disabled = false) {
   useEffect(() => {
+    if (disabled) return
     const node = root.current
     let start = { x: 0, y: 0, t: 0 }, scrolls: boolean | undefined
     function down(event: TouchEvent) {
@@ -185,5 +186,5 @@ export function useHeldTouch(root: RefObject<HTMLElement | null>) {
       node?.removeEventListener('touchstart', down)
       node?.removeEventListener('touchmove', move)
     }
-  }, [root])
+  }, [root, disabled])
 }

@@ -108,7 +108,10 @@ function useThumbDrag(root: RefObject<HTMLElement | null>, min: number, max: num
         ? (last.x - first.x) / (last.t - first.t) * (at.rtl ? -1 : 1) * scale(at.width) : 0
       stop()
       if (speed) glide(value, speed, at.width)
-      else finish()
+      else {
+        editInput(input(), value)
+        finish()
+      }
     },
     onPointerCancel(event: PointerEvent<HTMLElement>) {
       if (drag.current?.id === event.pointerId) stop()
@@ -123,7 +126,7 @@ export function Slider({ min = 0, max = 100, step = 1, value, defaultValue = (mi
   onValueChange, className, disabled = false, ticks = false, dir, ...props }: SliderProps) {
   const { root, current, update } = useControlValue(value, defaultValue, onValueChange)
   const { pressed, setPressed, gliding, pull, stop, handlers } = useThumbDrag(root, min, max, disabled)
-  useHeldTouch(root)
+  useHeldTouch(root, disabled)
   const bounded = Math.min(max, Math.max(min, current))
   const steps = step === 'any' || step <= 0 || max <= min ? 0 : Math.floor((max - min) / step + 1e-9)
   const snapped = step === 'any' || step <= 0 ? bounded :
