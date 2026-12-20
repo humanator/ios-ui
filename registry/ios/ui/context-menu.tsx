@@ -322,7 +322,7 @@ export function ContextMenu({
 
   // A second touch can also slide between actions before it lets go.
   const slideDown = (e: PointerEvent) => {
-    if (e.pointerType === 'mouse' || !e.isPrimary) return
+    if (e.pointerType === 'mouse' || slide.current) return
     slide.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }
     setTracked(actionAt(e))
   }
@@ -493,7 +493,7 @@ export function ContextMenu({
                   'transition-[scale,opacity,translate] duration-350 ease-menu data-ending-style:scale-20 data-ending-style:opacity-0 data-starting-style:scale-20 data-starting-style:opacity-0',
                   // iOS slides and fades the menu instead of growing it.
                   'motion-reduce:transition-[opacity,translate] motion-reduce:duration-450 motion-reduce:ease-menu-fade motion-reduce:data-ending-style:translate-y-(--slide) motion-reduce:data-ending-style:scale-100 motion-reduce:data-starting-style:translate-y-(--slide) motion-reduce:data-starting-style:scale-100',
-                  'desktop:min-w-40 desktop:rounded-xl desktop:bg-popover desktop:p-1 desktop:shadow-md desktop:ring-1 desktop:ring-foreground/10 desktop:duration-100 desktop:data-ending-style:scale-95 desktop:data-starting-style:scale-95'
+                  'desktop:max-h-(--available-height) desktop:overflow-y-auto desktop:min-w-40 desktop:rounded-xl desktop:bg-popover desktop:p-1 desktop:shadow-md desktop:ring-1 desktop:ring-foreground/10 desktop:duration-100 desktop:data-ending-style:scale-95 desktop:data-starting-style:scale-95'
                 )}
               >
                 <GlassSurface shape="alert" source={glassSource} />

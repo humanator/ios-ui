@@ -69,7 +69,7 @@ export function SwipeRow({ lead, trail, children }: { lead?: SwipeAction; trail?
     if (!d.swiping) {
       const across = Math.abs(e.clientX - d.x)
       const along = Math.abs(e.clientY - d.y)
-      if (Math.max(across, along) < DECIDES) return
+      if (Math.max(across, along) <= DECIDES) return
       if (along >= across) {
         drag.current = null
         return

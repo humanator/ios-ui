@@ -109,6 +109,30 @@ test.describe('with a finger', () => {
     await expect(status(page)).toHaveText('Taps 0, last action none')
   })
 
+  test('a second finger can slide while the first is still down', async ({ page }) => {
+    const first = await hold(row(page), 900)
+    await settled(page)
+    const second = await hold(item(page, 'Copy'), 0, { secondary: true })
+    const box = (await item(page, 'Share').boundingBox())!
+    const dy = box.y + box.height / 2 - second.at.y
+    await second.move(0, dy)
+    await expect(item(page, 'Share')).toHaveAttribute('data-tracked')
+    await second.release(0, dy)
+    await first.release()
+    await expect(status(page)).toHaveText('Taps 0, last action share Harbour ferry')
+  })
+
+  test('exactly 10px keeps the hold without starting a swipe', async ({ page }) => {
+    const charger = page.getByTestId('packing-list').getByRole('listitem').filter({ hasText: 'Charger' })
+    await charger.scrollIntoViewIfNeeded()
+    await nextFrame(page)
+    const finger = await hold(charger, 50, { x: 200 })
+    await finger.move(-10, 0)
+    await expect(page.getByRole('menu')).toBeVisible()
+    await expect(charger.locator('[data-swiped]')).toHaveCount(0)
+    await finger.release(-10, 0)
+  })
+
   test('the holding finger slides onto an action and runs it on release', async ({ page }) => {
     const finger = await hold(row(page), 900)
     await settled(page)
@@ -318,4 +342,17 @@ test('a right-click opens the menu at the pointer, and a left-click outside clos
   }
   await item(page, 'Share').click()
   await expect(status(page)).toHaveText('Taps 0, last action share Harbour ferry')
+})
+
+test('a compact menu scrolls in a short desktop viewport', async ({ page, isMobile }) => {
+  test.skip(isMobile)
+  await row(page).click({ button: 'right' })
+  const menu = page.getByRole('menu')
+  await expect(menu).toBeVisible()
+  await settled(page)
+  await page.setViewportSize({ width: 900, height: 110 })
+  await expect.poll(() => menu.evaluate((el) => el.clientHeight < el.scrollHeight)).toBe(true)
+  await item(page, 'Delete').scrollIntoViewIfNeeded()
+  await expect(item(page, 'Delete')).toBeInViewport()
+  expect(await menu.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
 })
