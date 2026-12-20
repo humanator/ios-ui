@@ -1,5 +1,6 @@
 "use client"
 
+import { GlassSurface } from "@/components/glass-surface"
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
@@ -44,9 +45,11 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  glassSource,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
+  glassSource?: string | false
 }) {
   return (
     <DialogPortal>
@@ -60,6 +63,7 @@ function DialogContent({
         )}
         {...props}
       >
+        <GlassSurface shape="alert" source={glassSource} />
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close

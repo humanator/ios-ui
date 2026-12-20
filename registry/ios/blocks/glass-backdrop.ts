@@ -17,7 +17,10 @@ export function createGlassBackdrop(root: HTMLElement, invalidate: () => void) {
   }
   const resize = new ResizeObserver(layoutChanged)
   resize.observe(root)
-  const changes = new MutationObserver(layoutChanged)
+  const changes = new MutationObserver(records => {
+    // Rendering a nested floating control must not invalidate its own source.
+    if (records.some(({ target }) => !(target instanceof Element && target.matches('[data-slot="glass-surface"]')))) layoutChanged()
+  })
   changes.observe(root, { subtree: true, childList: true, characterData: true, attributes: true })
   root.addEventListener('glasschange', layoutChanged)
   document.fonts.addEventListener('loadingdone', layoutChanged)
@@ -125,6 +128,7 @@ export function createGlassBackdrop(root: HTMLElement, invalidate: () => void) {
   return {
     paint: (box: DOMRect) => paint(box, ctx),
     dispose() {
+      canvas.width = canvas.height = 0
       changes.disconnect()
       resize.disconnect()
       root.removeEventListener('glasschange', layoutChanged)

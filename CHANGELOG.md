@@ -4,6 +4,11 @@ Versions cover the registry and demo together. During 0.x development, minor
 releases introduce features or breaking changes and patch releases contain fixes.
 Each release uses a matching package version and annotated Git tag.
 
+## Unreleased
+
+- Added a circular FloatingButton and shared refractive edges for touch
+  alerts and form sheets. Try all three in the floating buttons demo under Forms.
+
 ## 0.4.0
 
 - Added Switch, Slider and SegmentedControl with native inputs, shared glass

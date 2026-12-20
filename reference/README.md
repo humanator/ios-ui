@@ -397,3 +397,27 @@ CSS transmits the live track through the lifted surface. Native glass also
 bends the track and glyphs at the edge. The shared spring approximates lift
 timing. The browser handles native range tracking, keyboard increments
 and radio focus. Reduce Motion disables lift and positional transitions.
+
+## Floating glass and presentations
+
+Run `reference/run.sh <UDID> -glass-surfaces` and open `/ios-ui/glass/` in
+Safari on the same simulator. Use the palette for 32-point stripes. Scroll
+across a stripe boundary, hold a button, release outside, present each
+overlay, drag the sheet partway down, then focus Name. Repeat in dark mode.
+
+On the iPhone 17 simulator with iOS 27.3, the SwiftUI glass circle measured
+about 58 points at rest and 74 pressed. Safari matched those diameters with
+a 1.27 scale. A narrow band bent the stripe boundary around the circle.
+The web approximation uses an 8-point band for buttons and 10 points for
+presentations, with 34-point alert and sheet top corners and 58-point
+sheet bottom corners. The grabber and labels sit above that band. Checked
+light and dark with default accessibility settings. A short drag returned
+the sheet to rest and opening the software keyboard raised it.
+
+Safari cannot read the native compositor backdrop. The sampled HTML edge
+can differ over media, shadows and text, particularly during fast movement.
+System Reduce Transparency only takes effect if the browser reports it.
+WebKit automation covers increased contrast, reduced motion, viewport
+resizing and missing WebGL. On Forms, alternating five alerts and five
+sheets created ten detached renderer contexts and deleted ten programs
+on dismissal. These counts measure cleanup, not device GPU memory or FPS.

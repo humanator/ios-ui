@@ -20,6 +20,47 @@
       }
     },
     {
+      "name": "glass-surface",
+      "type": "registry:lib",
+      "title": "Glass surface",
+      "description": "Shared edge refraction for buttons and presentations.",
+      "registryDependencies": [
+        "@ios/theme"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/blocks/glass-backdrop.ts",
+          "type": "registry:component",
+          "target": "components/glass-backdrop.ts"
+        },
+        {
+          "path": "registry/ios/blocks/glass-program.ts",
+          "type": "registry:component",
+          "target": "components/glass-program.ts"
+        },
+        {
+          "path": "registry/ios/blocks/glass-surface.tsx",
+          "type": "registry:component",
+          "target": "components/glass-surface.tsx"
+        }
+      ]
+    },
+    {
+      "name": "floating-button",
+      "type": "registry:ui",
+      "title": "Floating button",
+      "description": "Circular glass action with a labelled native button.",
+      "registryDependencies": [
+        "@ios/glass-surface"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/floating-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
@@ -122,7 +163,8 @@
       ],
       "registryDependencies": [
         "@ios/theme",
-        "@ios/button"
+        "@ios/button",
+        "@ios/glass-surface"
       ],
       "files": [
         {
@@ -281,7 +323,8 @@
         "@ios/theme",
         "@ios/button",
         "@ios/dialog",
-        "@ios/use-fine-pointer"
+        "@ios/use-fine-pointer",
+        "@ios/glass-surface"
       ],
       "files": [
         {
@@ -426,7 +469,8 @@
       ],
       "registryDependencies": [
         "@ios/theme",
-        "@ios/glass-lens"
+        "@ios/glass-lens",
+        "@ios/glass-surface"
       ],
       "files": [
         {
@@ -438,11 +482,6 @@
           "path": "registry/ios/blocks/tab-glass.ts",
           "type": "registry:component",
           "target": "components/tab-glass.ts"
-        },
-        {
-          "path": "registry/ios/blocks/glass-backdrop.ts",
-          "type": "registry:component",
-          "target": "components/glass-backdrop.ts"
         },
         {
           "path": "registry/ios/blocks/tab-lens.ts",

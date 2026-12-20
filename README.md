@@ -100,6 +100,8 @@ If the light `--tint-text` differs from `--tint`, set it again in the dark block
 | `theme` | Apple's system colours, type and variants, in `app/ios.css` |
 | `button`, `badge`, `card`, `checkbox`, `collapsible`, `dialog`, `input`, `label`, `separator`, `sonner`, `textarea`, `native-select` | The base UI pieces, restyled |
 | `switch`, `slider`, `segmented-control` | Native form inputs with a shared glass thumb or selection |
+| `floating-button` | Circular glass action with an accessible name |
+| `glass-surface` | Shared refractive edge for buttons, alerts and sheets |
 | `glass-lens` | Shared spring, lens lighting and horizontal tracking |
 | `field` | Form field layout |
 | `grouped-list` | Inset grouped list |
@@ -117,7 +119,7 @@ Install everything:
 npx shadcn add --yes @ios/theme @ios/button @ios/badge @ios/card @ios/checkbox @ios/collapsible \
   @ios/dialog @ios/field @ios/input @ios/label @ios/separator @ios/sonner @ios/textarea \
   @ios/native-select @ios/grouped-list @ios/form-sheet @ios/swipe-row @ios/swipe \
-  @ios/glass-lens @ios/switch @ios/slider @ios/segmented-control \
+  @ios/floating-button @ios/glass-surface @ios/glass-lens @ios/switch @ios/slider @ios/segmented-control \
   @ios/use-fine-pointer @ios/app-header @ios/tab-bar @ios/page-shell
 ```
 
@@ -178,6 +180,32 @@ export default function Page() {
 Mount the shell once in a shared layout and pass the current path from
 `usePathname()`. This keeps the selection pill and canvas mounted while
 Next.js swaps pages. Use a route group if login pages should omit the tabs.
+
+#### Floating buttons, sheets and alerts
+
+Try `/ios-ui/glass/` from Forms. Scroll the list, change the background with
+the palette, then use the trash and plus buttons to open an alert and a sheet.
+
+```tsx
+<main id="stops">{children}</main>
+<FloatingButton className="fixed end-5 bottom-8" aria-label="Add stop"
+  glassSource="stops" onClick={() => setOpen(true)}>
+  <PlusIcon />
+</FloatingButton>
+```
+
+Import `FloatingButton` from `@/components/ui/floating-button`. Supply an
+icon and a descriptive `aria-label`. The native button defaults to
+`type="button"` and accepts standard button props, including `disabled`.
+
+`FloatingButton`, `DialogContent` and `FormSheet` sample the first mounted
+`main` by default. Pass the ID of a mounted HTML container as `glassSource`
+to narrow the source, or pass `false` to keep CSS alone. The same HTML
+limitations and `glasschange` event described below apply. Desktop dialogs
+retain their opaque styling. Visible surfaces share one WebGL 2 renderer.
+Missing WebGL or an unavailable source leaves the CSS material intact.
+Increased contrast and reported reduced transparency use solid backgrounds.
+Reduce Motion suppresses button enlargement.
 
 #### Tab bar glass
 

@@ -5,7 +5,9 @@ import UIKit
 struct Reference: App {
     var body: some Scene {
         WindowGroup {
-            if CommandLine.arguments.contains("-glass-controls") {
+            if CommandLine.arguments.contains("-glass-surfaces") {
+                GlassSurfacesReference()
+            } else if CommandLine.arguments.contains("-glass-controls") {
                 GlassControlsReference()
             } else if CommandLine.arguments.contains("-controls") {
                 ButtonReference()
@@ -235,5 +237,40 @@ struct GlassControlsReference: View {
             }.pickerStyle(.segmented)
         }
         .padding(20)
+    }
+}
+
+struct GlassSurfacesReference: View {
+    @State private var sheet = false
+    @State private var alert = false
+    @State private var stripes = true
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                ForEach(0..<80) { row in
+                    Text("Stop \(row + 1)")
+                        .frame(maxWidth: .infinity, minHeight: 32)
+                        .background(stripes ? (row.isMultiple(of: 2) ? Color.blue : .orange) : Color(.systemBackground))
+                }
+            }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            VStack(spacing: 12) {
+                Button { stripes.toggle() } label: { Image(systemName: "circle.lefthalf.filled").frame(width: 44, height: 44) }
+                Button { alert = true } label: { Image(systemName: "trash").frame(width: 44, height: 44) }
+                Button { sheet = true } label: { Image(systemName: "plus").frame(width: 44, height: 44) }
+            }
+            .buttonStyle(.glass).buttonBorderShape(.circle).padding(20)
+        }
+        .alert("Delete this stop?", isPresented: $alert) {
+            Button("Keep it", role: .cancel) {}
+            Button("Delete", role: .destructive) {}
+        }
+        .sheet(isPresented: $sheet) {
+            NavigationStack {
+                Form { Text("Harbour ferry") }.navigationTitle("New stop")
+            }.presentationDetents([.height(320)]).presentationDragIndicator(.visible)
+        }
     }
 }

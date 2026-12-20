@@ -123,6 +123,9 @@ export default function FormsPage() {
           </div>
         </div>
       </Example>
+      <Example title="Glass surfaces" items="floating-button glass-surface">
+        <a className="py-3 underline" href="../glass/">Try floating buttons, sheets and alerts</a>
+      </Example>
     </DemoPage>
   )
 }

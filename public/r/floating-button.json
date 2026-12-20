@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "floating-button",
+  "title": "Floating button",
+  "description": "Circular glass action with a labelled native button.",
+  "registryDependencies": [
+    "@ios/glass-surface"
+  ],
+  "files": [
+    {
+      "path": "registry/ios/ui/floating-button.tsx",
+      "content": "'use client'\n\nimport type { ComponentProps } from 'react'\nimport { GlassSurface } from '@/components/glass-surface'\nimport { cn } from '@/lib/utils'\n\ntype FloatingButtonProps = ComponentProps<'button'> & {\n  'aria-label': string\n  glassSource?: string | false\n}\n\n/** Place above a main element or pass the id of the HTML behind the button. */\nexport function FloatingButton({ glassSource, children, className, type = 'button', ...props }: FloatingButtonProps) {\n  return (\n    <button {...props} type={type} data-slot=\"floating-button\" data-glass-ignore=\"\"\n      className={cn('relative isolate inline-grid size-[58px] min-h-11 min-w-11 shrink-0 touch-manipulation [-webkit-touch-callout:none] enabled:active:[&_svg]:opacity-70 select-none place-items-center rounded-full glass [--glass:rgb(255_255_255/68%)] dark:[--glass:rgb(25_25_28/72%)] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-[scale,box-shadow] duration-200 ease-sheet enabled:active:scale-[1.27] enabled:active:duration-100 motion-reduce:transition-none motion-reduce:enabled:active:scale-100 contrast-more:border-2 [&_svg]:size-[22px]', className)}>\n      <GlassSurface shape=\"button\" source={props.disabled ? false : glassSource} />\n      <span aria-hidden className=\"pointer-events-none inline-grid place-items-center\">{children}</span>\n    </button>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}
