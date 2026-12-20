@@ -6,6 +6,9 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Release checks now reject duplicate Unreleased headings. Both dry runs and
+  real releases validate the proposed changelog entry before writing files.
+
 - Added a circular FloatingButton and shared refractive edges for touch
   alerts and form sheets. Try all three in the floating buttons demo under Forms.
 
