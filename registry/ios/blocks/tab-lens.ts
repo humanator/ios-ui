@@ -19,6 +19,13 @@ export function rubberBand(x: number, left: number, right: number) {
 
 export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  // Sample the untransformed link boxes once. Only their contents move.
+  let items: { content: HTMLElement; center: number; zoom: number }[] = []
+  let radius = 0
+  function clearZoom() {
+    for (const { content } of items) content.style.removeProperty('transform')
+    items = []
+  }
   let frame = 0, last = 0, origin = 0, anchor = 0, down = 0
   let x = 0, velocity = 0, target = 0, lift = 0, liftVelocity = 0
   let previous = 0, time = 0, speed = 0, stretch = 0
@@ -28,6 +35,7 @@ export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
     cancelAnimationFrame(frame)
     frame = 0
     phase = 'idle'
+    clearZoom()
     lens.hidden = true
     lens.style.removeProperty('--lift')
     lift = liftVelocity = velocity = stretch = speed = 0
@@ -53,9 +61,17 @@ export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
       hide()
       return
     }
-    lens.style.transform = `translateX(${x - origin}px) translateX(-50%) scale(${1 + lift * (0.19 + stretch * 0.26)}, ${1 + lift * (0.33 - stretch * 0.18)})`
+    const widthScale = 1 + lift * (0.19 + stretch * 0.26)
+    lens.style.transform = `translateX(${x - origin}px) translateX(-50%) scale(${widthScale}, ${1 + lift * (0.33 - stretch * 0.18)})`
     lens.style.setProperty('--lift', String(Math.min(1, lift)))
     lens.hidden = false
+    const reach = radius * widthScale
+    for (const { content, center, zoom } of items) {
+      const distance = Math.min(1, Math.abs(center - x) / reach)
+      const influence = 1 - distance * distance * (3 - 2 * distance)
+      const scale = 1 + zoom * influence * lift
+      content.style.transform = scale > 1.001 ? `scale(${scale.toFixed(3)})` : ''
+    }
     if (Math.abs(x - target) > 0.02 || Math.abs(velocity) > 0.5 ||
         Math.abs(lift - Number(held)) > 0.001 || stretch > 0.001 || !held) {
       frame = requestAnimationFrame(tick)
@@ -73,6 +89,16 @@ export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
     if (!pill || reduced.matches) return
     const rect = pill.getBoundingClientRect()
     if (!rect.width) return
+    clearZoom()
+    radius = rect.width / 2
+    if (!nav.querySelector<HTMLCanvasElement>('[data-slot=tab-glass]')?.hidden) {
+      items = Array.from(nav.querySelectorAll<HTMLElement>('[data-slot=tab-content]'), content => {
+        const link = content.parentElement!.getBoundingClientRect()
+        // Leave room for the enlarged text and neighbouring labels.
+        const zoom = Math.max(0, Math.min(0.18, (link.width - 14) / content.offsetWidth - 1, 57 / content.offsetHeight - 1))
+        return { content, center: link.left + link.width / 2, zoom }
+      })
+    }
     origin = lens.parentElement!.getBoundingClientRect().left
     if (phase === 'idle') x = rect.left + rect.width / 2
     const regrab = phase === 'settle' && Math.abs(clientX - x) < rect.width / 2

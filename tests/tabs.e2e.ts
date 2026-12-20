@@ -366,3 +366,36 @@ test('a normal one-tab drag visibly deforms the already lifted lens and relaxes 
   expect(result.squeeze).toBeGreaterThan(3)
   expect(Math.abs(result.drift)).toBeLessThan(1)
 })
+
+test('the lens magnifies live tab content while link geometry and accessible names stay fixed', async ({ page, isMobile }) => {
+  test.skip(!isMobile)
+  await page.goto('./theme/')
+  const nav = page.locator('[data-slot=tab-bar]')
+  await expect(nav.locator('canvas')).toBeVisible()
+  const theme = nav.getByRole('link', { name: 'Theme' })
+  const forms = nav.getByRole('link', { name: 'Forms' })
+  const box = (await theme.boundingBox())!
+  const content = theme.locator('[data-slot=tab-content]')
+  const original = (await content.boundingBox())!
+  const send = (type: string, x: number) => nav.dispatchEvent(type, {
+    pointerId: 21, pointerType: 'touch', isPrimary: true, clientX: x, clientY: box.y + 25,
+  })
+  await send('pointerdown', box.x + box.width / 2)
+  await expect.poll(async () => (await content.boundingBox())!.height).toBeGreaterThan(original.height * 1.12)
+  expect(await theme.boundingBox()).toEqual(box)
+  await expect(nav.getByRole('link')).toHaveCount(4)
+  const next = (await forms.boundingBox())!
+  await send('pointermove', next.x + next.width / 2)
+  await expect.poll(async () => (await forms.locator('svg').boundingBox())!.height).toBeGreaterThan(27)
+  await expect(content).toHaveCSS('transform', 'none')
+  await expect(theme).toHaveAttribute('aria-current', 'page')
+  await send('pointercancel', next.x)
+  await expect(nav.locator('[data-slot=tab-lens]')).toBeHidden()
+  await expect(content).toHaveCSS('transform', 'none')
+  await page.emulateMedia({ contrast: 'more' })
+  await expect(nav.locator('canvas')).toBeHidden()
+  await send('pointerdown', box.x + box.width / 2)
+  await expect(nav.locator('[data-slot=tab-lens]')).toBeVisible()
+  await expect(content).toHaveCSS('transform', 'none')
+  await send('pointercancel', box.x)
+})

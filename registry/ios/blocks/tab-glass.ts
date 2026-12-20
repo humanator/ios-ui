@@ -37,11 +37,27 @@ void main() {
   vec2 light = vec2(-0.45, -0.89);
   float glint = pow(abs(dot(n, light)), 4.0) * exp(-max(d, 0.0) * 1.5);
   float shine = glint * 0.38 + lip * max(0.0, dot(pn, light)) * (0.10 + lift * 0.28);
-  // Premultiplied white reflections over Safari's live backdrop blur.
-  color = vec4(shine);
+  // Model the curved bevel separately from the moving lens. Keep a
+  // transparent centre so the browser can composite its live backdrop.
+  float shade = 0.0;
+  if (!reduced && lift > 0.0) {
+    float facing = dot(pn, light);
+    float bevel = exp(-abs(dp - 1.0) * 0.85);
+    float edge = exp(-abs(d - 1.2) * 1.25);
+    shine += lift * edge * (0.055 + 0.19 * pow(max(0.0, dot(n, light)), 6.0));
+    shine += lift * bevel * (0.12 + 0.42 * pow(abs(facing), 7.0));
+    shade = lift * smoothstep(-8.0, -1.0, dp) * (1.0 - smoothstep(-1.0, 0.0, dp))
+          * (0.055 + 0.17 * max(-facing, 0.0));
+  }
+  shine = min(shine, 0.95);
+  color = vec4(vec3(shine), shine + shade * (1.0 - shine));
   vec2 local = p - source.xy;
   if (all(greaterThanEqual(local, vec2(0))) && all(lessThan(local, source.zw))) {
     vec2 bend = n * (8.0 * rim) + pn * ((2.5 + 4.0 * lift) * lip);
+    if (!reduced && lift > 0.0) {
+      // A convex lip compresses the texture more sharply near its edge.
+      bend += lift * (3.0 * n * rim * rim + 4.0 * pn * lip * lip);
+    }
     vec2 coord = (local - bend) / source.zw;
     // A mip level alone preserves hard seams aligned with its texel grid.
     // Filter across neighbouring texels and sharpen the curved rim.
@@ -66,12 +82,12 @@ void main() {
                         min(source.z - local.x, source.w - local.y)));
     // Keep the browser's full-fidelity blur across the centre of HTML.
     weight *= mix(1.0, max(rim * 0.85, lip * (0.45 + lift * 0.4)), html);
-    color += vec4(material, 1.0) * weight * (1.0 - shine);
+    color += vec4(material, 1.0) * weight * (1.0 - color.a);
   }
   color *= smoothstep(-0.5, 0.5, d);
 }`
 
-function createProgram(gl: WebGL2RenderingContext) {
+export function createTabGlassProgram(gl: WebGL2RenderingContext) {
   const program = gl.createProgram()
   if (!program) return null
   for (const [type, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
@@ -105,7 +121,7 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
     if (disabled.matches) return
     const gl = canvas.getContext('webgl2', { antialias: false, depth: false })
     if (!gl) return
-    const program = createProgram(gl)
+    const program = createTabGlassProgram(gl)
     if (!program) return
     gl.useProgram(program)
     const texture = gl.createTexture()

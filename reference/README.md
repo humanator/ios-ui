@@ -324,7 +324,9 @@ The native pill measured about 98 × 54pt at rest. During the slow drag the
 raised outline measured about 120 × 72pt. In Safari it was about 116 × 71pt
 on the same four-link layout. Both selected Controls after the leftward drag.
 The native lens distorts and magnifies the icon at the edge. The web lens
-leaves the HTML icon and label stationary pending #53. The shader is clipped
+scales the existing HTML icon and label together by up to 18% using the
+distance to the lens centre. It does not bend individual glyphs at the rim.
+The CSS fallback keeps icons and labels stationary. The shader is clipped
 to the bar, so CSS supplies the raised outline and shadow beyond its bounds.
 
 The 3px drag threshold, resistance, velocity response and spring constants
@@ -333,3 +335,43 @@ not the exact native spring curve. For reversal, cancellation and re-grab,
 drag partway between centres, reverse and interrupt the return. Check that
 the original link stays current until navigation commits. With Reduce Motion
 the discrete preview remains and the raised lens stays hidden.
+
+### Refresh experiment
+
+Use the demo's Glass stress test → Device test and export → Compare main-thread
+and worker draws. The experiment submits the same 720 × 124px striped shader
+scene to two WebGL2 contexts. There is no live DOM reconstruction in this test.
+The worker uses timed deadlines and skips missed slots. A six-second run in
+iPhone 17 Simulator Safari on iOS 27.3 reported 60.0 main-thread and 119.9 worker
+draws per second. Both bars were visible. Headless WebKit can report worker
+draws even when the transferred surface is blank in a screenshot.
+
+1. Record the iPhone model, iOS, Safari or standalone mode, power and frame-rate
+   settings. Start a separate camera at 240 fps. Use a short exposure and keep
+   both bars in view. Screen recording may itself limit the captured rate.
+2. Start the test. Let both bars sweep, then drag along either bar. Export JSON.
+   Input rate uses the time from the first to last pointer move, including pauses.
+   The draw interval statistics measure submissions, including repeats.
+3. Inspect a steady one-second interval of the original footage. Each bar shows
+   a four-bit binary counter, most significant bit first, wrapping after 15.
+   Count distinct changes per bar over the same 240 camera frames. A skipped
+   counter value indicates a missed observation or presentation. Exclude torn
+   or ambiguous frames and repeat if the markers are unreadable.
+4. Record this estimate alongside the export. The browser leaves presentedHz
+   null because it cannot observe physical panel refresh. Repeat in both
+   appearances and compare with the native TabView drag on the same phone.
+
+#### iPhone 14 Pro, Safari, light appearance
+
+Both bars rendered on the physical phone. During an automated drag, the main
+thread submitted 60.0 draws/s (19 ms p95, one interval above 25 ms), and the
+worker submitted 120.1 draws/s (10 ms p95, none above 25 ms). The injected
+gesture delivered 77 pointer moves at 40.3 events/s. This does not establish
+the sampling rate of a human touch. During an automatic sweep, the rates
+were unchanged, p95 was 17 ms and 10 ms respectively, and neither bar had a
+slow interval. Rates use the time between first and last draws, so rounding
+the clock can put the estimate slightly above the target. No external camera
+trace was captured. Displayed frame rate remains unverified.
+
+On the same phone, a three-second drag from Forms through Lists to Controls
+magnified the Lists icon and label mid-drag, then selected Controls on release.

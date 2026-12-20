@@ -155,6 +155,10 @@ A touch lifts a separate lens that follows the drag between tab centres and
 springs to the nearest link on release. The links stay in place. Cancelling
 returns the lens to the previous selection. Reduce Motion disables the lift,
 stretch and spring. The lens works with CSS when WebGL is unavailable.
+The raised lens magnifies the live icon and label according to their distance
+from its centre. Magnification is capped by the space available for the label.
+The CSS fallback keeps the content stationary. Full shader quality adds curved
+refraction, directional highlights and a shadow along the lens edge.
 Links, labels and focus stay in HTML. `PageShell` automatically uses its main content
 as the backdrop. For a standalone `TabBar`, set `glassSource` to the ID of a mounted
 content element outside the bar. Scroll the itinerary on the demo's Lists tab to try it.
@@ -212,6 +216,19 @@ The result separates reduced sampling, the visible-node limit and timing fallbac
 Open **Device test and export** to record settings and run both orders at all four
 sizes. Export the JSON before starting another comparison. See the
 [device protocol](reference/README.md#glass-device-runs) for the iPhone baseline.
+
+#### Refresh experiment
+
+Open `/ios-ui/stress/refresh/` on a touch device. Start the six-second test and
+drag across either bar to steer both. Both render the tab shader over the same
+fixed stripes. One uses main-thread animation frames, the other uses a dedicated
+OffscreenCanvas worker targeting 120 draws per second. Only this test starts
+the worker. Stop, backgrounding the page and leaving the test all tear it down.
+When transfer or worker WebGL2 fails, the main-thread run can still finish.
+
+Export JSON for draw intervals and pointer events. A display can present fewer
+frames than the browser submits. Follow the [camera protocol](reference/README.md#refresh-experiment)
+to check presentation separately.
 
 ### Updating
 

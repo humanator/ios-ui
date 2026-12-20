@@ -10,6 +10,10 @@ Each release uses a matching package version and annotated Git tag.
   motion and settles on release. Reduce Motion keeps discrete selection.
 - Kept the resting pill, link targets and committed page independent of the
   visual preview during dragging and interrupted navigation.
+- Magnify live tab content inside the raised lens and refine its curved
+  refraction, directional lighting and edge shadows.
+- Add an opt-in comparison of the main-thread and worker tab shaders with
+  input telemetry, visible frame markers and JSON export.
 
 ## 0.3.0
 
