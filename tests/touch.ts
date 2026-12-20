@@ -52,3 +52,39 @@ export async function swipe(row: Locator, {
   await send(cancel ? 'pointercancel' : 'pointerup', dx + reverse, end + hold)
   if (repeatRelease) await send('pointerup', dx + reverse, end + hold + 1)
 }
+
+/**
+ * Holds a finger down, like Safari would report it: every event goes to the element first touched. Timing is real,
+ * because the hold is.
+ */
+export async function hold(el: Locator, ms: number, { x, y }: { x?: number; y?: number } = {}) {
+  const touched = await el.evaluateHandle((el, at) => {
+    const box = el.getBoundingClientRect()
+    const x = at.x ?? box.x + box.width / 2
+    const y = at.y ?? box.y + box.height / 2
+    const target = document.elementFromPoint(x, y)
+    if (!target || !el.contains(target)) throw new Error('Something covers the element')
+    return { target, x, y }
+  }, { x, y })
+  const send = (type: string, dx = 0, dy = 0) =>
+    touched.evaluate(({ target, x, y }, { type, dx, dy }) => {
+      target.dispatchEvent(new PointerEvent(type, {
+        pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: x + dx, clientY: y + dy,
+      }))
+      // Safari follows with a click, unless the touch moved or its touchend was prevented.
+      if (type !== 'pointerup') return
+      const end = new Event('touchend', { bubbles: true, cancelable: true })
+      if (target.dispatchEvent(end) && Math.hypot(dx, dy) <= 10) (target as HTMLElement).click()
+    }, { type, dx, dy })
+  await send('pointerdown')
+  await el.page().waitForTimeout(ms)
+  return {
+    /** Moves to an offset from where the finger went down. */
+    move: async (dx: number, dy: number) => {
+      for (let step = 1; step <= 4; step++) await send('pointermove', dx * step / 4, dy * step / 4)
+    },
+    release: (dx = 0, dy = 0) => send('pointerup', dx, dy),
+    cancel: () => send('pointercancel'),
+    at: await touched.evaluate(({ x, y }) => ({ x, y })),
+  }
+}

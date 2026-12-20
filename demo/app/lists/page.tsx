@@ -3,6 +3,7 @@ import { DemoPage } from '@demo/demo-page'
 import { Example } from '@demo/example'
 import { PackingList } from '@demo/packing-list'
 import { Toasts } from '@demo/toasts'
+import { TripStops } from '@demo/trip-stops'
 import { GroupedList, GroupedRow } from '@/components/ui/grouped-list'
 
 const days = [
@@ -16,8 +17,16 @@ const row = 'flex min-h-13 items-center px-4 py-2'
 export default function ListsPage() {
   return (
     <DemoPage title="Lists" subtitle="On a phone, swipe a row left or right">
-      <Example title="Packing" items="grouped-list swipe-row swipe sonner">
+      <Example title="Packing" items="grouped-list swipe-row swipe sonner context-menu">
         <PackingList />
+      </Example>
+
+      <Example title="Context menus" items="context-menu">
+        <p className="text-sm text-muted-foreground">
+          <span className="desktop:hidden">Hold a row or button, then slide to an action or let go and tap it.</span>
+          <span className="hidden desktop:inline">Right-click a row or button, or press Shift+F10.</span>
+        </p>
+        <TripStops />
       </Example>
 
       <Example title="Plain rows" items="grouped-list">
