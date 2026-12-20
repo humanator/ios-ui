@@ -39,6 +39,11 @@ const swipeFirstRow = (page: Page) => swipe(page.getByTestId('packing-list').get
 const sheet = { on: 'iphone', path: './forms/', prepare: openSheet, source: 'Sheets, Inspector' } as const
 const dialog = { on: 'iphone', path: './forms/', prepare: openDialog, source: 'iOS 27.2, SwiftUI alert' } as const
 const swiped = { on: 'iphone', path: './lists/', prepare: swipeFirstRow, source: 'iOS 27.2, SwiftUI List.swipeActions' } as const
+const openMenu = async (page: Page) => {
+  await page.getByRole('button', { name: 'Actions for Harbour ferry' }).press('Enter')
+  await page.getByRole('menu').waitFor()
+}
+const menu = { on: 'iphone', path: './lists/', prepare: openMenu, source: 'iOS 27.3, SwiftUI contextMenu' } as const
 const tint = { light: '#0088ff', dark: '#0091ff' }
 
 /** Apple's values, read from its library. Its 590 and 510 weights are 600 and 500 in CSS. */
@@ -213,6 +218,37 @@ export const CHECKS: readonly AppleCheck[] = [
   ...measure(
     { name: 'Dialog dimming', ...dialog, target: '[data-slot=dialog-overlay]' },
     { colour: ['background-color', { light: 'rgb(0 0 0 / 20%)' }] }
+  ),
+
+  ...measure(
+    { name: 'Context menu', ...menu, target: '[data-slot=context-menu-content]' },
+    { width: ['width', '250px'], height: ['height', '209px'], 'corner radius': ['border-top-left-radius', '34px'] }
+  ),
+  ...measure(
+    { name: 'Context menu action', ...menu, target: '[data-slot=context-menu-item]' },
+    {
+      height: ['height', '42px'],
+      'text size': ['font-size', '17px'],
+      'text weight': ['font-weight', '400'],
+      highlight: ['background-color', { light: 'rgb(0 0 0 / 13%)', dark: 'rgb(255 255 255 / 13%)' }],
+      'highlight radius': ['border-top-left-radius', '21px'],
+    }
+  ),
+  ...measure(
+    { name: 'Disabled context menu action', ...menu, target: '[data-slot=context-menu-item][data-disabled]' },
+    { colour: ['color', { light: 'rgb(60 60 67 / 30%)', dark: 'rgb(235 235 245 / 30%)' }] }
+  ),
+  ...measure(
+    { name: 'Destructive context menu action', ...menu, target: '[data-slot=context-menu-item]:last-child' },
+    { colour: ['color', { light: '#ff383c', dark: '#ff4245' }] }
+  ),
+  ...measure(
+    { name: 'Lifted list row', ...menu, target: '[data-slot=context-menu-preview] > *' },
+    { width: ['width', '370px'], fill: ['background-color', { light: '#fff', dark: '#2c2c2e' }], 'corner radius': ['border-top-left-radius', '26px'] }
+  ),
+  ...measure(
+    { name: 'Context menu dimming', ...menu, target: '[data-slot=context-menu-overlay]' },
+    { colour: ['background-color', { light: 'rgb(0 0 0 / 20%)', dark: 'rgb(0 0 0 / 48%)' }] }
   ),
 
   ...measure(

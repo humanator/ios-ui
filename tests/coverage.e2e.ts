@@ -8,7 +8,7 @@ const pages = ['./', './lists/', './forms/', './theme/']
 // their own checks. The swipe tests exercise both the row and its gesture calculations.
 const slots: Record<string, string[]> = {
   './': ['button', 'badge', 'card', 'checkbox', 'collapsible', 'separator', 'tab-bar', 'glass-lens', 'switch', 'slider', 'stepper', 'segmented-control'],
-  './lists/': ['grouped-list'],
+  './lists/': ['grouped-list', 'context-menu'],
   './forms/': ['field', 'input', 'label', 'textarea', 'native-select'],
 }
 

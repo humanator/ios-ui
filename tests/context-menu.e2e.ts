@@ -37,7 +37,11 @@ test.describe('with a finger', () => {
 
   test('a short hold is still a tap', async ({ page }) => {
     const finger = await hold(row(page), 280)
+    const preview = page.locator('[data-slot=context-menu-preview]')
+    await expect(preview).toContainText('Harbour ferry')
     await finger.release()
+    // Safari finds the tapped element a moment later, and drops the tap if a copy of it is still there.
+    expect(await preview.evaluateAll((all) => all.map((el) => el.textContent).join(''))).toBe('')
     await expect(status(page)).toHaveText('Taps 1, last action none')
     await expect(page.getByRole('menu')).toHaveCount(0)
     await expect(page.locator('[data-slot=context-menu-preview]')).toHaveCount(0)
@@ -145,6 +149,25 @@ test.describe('with a finger', () => {
     await expect(page.getByRole('menu')).toHaveCount(0)
     await expect(page.locator('[data-slot=context-menu-preview]')).toHaveCount(0)
     await expect(status(page)).toHaveText('Taps 0, last action none')
+  })
+
+  test('dragging outside leaves the menu open and the page still', async ({ page }) => {
+    await open(page)
+    const top = await page.evaluate(() => scrollY)
+    const overlay = page.locator('[data-slot=context-menu-overlay]')
+    await expect(overlay).toHaveCSS('touch-action', 'none')
+    // Base UI ignores every press outside for the first 500ms, which would hide a wrong dismissal.
+    await page.waitForTimeout(600)
+    await overlay.evaluate((el) => {
+      for (const [type, y] of [['touchstart', 700], ['touchmove', 660], ['touchmove', 600], ['touchend', 600]] as const) {
+        const touch = { identifier: 1, target: el, clientX: 200, clientY: y }
+        const event = new Event(type, { bubbles: true, cancelable: true })
+        el.dispatchEvent(Object.assign(event, { touches: type === 'touchend' ? [] : [touch], changedTouches: [touch] }))
+      }
+    })
+    await page.waitForTimeout(500)
+    await expect(page.getByRole('menu')).toBeVisible()
+    expect(await page.evaluate(() => scrollY)).toBe(top)
   })
 
   test('the preview copies the row, and the row returns when it closes', async ({ page }) => {

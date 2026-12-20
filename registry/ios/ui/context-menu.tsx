@@ -416,7 +416,10 @@ export function ContextMenu({
             >
               <div
                 ref={(el) => {
-                  if (el && el.firstChild !== lifted.node) el.replaceChildren(lifted.node)
+                  // A cancelled copy goes at once, like iOS, and leaves its shadow to fade. Safari would also find a
+                  // button in the copy instead of the one that was tapped, and drop the tap.
+                  if (stage === 'cancel') el?.replaceChildren()
+                  else if (el && el.firstChild !== lifted.node) el.replaceChildren(lifted.node)
                 }}
                 className="absolute overflow-hidden"
                 style={{ left: lifted.source.x, top: lifted.source.y, width: lifted.source.width, height: lifted.source.height, ...lifted.inherited }}
@@ -426,8 +429,9 @@ export function ContextMenu({
           )}
         <MenuPrimitive.Root
           open={open}
-          onOpenChange={(next) => {
-            if (!next) hide()
+          onOpenChange={(next, { reason, event }) => {
+            // Base UI takes a drag outside for a dismissal. On iOS only a tap is, and the backdrop gets its click.
+            if (!next && !(reason === 'outside-press' && 'touches' in event)) hide()
           }}
           onOpenChangeComplete={(now) => {
             if (!now) setLifted((l) => (l?.stage === 'close' ? null : l))
@@ -440,7 +444,7 @@ export function ContextMenu({
               // Base UI ignores outside presses for half a second after opening. iOS doesn't.
               onClick={hide}
               className={cn(
-                'fixed inset-0 z-50 transition-opacity duration-350 ease-menu data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:duration-450 motion-reduce:ease-menu-fade',
+                'fixed inset-0 z-50 touch-none transition-opacity duration-350 ease-menu data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:duration-450 motion-reduce:ease-menu-fade',
                 !point && 'bg-overlay'
               )}
             />

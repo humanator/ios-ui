@@ -288,29 +288,30 @@
 @layer components {
   /* The lifted copy of a row or control. It grows while held, then settles beside its menu. */
   [data-slot="context-menu-preview"] > * {
-    --lift-shadow: drop-shadow(0 0 20px rgb(0 0 0 / 30%));
-    --lift-flat: drop-shadow(0 0 20px rgb(0 0 0 / 0%));
+    --lift-shadow: 0 0 40px rgb(0 0 0 / 30%);
+    --lift-flat: 0 0 40px rgb(0 0 0 / 0%);
     border-radius: var(--corner);
-    filter: var(--lift-flat);
+    box-shadow: var(--lift-flat);
     transition: 350ms var(--ease-menu);
-    transition-property: scale, translate, border-radius, background-color, filter;
+    transition-property: scale, translate, border-radius, background-color, box-shadow;
   }
   [data-slot="context-menu-preview"][data-row] > * {
     background: var(--card);
   }
   [data-slot="context-menu-preview"][data-stage="press"] > * {
     scale: var(--held);
-    filter: var(--lift-shadow);
-    transition: scale 550ms linear(0, .51 36%, 1), filter 400ms ease-in-out;
+    box-shadow: var(--lift-shadow);
+    transition: scale 550ms linear(0, .51 36%, 1), box-shadow 400ms ease-in-out;
   }
   [data-slot="context-menu-preview"][data-stage="cancel"] > * {
-    transition: 200ms ease-out;
+    background: none;
+    transition: box-shadow 200ms ease-out;
   }
   [data-slot="context-menu-preview"][data-stage="open"] > * {
     scale: var(--scale);
     translate: var(--dx) var(--dy);
     border-radius: var(--lifted-corner);
-    filter: var(--lift-shadow);
+    box-shadow: var(--lift-shadow);
   }
   [data-slot="context-menu-preview"][data-row][data-stage="open"] > * {
     background: var(--sheet-card);
@@ -320,7 +321,7 @@
       scale: 1;
       translate: 0 0;
       border-radius: var(--corner);
-      filter: var(--lift-flat);
+      box-shadow: var(--lift-flat);
     }
   }
 }
