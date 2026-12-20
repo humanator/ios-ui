@@ -99,6 +99,8 @@ If the light `--tint-text` differs from `--tint`, set it again in the dark block
 | --- | --- |
 | `theme` | Apple's system colours, type and variants, in `app/ios.css` |
 | `button`, `badge`, `card`, `checkbox`, `collapsible`, `dialog`, `input`, `label`, `separator`, `sonner`, `textarea`, `native-select` | The base UI pieces, restyled |
+| `switch`, `slider`, `segmented-control` | Native form inputs with a shared glass thumb or selection |
+| `glass-lens` | Shared spring, lens lighting and horizontal tracking |
 | `field` | Form field layout |
 | `grouped-list` | Inset grouped list |
 | `form-sheet` | Bottom sheet on touch, dialog with a mouse |
@@ -115,6 +117,7 @@ Install everything:
 npx shadcn add --yes @ios/theme @ios/button @ios/badge @ios/card @ios/checkbox @ios/collapsible \
   @ios/dialog @ios/field @ios/input @ios/label @ios/separator @ios/sonner @ios/textarea \
   @ios/native-select @ios/grouped-list @ios/form-sheet @ios/swipe-row @ios/swipe \
+  @ios/glass-lens @ios/switch @ios/slider @ios/segmented-control \
   @ios/use-fine-pointer @ios/app-header @ios/tab-bar @ios/page-shell
 ```
 
@@ -123,6 +126,34 @@ Without `--overwrite`, shadcn skips any component file that already exists, so s
 Apple-look versions.
 
 Or add only what you use: each item installs the ones it depends on.
+
+### Glass controls
+
+Try `/ios-ui/#glass-controls`. Each control installs the shared lens and theme.
+The tab bar uses the same spring and highlights. The smaller controls show the
+track through CSS, without allocating additional WebGL contexts.
+
+```tsx
+import { Switch } from '@/components/ui/switch'
+import { Slider } from '@/components/ui/slider'
+import { SegmentedControl } from '@/components/ui/segmented-control'
+
+export function Preferences() {
+  return (
+    <form>
+      <label>Notifications <Switch name="notify" defaultChecked /></label>
+      <Slider name="volume" aria-label="Volume" min={0} max={100} step={5} defaultValue={40} />
+      <SegmentedControl name="period" aria-label="Period" defaultValue="week"
+        options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }]} />
+    </form>
+  )
+}
+```
+
+For controlled settings, pass `checked` and `onCheckedChange` to Switch, or
+`value` and `onValueChange` to Slider and SegmentedControl. Use unique values
+within each radio group and distinct names across groups. Set `dir="rtl"` on
+the enclosing form for right-to-left layouts.
 
 ### Tabs
 

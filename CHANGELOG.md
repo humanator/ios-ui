@@ -6,6 +6,8 @@ Each release uses a matching package version and annotated Git tag.
 
 ## 0.4.0 (unreleased)
 
+- Added Switch, Slider and SegmentedControl with native inputs, shared glass
+  lighting and spring motion. Touch drags suppress accidental text selection.
 - Added a raised tab lens that tracks touch between links, stretches with
   motion and settles on release. Reduce Motion keeps discrete selection.
 - Kept the resting pill, link targets and committed page independent of the

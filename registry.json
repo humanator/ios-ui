@@ -356,6 +356,67 @@
       ]
     },
     {
+      "name": "glass-lens",
+      "type": "registry:lib",
+      "title": "Glass lens",
+      "description": "Shared lens surface, spring and touch tracking for iOS controls.",
+      "registryDependencies": [
+        "@ios/theme"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/blocks/glass-lens.tsx",
+          "type": "registry:component",
+          "target": "components/glass-lens.tsx"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "Binary setting with a draggable glass thumb.",
+      "registryDependencies": [
+        "@ios/glass-lens"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Native range input with a raised glass thumb.",
+      "registryDependencies": [
+        "@ios/glass-lens"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented control",
+      "description": "Single-choice radio group with a sliding glass selection.",
+      "registryDependencies": [
+        "@ios/glass-lens"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/segmented-control.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "tab-bar",
       "type": "registry:block",
       "title": "Tab bar",
@@ -364,7 +425,8 @@
         "@hugeicons/react"
       ],
       "registryDependencies": [
-        "@ios/theme"
+        "@ios/theme",
+        "@ios/glass-lens"
       ],
       "files": [
         {

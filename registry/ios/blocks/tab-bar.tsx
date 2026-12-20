@@ -1,6 +1,7 @@
 'use client'
 
 import { startTransition, useEffect, useOptimistic, useRef, useState, type PointerEvent } from 'react'
+import { LensSurface } from '@/components/glass-lens'
 import { createTabLens } from '@/components/tab-lens'
 import { mountTabGlass } from '@/components/tab-glass'
 import Link from 'next/link'
@@ -131,7 +132,7 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
           className="peer pointer-events-none absolute left-0 top-0 h-[54px] rounded-full bg-[rgb(235_235_240/84%)] dark:bg-black/78 contrast-more:bg-[#e5e5ea] dark:contrast-more:bg-black desktop:hidden"
           style={{ width: `calc((100% - 12px) / ${Math.max(1, tabs.length)} + 12px)` }}
         >
-          <span className="absolute inset-0 rounded-full opacity-[var(--lift)] shadow-[0_5px_9px_-2px_#0003,inset_0_1px_0_#fffe,inset_0_-1px_0_#fff9,inset_0_3px_7px_#0002] ring-[0.5px] ring-black/15 dark:ring-white/30 contrast-more:ring-0 contrast-more:shadow-none" />
+          <LensSurface />
         </li>
         {selected >= 0 && (
           <li

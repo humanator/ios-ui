@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { rubberBand, spring } from './tab-lens'
+import { spring } from './glass-lens'
+import { rubberBand } from './tab-lens'
 
 it('settles at the same position at 60 and 120 Hz and after a missed frame', () => {
   for (const hz of [60, 120]) {

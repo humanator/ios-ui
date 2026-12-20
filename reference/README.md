@@ -375,3 +375,25 @@ trace was captured. Displayed frame rate remains unverified.
 
 On the same phone, a three-second drag from Forms through Lists to Controls
 magnified the Lists icon and label mid-drag, then selected Controls on release.
+
+### Glass controls
+
+Run `reference/run.sh <simulator-udid> -glass-controls` and open
+`/ios-ui/#glass-controls` in Safari. At default text size on the iOS 27.3
+iPhone 17 Simulator, the native switch track measured about 62 × 28pt.
+The switch and slider shared a 36 × 24pt resting thumb, growing to about
+58 × 38pt during a drag. The slider track was 6pt high. The segmented
+picker used a 32pt track and a 28pt resting selection. The web controls
+keep at least 44px for interaction around those visual bounds.
+
+Drag Silent mode across its midpoint and back, then move Volume slowly
+from 40% towards 85% over 2.5 seconds. Continue from Week to Day. Repeat
+in dark mode. Safari previously selected the nearest label during the
+range drag, even selecting the section heading if only labels were protected.
+The touch stylesheet now pauses selection while a control lens is pressed.
+Verify selection returns after release and cancellation.
+
+CSS transmits the live track through the lifted surface. Native glass also
+bends the track and glyphs at the edge. The shared spring approximates lift
+timing. The browser handles native range tracking, keyboard increments
+and radio focus. Reduce Motion disables lift and positional transitions.

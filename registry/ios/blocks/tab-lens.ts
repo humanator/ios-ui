@@ -1,15 +1,4 @@
-// Closed-form damped spring. Position and velocity survive interruption and
-// use elapsed seconds, independent of the display's callback frequency.
-export function spring(x: number, v: number, target: number, dt: number) {
-  const delta = x - target
-  const decay = Math.exp(-22 * dt)
-  const c = Math.cos(14 * dt), s = Math.sin(14 * dt)
-  const b = (v + 22 * delta) / 14
-  return {
-    x: target + decay * (delta * c + b * s),
-    v: decay * (v * c - (14 * delta + 22 * b) * s),
-  }
-}
+import { spring } from '@/components/glass-lens'
 
 export function rubberBand(x: number, left: number, right: number) {
   const edge = Math.max(left, Math.min(x, right))

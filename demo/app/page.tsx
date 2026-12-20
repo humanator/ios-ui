@@ -1,5 +1,6 @@
 import { Add01Icon, Delete02Icon, SourceCodeIcon, Tick02Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
+import { GlassControls } from '@demo/glass-controls'
 import { DemoPage } from '@demo/demo-page'
 import { Example } from '@demo/example'
 import { Badge } from '@/components/ui/badge'
@@ -94,6 +95,12 @@ export default function ControlsPage() {
           Add everything to the list
         </Button>
       </Example>
+
+      <div id="glass-controls" className="scroll-mt-24">
+        <Example title="Glass controls" items="switch slider segmented-control glass-lens">
+          <GlassControls />
+        </Example>
+      </div>
 
       <Example title="Badge" items="badge">
         <GroupedList>

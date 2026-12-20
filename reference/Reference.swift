@@ -5,7 +5,9 @@ import UIKit
 struct Reference: App {
     var body: some Scene {
         WindowGroup {
-            if CommandLine.arguments.contains("-controls") {
+            if CommandLine.arguments.contains("-glass-controls") {
+                GlassControlsReference()
+            } else if CommandLine.arguments.contains("-controls") {
                 ButtonReference()
             } else if CommandLine.arguments.contains("-navigation") {
                 NavigationReference()
@@ -213,5 +215,25 @@ struct ButtonReference: View {
             }
             .environment(\.editMode, .constant(.active))
         }
+    }
+}
+
+struct GlassControlsReference: View {
+    @State private var enabled = true
+    @State private var muted = false
+    @State private var level = 0.4
+    @State private var selection = "Week"
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Toggle("Notifications", isOn: $enabled)
+            Toggle("Silent mode", isOn: $muted)
+            Toggle("Disabled", isOn: .constant(true)).disabled(true)
+            Slider(value: $level, in: 0...1) { Text("Volume") }
+            Picker("View", selection: $selection) {
+                ForEach(["Day", "Week", "Month"], id: \.self) { Text($0) }
+            }.pickerStyle(.segmented)
+        }
+        .padding(20)
     }
 }

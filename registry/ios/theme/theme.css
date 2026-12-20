@@ -286,6 +286,14 @@
 }
 
 @media not ((hover: hover) and (pointer: fine)) {
+  /* iOS can expand a long press to the nearest selectable word outside
+     the control. Scope suppression to the lifetime of a pressed lens. */
+  body:has([data-slot="glass-lens"][data-pressed]) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
   /* The bottom bar ends 21px above the edge and is 62px tall. Leave another 13px for the toast. */
   body:has([data-slot="tab-bar"]) {
     --ios-toast-bottom: 96px;
