@@ -16,6 +16,8 @@ Each release uses a matching package version and annotated Git tag.
   Added optional `ticks`.
 - Added a circular FloatingButton and shared refractive edges for touch
   alerts and form sheets. Try all three in the floating buttons demo under Forms.
+- Added ContextMenu: hold a row or control to lift it and open its actions,
+  with sliding between actions, right-click, keyboard and VoiceOver access.
 
 ## 0.4.0
 

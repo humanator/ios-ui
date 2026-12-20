@@ -288,20 +288,23 @@
 @layer components {
   /* The lifted copy of a row or control. It grows while held, then settles beside its menu. */
   [data-slot="context-menu-preview"] > * {
-    --lift-shadow: 0 0 40px rgb(0 0 0 / 30%);
-    --lift-flat: 0 0 40px rgb(0 0 0 / 0%);
+    --lift-shadow: rgb(0 0 0 / 0%);
     border-radius: var(--corner);
-    box-shadow: var(--lift-flat);
+    /* A translucent control casts a fainter shadow, which shows through it. */
+    filter: drop-shadow(0 0 20px var(--lift-shadow));
     transition: 350ms var(--ease-menu);
-    transition-property: scale, translate, border-radius, background-color, box-shadow;
+    transition-property: scale, translate, border-radius, background-color, box-shadow, filter;
   }
   [data-slot="context-menu-preview"][data-row] > * {
     background: var(--card);
+    /* A shadow without content, so it can outlast a cancelled copy. */
+    box-shadow: 0 0 40px var(--lift-shadow);
+    filter: none;
   }
   [data-slot="context-menu-preview"][data-stage="press"] > * {
+    --lift-shadow: rgb(0 0 0 / 30%);
     scale: var(--held);
-    box-shadow: var(--lift-shadow);
-    transition: scale 550ms linear(0, .51 36%, 1), box-shadow 400ms ease-in-out;
+    transition: scale 550ms linear(0, .51 36%, 1), box-shadow 400ms ease-in-out, filter 400ms ease-in-out;
   }
   [data-slot="context-menu-preview"][data-stage="cancel"] > * {
     background: none;
@@ -310,8 +313,8 @@
   [data-slot="context-menu-preview"][data-stage="open"] > * {
     scale: var(--scale);
     translate: var(--dx) var(--dy);
+    --lift-shadow: rgb(0 0 0 / 30%);
     border-radius: var(--lifted-corner);
-    box-shadow: var(--lift-shadow);
   }
   [data-slot="context-menu-preview"][data-row][data-stage="open"] > * {
     background: var(--sheet-card);
@@ -321,7 +324,7 @@
       scale: 1;
       translate: 0 0;
       border-radius: var(--corner);
-      box-shadow: var(--lift-flat);
+      --lift-shadow: rgb(0 0 0 / 0%);
     }
   }
 }

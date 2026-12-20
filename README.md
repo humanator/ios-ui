@@ -108,6 +108,7 @@ If the light `--tint-text` differs from `--tint`, set it again in the dark block
 | `grouped-list` | Inset grouped list |
 | `form-sheet` | Bottom sheet on touch, dialog with a mouse |
 | `swipe-row` | List row with swipe actions |
+| `context-menu` | Long-press preview and actions for a row or control. Right-click with a mouse |
 | `swipe` | Helper that decides what a horizontal swipe does |
 | `use-fine-pointer` | Hook: true when the primary pointer is a mouse |
 | `app-header` | Large-title header that collapses on scroll |
@@ -119,7 +120,7 @@ Install everything:
 ```sh
 npx shadcn add --yes @ios/theme @ios/button @ios/badge @ios/card @ios/checkbox @ios/collapsible \
   @ios/dialog @ios/field @ios/input @ios/label @ios/separator @ios/sonner @ios/textarea \
-  @ios/native-select @ios/grouped-list @ios/form-sheet @ios/swipe-row @ios/swipe \
+  @ios/native-select @ios/grouped-list @ios/form-sheet @ios/swipe-row @ios/swipe @ios/context-menu \
   @ios/floating-button @ios/glass-surface @ios/glass-lens @ios/switch @ios/slider @ios/stepper @ios/segmented-control \
   @ios/use-fine-pointer @ios/app-header @ios/tab-bar @ios/page-shell
 ```
@@ -129,6 +130,38 @@ Without `--overwrite`, shadcn skips any component file that already exists, so s
 Apple-look versions.
 
 Or add only what you use: each item installs the ones it depends on.
+
+### Context menus
+
+Try the Context menus section of `/ios-ui/lists/`. Wrap a row's contents or a control:
+
+```tsx
+<GroupedRow>
+  <ContextMenu
+    label="Actions for Harbour ferry"
+    actions={[
+      { label: 'Copy', icon: Copy01Icon, run: copy },
+      { label: 'Move', icon: Folder01Icon, disabled: true, run: move },
+      'separator',
+      { label: 'Delete', icon: Delete02Icon, destructive: true, run: remove },
+    ]}
+  >
+    <button type="button" onClick={open}>Harbour ferry</button>
+  </ContextMenu>
+</GroupedRow>
+```
+
+Hold to lift the row and open its menu. Slide to an action without letting go, or let go and tap one.
+Scrolling, swiping or moving more than 10px before the hold completes cancels it. With a mouse, right-click.
+From a keyboard, press Shift+F10 or the Menu key inside the row, or Enter on the button described below.
+
+`label` names the menu. It also names a visually hidden button next to the children, because VoiceOver and
+the keyboard can't hold a row. Make it specific to the row. Put `ContextMenu` outside `SwipeRow` to use both.
+The actions shouldn't be the only way to do something important, since nothing on screen shows they exist.
+
+The lifted preview is an inert copy of the children, taken when the hold starts. It doesn't update while the
+menu is open. `glassSource` works as it does for [floating buttons](#floating-buttons-sheets-and-alerts).
+See the [native measurements](reference/README.md#context-menus) for what matches iOS and what can't.
 
 ### Glass controls
 

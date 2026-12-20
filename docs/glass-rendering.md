@@ -7,7 +7,7 @@ grabber in HTML above the effect so they stay sharp and interactive.
 ## Choose the rendering path
 
 - [GlassSurface](../registry/ios/blocks/glass-surface.tsx) draws the rims of
-  floating buttons, touch alerts and form sheets. These controls sample the
+  floating buttons, touch alerts, form sheets and context menus. These controls sample the
   first mounted `main` by default. Pass a mounted HTML element ID through
   `glassSource` to narrow the source, or `false` for CSS alone.
 - [Tab glass](../registry/ios/blocks/tab-glass.ts) has a separate shader for

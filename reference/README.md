@@ -67,6 +67,80 @@ read the actual cell frame after the system adjusts the margins.
   Passport without deleting it in native and Safari. A system-generated
   pointer cancellation is distinct from this reversal.
 
+## Context menus
+
+Run `reference/run.sh <UDID> -context-menu` and open the Context menus section of
+`/ios-ui/lists/` in Safari on the same simulator. Both have the same rows, buttons and
+actions, and a line that counts taps and names the last action.
+
+Every native figure here is from the iPhone 17 simulator on iOS 27.3 (24C64), built with
+Xcode 27.3. XCUITest supplied the touches and CADisplayLink sampled the presentation
+layers at 60Hz. None comes from a physical iPhone, so check the feel, the haptic tap and
+the frame rate on one before relying on them.
+
+| Interaction | Native | Web |
+| --- | --- | --- |
+| Preview starts to lift | About 200ms after the touch | 200ms |
+| Hold commits | 367 and 383ms holds tapped the row, 417ms opened the menu | 400ms. In Safari 350ms tapped and 420ms opened |
+| Menu opens while still held | 750 to 780ms. The first one after launch took 850 to 960ms | 750ms |
+| Let go after the commit | Opens at once | Same |
+| Movement before the commit | 10pt kept the hold and 12pt cancelled it, in both directions | Same across. Safari cancels at 10pt down, see below |
+| Movement between the commit and the menu | 20pt still opened it. 25pt and more cancelled, with no tap, scroll or action | Limit of 22px. In Safari 20pt opened and 26pt cancelled |
+| Scrolling | Dragging after a hold of up to 350ms scrolled. After 500ms it didn't | Same in Safari for 0 to 350ms, and for 500 and 600ms |
+| Slide to an action and let go | Runs it, about 11ms after release and before the menu closes | Runs on release, before the menu closes |
+| Let go on a disabled action, the divider or outside | The menu stays | Same |
+| Tap a disabled action | The menu stays | Same |
+| Second touch | Slides between actions. Leaving the menu runs nothing | Same |
+| Tap outside, or on the preview | Dismisses | Same |
+| Drag outside | The menu stays | Same |
+
+- The row's shadow matched native pixel for pixel in light at 3, 10, 20, 30 and 45 device pixels above it.
+  A translucent button casts a much fainter one, which shows through it.
+- A held preview grew by about 14pt along its longer side over 550ms, half of it in the
+  first 200ms. Its shadow reached 30% with a 20pt radius over 400ms. A cancelled hold
+  returned to full size at once and its shadow faded over about 200ms.
+- A 370pt row settled at its own width with a 26pt corner radius. Its fill was white or
+  #2c2c2e. Buttons settled at 1.15 times their size. Both stay 16pt inside the safe area.
+- The menu is 250pt wide with a 34pt corner radius, 16pt from the preview and centred on it
+  until a margin gets in the way. Four actions and a divider came to 209pt. Actions are
+  42pt tall, 17pt Regular, with a 21pt divider zone. The tracked action has a 13% black or white pill.
+- The menu goes below a preview whose centre is in the upper half of the safe area and
+  above one in the lower half: below at 439.67pt and above at 451.67pt, around a centre of 451pt.
+  A row at the bottom of the screen moved up from 834.67 to 772pt.
+- The menu grew from 20% to full size about a point just inside the preview's edge, over
+  350ms with a 1.5% overshoot. Closing reversed it.
+- The page dimmed by 20% in light and 48% in dark. The web material is solved from menu
+  pixels over two known backdrops in each appearance.
+
+Accessibility settings, confirmed through UIAccessibility in the native app:
+
+| Setting | Native | Web |
+| --- | --- | --- |
+| Reduce Motion | The preview still grows. The menu fades and slides 16pt over about 450ms | Same |
+| Reduce Transparency | The menu becomes opaque | Opaque only if the browser reports it. Safari didn't, as above |
+| Increase Contrast | The glass stays. Disabled and destructive text darkens | The text darkens and the menu also becomes opaque, like the other glass here, because Safari doesn't report Reduce Transparency |
+| XXXL text | Actions grew to 56.67pt | Text and row heights follow the root font size |
+
+Safari ran on the same simulator, in light and dark appearance at the default settings. Each
+accessibility setting was checked in light with `matchMedia` read from the page. With Reduce Motion
+on, a recording showed the menu at full width from its first frame, fading for about 420ms. Reduce
+Transparency stayed false and the menu kept its glass. Safari reported Increase Contrast only after
+another change, such as switching appearance, so confirm the query before comparing. At XXXL its
+actions were 58pt tall.
+
+What Safari can't match:
+
+- Safari starts to scroll after 10pt of vertical movement and takes the touch away, so the
+  vertical limit is just under 10pt rather than between 10 and 12.
+- A touch that moves 12 to 24pt across still taps the row in Safari, as it did on the native button row.
+- Pages can't play the haptic tap on iOS.
+- The dimming covers the page, not Safari's own bars or the strip under the status bar.
+- The preview is a copy taken when the hold starts. If it's still there when Safari looks for the
+  tapped element, Safari finds the copy's button and drops the tap, even though the copy is inert.
+  A cancelled copy is therefore emptied on release, which also matches how iOS snaps back.
+- Hugeicons stand in for SF Symbols and look slightly lighter.
+- CSS replays the sampled curves. An interrupted lift doesn't carry its velocity on.
+
 ## Component matches
 
 Open **Components** in the native app, or launch with `-components`. Add `-expanded`

@@ -368,6 +368,30 @@
       ]
     },
     {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context menu",
+      "description": "Secondary actions for a row or control, with a long-press preview.",
+      "dependencies": [
+        "@base-ui/react",
+        "@hugeicons/react"
+      ],
+      "registryDependencies": [
+        "@ios/theme",
+        "@ios/glass-surface"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/context-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/ios/lib/context-menu.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "use-fine-pointer",
       "type": "registry:hook",
       "title": "useFinePointer",
