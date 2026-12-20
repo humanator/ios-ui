@@ -101,3 +101,24 @@ test('visible actions share a renderer and reduced motion keeps the hit target s
     await expect(dialog.locator(':focus')).toHaveCount(1)
   }
 })
+
+test('presentation rims let the blurred material show through over stripes', async ({ page, isMobile }) => {
+  test.skip(!isMobile)
+  await page.goto('./glass/')
+  await page.getByRole('button', { name: 'Change background' }).click()
+  for (const [action, shape] of [['Delete last stop', 'alert'], ['Add stop', 'sheet']]) {
+    await page.getByRole('button', { name: action }).click()
+    const rim = page.locator(`[data-shape=${shape}]`)
+    await expect(rim).toBeVisible()
+    // Away from the specular hairline, the CSS blur must dominate the edge.
+    const alpha = await rim.evaluate((canvas: HTMLCanvasElement) => {
+      const ctx = canvas.getContext('2d')!
+      const pixels = ctx.getImageData(2, Math.floor(canvas.height / 2) - 4, 1, 8).data
+      return Math.max(...pixels.filter((_, i) => i % 4 === 3))
+    })
+    expect(alpha).toBeGreaterThan(0)
+    expect.soft(alpha).toBeLessThan(64)
+    await page.keyboard.press('Escape')
+    await expect(rim).toHaveCount(0)
+  }
+})

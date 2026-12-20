@@ -26,12 +26,15 @@ void main() {
   float rim = 1. - smoothstep(0., depth, distanceIn);
   vec2 bend = n * rim * (4. + 6. * rim);
   vec2 coord = (uv * size + margin - bend) / (size + 2. * margin);
-  vec4 sampleColor = textureLod(backdrop, coord, 2.8 - rim);
+  // The presentation already has a 24px CSS blur. Keep that material
+  // visible through the bevel instead of repainting sharp HTML over it.
+  float lod = mix(4.5, 2.8 - rim, button);
+  vec4 sampleColor = textureLod(backdrop, coord, lod);
   vec3 ink = sampleColor.rgb / max(sampleColor.a, .001);
   vec3 material = mix(ink, vec3(mix(.99, .12, dark)), mix(.42, .31, dark));
   float light = dot(n, vec2(-.45, -.89));
   float shine = (.16 + .37 * pow(abs(light), 5.)) * exp(-abs(distanceIn - .65) * 1.6);
-  float weight = sampleColor.a * rim * .85;
+  float weight = sampleColor.a * rim * mix(.13, .85, button);
   color = vec4(vec3(shine) + material * weight * (1. - shine), shine + weight * (1. - shine))
         * smoothstep(-.5, .5, distanceIn);
 }`
