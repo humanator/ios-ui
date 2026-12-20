@@ -6,6 +6,9 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Release checks now reject duplicate Unreleased headings. Both dry runs and
+  real releases validate the proposed changelog entry before writing files.
+
 - Added Stepper. Holding a button repeats and speeds up on the cadence measured on iOS 27.3,
   and stops on release, cancellation and unmount.
 - Slider touches now drag the thumb from where it was, ignore the rest of the track, stretch

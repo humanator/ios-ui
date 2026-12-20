@@ -127,6 +127,14 @@ describe('validate', () => {
     expect(result.out).toContain(message)
   })
 
+  it('rejects pending entries hidden under a second Unreleased heading', async () => {
+    const { root } = project()
+    write(root, 'CHANGELOG.md', read(root, 'CHANGELOG.md').replace('## Unreleased', '## Unreleased\n\n## Unreleased'))
+    const result = await release(root, 'validate', '0.4.0')
+    expect(result.code).toBe(1)
+    expect(result.out).toContain('duplicate "## Unreleased"')
+  })
+
   it('fails for a version that is not ready to tag, saying why', async () => {
     const { root } = project()
     const result = await release(root, 'validate', '0.5.0')
@@ -138,6 +146,19 @@ describe('validate', () => {
 })
 
 describe('prepare', () => {
+  it('rejects a proposed entry without bullets before changing any files', async () => {
+    const { root } = project()
+    write(root, 'CHANGELOG.md', read(root, 'CHANGELOG.md').replace('- Added the beta', 'Added the beta'))
+    const files = ['CHANGELOG.md', 'package.json', 'package-lock.json']
+    const before = files.map((file) => read(root, file))
+    for (const flags of [['--dry-run'], []]) {
+      const result = await release(root, 'prepare', '0.5.0', ...flags)
+      expect(result.code).toBe(1)
+      expect(result.out).toContain('entry 0.5.0 has no bullet points')
+      expect(files.map((file) => read(root, file))).toEqual(before)
+    }
+  })
+
   it('dry run shows the plan and changes nothing', async () => {
     const { root } = project()
     const result = await release(root, 'prepare', '0.5.0', '--dry-run')

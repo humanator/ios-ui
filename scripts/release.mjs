@@ -65,6 +65,7 @@ function changelogErrors({ lines, sections }) {
   const errors = []
   if (lines[0] !== '# Changelog') errors.push('CHANGELOG.md must start with "# Changelog"')
   if (sections[0]?.title !== 'Unreleased') errors.push('CHANGELOG.md must start its entries with "## Unreleased"')
+  if (sections.filter((s) => s.title === 'Unreleased').length > 1) errors.push('CHANGELOG.md has duplicate "## Unreleased" headings')
   let previous
   for (const section of sections.filter((s) => s.title !== 'Unreleased')) {
     if (!SEMVER.test(section.title)) {
@@ -178,6 +179,9 @@ function prepare(root, version, dryRun, log) {
       lock.packages[''].version = v
     }),
   }
+
+  const proposed = changelogErrors(parseChangelog(files['CHANGELOG.md']))
+  if (proposed.length) throw new ReleaseError(`cannot prepare this changelog:\n- ${proposed.join('\n- ')}`)
 
   log(`${dryRun ? 'Would prepare' : 'Prepared'} ${current} -> ${version}`)
   for (const file of Object.keys(files)) log(`  ${dryRun ? 'would change' : 'changed'} ${file}`)
