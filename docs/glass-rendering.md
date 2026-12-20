@@ -1,0 +1,110 @@
+# Glass rendering
+
+Start with the browser's live backdrop blur. The shader adds refraction and
+highlights near the edge. Keep labels, icons, focus indicators and the sheet
+grabber in HTML above the effect so they stay sharp and interactive.
+
+## Choose the rendering path
+
+- [GlassSurface](../registry/ios/blocks/glass-surface.tsx) draws the rims of
+  floating buttons, touch alerts and form sheets. These controls sample the
+  first mounted `main` by default. Pass a mounted HTML element ID through
+  `glassSource` to narrow the source, or `false` for CSS alone.
+- [Tab glass](../registry/ios/blocks/tab-glass.ts) has a separate shader for
+  the bar and moving lens. It can also sample a supplied canvas. Keep
+  `PageShell` in a persistent layout so the lens survives route changes.
+  See the [tab bar guide](../README.md#tab-bar-glass) for source options.
+- Switch, slider and segmented control use the control lens. Check the
+  [control comparisons](../reference/README.md#glass-controls) before
+  changing their gesture handling or spring motion.
+
+### How HTML becomes a texture
+
+Safari does not expose the composited page as a texture.
+[The backdrop painter](../registry/ios/blocks/glass-backdrop.ts) reconstructs
+solid fills, rounded cards and text in the surface bounds plus a 16 CSS pixel
+margin. Wrapped text, overlapping layers, transforms, gradients and media
+can differ from the page. Keep form values and editable text out of the
+texture. Use `data-glass-ignore` to exclude a subtree, including any control
+that could otherwise sample itself.
+
+Scroll, resize, DOM mutations and font loading trigger updates. For a purely
+CSS-driven change, dispatch `new Event('glasschange')` on the source after
+the change. Avoid observing the renderer's own canvas writes as content
+changes. That can keep an idle page drawing indefinitely.
+
+### Rendering cost and cleanup
+
+Visible buttons and presentations share one detached WebGL 2 context.
+Each surface copies its transparent rim to a local 2D canvas. Work is
+coalesced per surface with `requestAnimationFrame`. During motion, sample
+the current bounding rectangle. Check visual viewport changes when the
+keyboard moves a sheet.
+
+When a surface leaves view, is dismissed or the document is hidden, cancel
+pending frames, disconnect drawing observers and release its backing stores.
+Closing a presentation shrinks the shared buffer if buttons remain. The last
+user releases the program, texture and context. Test both cases. The
+[repeated presentation measurements](../reference/README.md#floating-glass-and-presentations)
+count program deletions, which cannot establish GPU memory usage.
+
+## Diagnosing a coloured fringe
+
+A sharp blue or orange band just inside a rounded edge can look like the CSS
+blur stops early. In the original surface shader, a relatively sharp copy of
+the background covered the blur with up to 85% weight. The defect appeared
+on alerts, sheets and buttons, especially in dark mode. Disable the rim layer
+first to isolate the cause before changing clipping or CSS blur.
+
+The current surface shader uses these tuning values. They are web
+approximations, not measurements of Apple's shader.
+
+| Surface | CSS blur | Bevel depth | Texture mip level | Maximum sampled colour weight |
+| --- | ---: | ---: | ---: | ---: |
+| Floating button | 14px | 8px | 3.8 | 0.13 |
+| Alert and sheet | 24px | 10px | 4.5 | 0.13 |
+
+Higher mip levels soften the reconstructed background. The independent
+highlight can still be bright at the outer hairline. The
+[regression tests](../tests/glass-surfaces.e2e.ts) sample alpha about two
+CSS pixels inside the edge, away from corner highlights. They catch overly
+opaque rims but cannot judge the final colour blend. The tab shader has
+its own sampling and lighting parameters.
+
+## Verification checklist
+
+1. Run `reference/run.sh <simulator-udid> -glass-surfaces` and open
+   `/ios-ui/glass/` in Safari on the same simulator. Record device, OS and
+   settings alongside the [native observations](../reference/README.md).
+2. Cycle through cards, stripes and plain content with the palette. Scroll
+   a stripe boundary under all three buttons. Compare light and dark mode
+   at rest, while pressed and after releasing outside. Look for sharp
+   copies of text, coloured bands and lost highlights.
+3. Open the trash alert and plus sheet. Check corners and grabber while
+   opening, dragging partway, reversing, dismissing, rotating and opening
+   the keyboard. Repeat presentations with and without floating buttons.
+4. Check keyboard focus, modal focus trapping, disabled actions, Reduce
+   Motion, Increase Contrast and Reduce Transparency. Safari may not report
+   Reduce Transparency. Record the observed media query and system setting
+   separately. Verify controls remain usable without WebGL.
+5. Run `npx playwright test glass-surfaces.e2e.ts glass-controls.e2e.ts tabs.e2e.ts`.
+   Confirm the demo server serves the checkout being tested. Follow up on a
+   physical iPhone for gesture and performance validation.
+
+## Reading performance results
+
+The HTML painter allows 600 visited nodes per paint. Long ordered lists
+can skip offscreen rows, so total row count alone does not predict fallback.
+Over budget, surfaces keep CSS and the tab bar can retain shader highlights.
+The tab bar also adapts sampling to missed frames. See the
+[tab timing policy](../README.md#tab-bar-glass) for thresholds.
+
+On `/ios-ui/stress/`, compare CSS and HTML runs at the same row count.
+Record renderer, fallback percentage, callback FPS, p95 frame interval and
+intervals over 25 ms. A smooth run with 100% fallback says nothing about
+refraction cost. Record Safari or Home Screen launch, detected standalone
+status, power mode and frame-rate settings. Flag discrepancies.
+
+The worker experiment at `/ios-ui/stress/refresh/` measures submitted draws.
+To claim a displayed rate above 60 Hz, follow the
+[external camera protocol](../reference/README.md#refresh-experiment).
