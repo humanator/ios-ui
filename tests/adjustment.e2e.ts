@@ -15,10 +15,17 @@ async function middle(target: Locator) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2, box }
 }
 
+// Installing the clock leaves it running at wall-clock speed. Pause it so that
+// only runFor advances the repeat timer, even on a slow runner.
+async function pauseClock(page: Page) {
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+}
+
 test('a tap steps on release, and a hold repeats until it ends', async ({ page }) => {
   const copies = page.getByRole('spinbutton', { name: 'Copies' })
   const { x, y, box } = await middle(stepper(page, 'Copies'))
-  await page.clock.install()
+  await pauseClock(page)
   await page.mouse.move(x + 23, y)
   await page.mouse.down()
   await expect(copies).toHaveValue('2')
@@ -48,7 +55,7 @@ test('a tap steps on release, and a hold repeats until it ends', async ({ page }
 test('a hold stops at the bound and dims that button', async ({ page }) => {
   const bags = page.getByRole('spinbutton', { name: 'Bags' })
   const { x, y } = await middle(stepper(page, 'Bags'))
-  await page.clock.install()
+  await pauseClock(page)
   await page.mouse.move(x + 23, y)
   await page.mouse.down()
   await page.clock.runFor(4000)
