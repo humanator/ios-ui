@@ -1,0 +1,113 @@
+'use client'
+
+import { useLayoutEffect, useRef, useState } from 'react'
+import { cn } from '@/lib/utils'
+
+type SearchBarProps = {
+  label: string
+  placeholder?: string
+  clearLabel?: string
+  closeLabel?: string
+  resultsId?: string
+  onQueryChange: (query: string) => void
+  onActiveChange?: (active: boolean) => void
+  className?: string
+}
+
+/** Place after the large title in a window-scrolling list. */
+export function SearchBar({
+  label, placeholder = 'Search', clearLabel = 'Clear text', closeLabel = 'Close search',
+  resultsId, onQueryChange, onActiveChange, className,
+}: SearchBarProps) {
+  const input = useRef<HTMLInputElement>(null)
+  const origin = useRef<number | null>(null)
+  const composing = useRef(false)
+  const committed = useRef('')
+  const [active, setActive] = useState(false)
+  const [value, setValue] = useState('')
+
+  useLayoutEffect(() => {
+    if (origin.current === null) return
+    window.scrollTo({ top: active ? 0 : origin.current, behavior: 'instant' })
+    if (!active) origin.current = null
+  }, [active])
+
+  function commit(query: string) {
+    if (committed.current === query) return
+    committed.current = query
+    onQueryChange(query)
+  }
+
+  function reset(close: boolean) {
+    composing.current = false
+    setValue('')
+    commit('')
+    if (close) {
+      input.current?.blur()
+      setActive(false)
+      onActiveChange?.(false)
+    } else {
+      input.current?.focus({ preventScroll: true })
+    }
+  }
+
+  return (
+    <form role="search" aria-label={label} data-slot="search-bar" data-glass-ignore=""
+      onSubmit={event => {
+        event.preventDefault()
+        if (!composing.current) input.current?.blur()
+      }}
+      onKeyDown={event => {
+        if (event.nativeEvent.isComposing || composing.current) return
+        if (event.key === 'Escape' && active) {
+          event.preventDefault()
+          reset(true)
+        }
+      }}
+      className={cn(
+        'sticky z-30 flex items-center desktop:top-20 touch:mb-2.5',
+        active ? 'touch:top-[env(safe-area-inset-top,0px)]' : 'touch:mt-[5px] touch:top-[calc(env(safe-area-inset-top,0px)+54px)]',
+        className
+      )}>
+      <div className="glass flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full ps-3 ring-ring desktop:has-[:focus-visible]:ring-2 touch:dark:[--glass:rgb(30_30_32/92%)]">
+        <svg aria-hidden="true" className="size-5 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <circle cx="8.5" cy="8.5" r="6" /><path d="m13 13 5 5" />
+        </svg>
+        <input ref={input} type="search" enterKeyHint="search" aria-label={label} aria-controls={resultsId}
+          placeholder={placeholder} value={value} autoComplete="off"
+          className="min-h-11 min-w-0 flex-1 appearance-none bg-transparent text-[1.0625rem] outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+          onFocus={() => {
+            if (active) return
+            origin.current = window.scrollY
+            setActive(true)
+            onActiveChange?.(true)
+          }}
+          onCompositionStart={() => { composing.current = true }}
+          onCompositionEnd={event => {
+            if (!composing.current) return
+            composing.current = false
+            commit(event.currentTarget.value)
+          }}
+          onChange={event => {
+            setValue(event.target.value)
+            if (!composing.current) commit(event.target.value)
+          }} />
+        {value && <button type="button" aria-label={clearLabel} className="me-1 grid size-11 place-items-center rounded-full"
+          onMouseDown={event => event.preventDefault()} onClick={() => reset(false)}>
+          <svg aria-hidden="true" viewBox="0 0 18 18" className="size-[18px]">
+            <circle cx="9" cy="9" r="9" fill="currentColor" />
+            <path d="m6 6 6 6m0-6-6 6" stroke="var(--card)" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        </button>}
+      </div>
+      <div className={cn('overflow-clip transition-[width,opacity] duration-200 motion-reduce:transition-none', active ? 'w-[54px]' : 'w-0 opacity-0')} aria-hidden={!active} inert={!active}>
+        <button type="button" aria-label={closeLabel} onClick={() => reset(true)}
+          className="glass ms-2.5 grid size-11 place-items-center rounded-full focus-visible:outline-offset-[-3px]">
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="m4 4 16 16m0-16L4 20" />
+          </svg>
+        </button>
+      </div>
+    </form>
+  )
+}

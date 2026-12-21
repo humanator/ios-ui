@@ -310,6 +310,21 @@
       ]
     },
     {
+      "name": "search-bar",
+      "type": "registry:ui",
+      "title": "Search bar",
+      "description": "Search field with clear, close and composition-aware filtering.",
+      "registryDependencies": [
+        "@ios/theme"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/search-bar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "grouped-list",
       "type": "registry:ui",
       "title": "Grouped list",

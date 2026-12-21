@@ -98,6 +98,7 @@ If the light `--tint-text` differs from `--tint`, set it again in the dark block
 | Item | What it is |
 | --- | --- |
 | `theme` | Apple's system colours, type and variants, in `app/ios.css` |
+| `search-bar` | Search a scrolling list with clear and close actions |
 | `date-picker` | Compact native date, time and local date-time fields |
 | `button`, `badge`, `card`, `checkbox`, `collapsible`, `dialog`, `input`, `label`, `separator`, `sonner`, `textarea`, `native-select` | The base UI pieces, restyled |
 | `switch`, `slider`, `segmented-control` | Native form inputs with a shared glass thumb or selection |
@@ -121,7 +122,7 @@ Install everything:
 ```sh
 npx shadcn add --yes @ios/theme @ios/button @ios/badge @ios/card @ios/checkbox @ios/collapsible \
   @ios/dialog @ios/field @ios/input @ios/label @ios/separator @ios/sonner @ios/textarea \
-  @ios/native-select @ios/date-picker @ios/grouped-list @ios/form-sheet @ios/swipe-row @ios/swipe @ios/context-menu \
+  @ios/native-select @ios/search-bar @ios/date-picker @ios/grouped-list @ios/form-sheet @ios/swipe-row @ios/swipe @ios/context-menu \
   @ios/floating-button @ios/glass-surface @ios/glass-lens @ios/switch @ios/slider @ios/stepper @ios/segmented-control \
   @ios/use-fine-pointer @ios/app-header @ios/tab-bar @ios/page-shell
 ```
@@ -131,6 +132,26 @@ Without `--overwrite`, shadcn skips any component file that already exists, so s
 Apple-look versions.
 
 Or add only what you use: each item installs the ones it depends on.
+
+### Search
+
+Place `SearchBar` after the title in a window-scrolling list. Keep the
+input mounted while filtering so the keyboard and composition stay active.
+
+```tsx
+import { SearchBar } from "@/components/ui/search-bar"
+
+// Inside a client component with query and active state
+<SearchBar label="Search stops" resultsId="stops"
+  onQueryChange={setQuery} onActiveChange={setActive} />
+```
+
+Hide the expanded header while active. Use the query to filter the list
+with `id="stops"` and announce empty results with `role="status"`.
+Clear keeps focus. Return dismisses the keyboard. Escape or Close resets
+the filter and restores the previous window scroll position. Translate
+`placeholder`, `clearLabel` and `closeLabel` alongside `label`.
+Try Lists → Search stops for the full example.
 
 ### Date and time
 

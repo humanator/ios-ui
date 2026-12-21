@@ -44,6 +44,25 @@ The following observations take precedence over the older Figma kit.
 - On a 370pt wide, 52pt tall row, the Delete action is an 87 × 44pt horizontal pill.
   Packed is 92 × 44pt. Both have roughly 10pt of space on each side.
 
+## Search
+
+Compare `reference/run.sh "$UDID" -search` with Lists → Search stops.
+Use the always-visible SwiftUI navigation drawer. On iPhone 17 Simulator,
+iOS 27.3, Large text and standard contrast, the idle field measured
+370 × 44 pt with 16 pt margins. It stayed below the compact title after
+scrolling. Focus replaced the title with a 315 pt field, an 11 pt gap
+and a 44 pt Close button. Clear retained the keyboard. Search dismissed
+it while retaining the results and Close. The web field uses a 10 pt gap
+and a 200 ms width transition, an approximation of system motion.
+
+In light and dark Safari, check a search for 23, Clear, Return, an empty
+result and Close. Safari adds a keyboard accessory bar. The demo keeps
+its tab bar mounted and adds RTL and text-size switches above the list.
+Close restores the web scroll offset. Safari toolbar changes can shift
+the visible rows slightly. SwiftUI returned to the first row after Close
+in this fixture. Test composition separately with a hardware keyboard
+or the WebKit composition regression.
+
 ## Date and time
 
 Run `reference/run.sh "$UDID" -dates` and compare Forms → Date and time.

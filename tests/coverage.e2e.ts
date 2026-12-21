@@ -52,6 +52,9 @@ test('every registry item is shown', async ({ page, isMobile }) => {
       shown.add('theme')
     }
   }
+  await page.goto('./search/')
+  await expect(page.getByRole('searchbox')).toBeVisible()
+  shown.add('search-bar')
   await page.goto('./glass/')
   await expect(page.locator('[data-slot=floating-button]')).toHaveCount(3)
   await expect(page.locator('[data-slot=glass-surface]').first()).toBeVisible()

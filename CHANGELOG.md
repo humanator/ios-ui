@@ -6,6 +6,9 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Added a search bar with composition-aware filtering, clear and close actions,
+  and a searchable list demo with larger text and right-to-left layout.
+
 - Added compact date, time and local date-time fields with native browser
   pickers, form examples and an iOS reference fixture.
 

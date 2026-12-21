@@ -65,6 +65,7 @@ export default function ListsPage() {
         </Example>
       </div>
 
+      <Link href="/search" className="mt-4 block text-primary underline">Search stops</Link>
       <Link href="/stress" className="mt-4 block text-primary underline-offset-4 hover:underline">Run the glass stress test →</Link>
 
       <Example title="Toasts" items="sonner">

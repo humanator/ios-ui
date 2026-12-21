@@ -5,7 +5,9 @@ import UIKit
 struct Reference: App {
     var body: some Scene {
         WindowGroup {
-            if CommandLine.arguments.contains("-dates") {
+            if CommandLine.arguments.contains("-search") {
+                NavigationStack { SearchReference() }
+            } else if CommandLine.arguments.contains("-dates") {
                 NavigationStack { DateReference() }
             } else if CommandLine.arguments.contains("-context-menu") {
                 ContextMenuReference()
@@ -361,5 +363,17 @@ struct DateReference: View {
         }
         .datePickerStyle(.compact)
         .navigationTitle("Date and time")
+    }
+}
+
+struct SearchReference: View {
+    @State private var query = ""
+
+    var body: some View {
+        List((1...50).filter { query.isEmpty || "Stop \($0)".localizedCaseInsensitiveContains(query) }, id: \.self) {
+            Text("Stop \($0)")
+        }
+        .navigationTitle("Stops")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always))
     }
 }
