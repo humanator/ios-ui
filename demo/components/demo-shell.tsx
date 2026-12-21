@@ -15,7 +15,7 @@ export const tabs = [
 // Keep the selection animation alive while Next swaps the page underneath it.
 export function DemoShell({ children }: { children: ReactNode }) {
   const current = usePathname().replace(/\/$/, '') || '/'
-  if (current === '/stress' || current.startsWith('/stress/')) return children
+  if (current === '/compare' || current === '/compare/live' || current === '/stress' || current.startsWith('/stress/')) return children
   return (
     <PageShell tabs={tabs} current={current === '/glass' ? '/forms' : current} glassSource={current === '/theme' ? 'glass-stripes' : undefined}>
       {children}

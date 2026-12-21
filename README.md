@@ -307,6 +307,13 @@ canvas. For a working example, scroll the stripes on the demo's Theme tab on a p
 Without WebGL2, with increased contrast, or when the browser reports reduced transparency,
 the bar uses its CSS material alone. Reduce Motion keeps the selection change immediate.
 
+#### Reference comparisons
+
+The [comparison playground](https://humanator.github.io/ios-ui/compare/) pairs native
+and Safari crops with interactive controls. Switch appearances or scrub the
+Forms-to-Lists transition using the arrow keys. See the
+[reference procedure](reference/README.md#comparison-playground) for provenance.
+
 #### Glass stress test
 
 Open `/ios-ui/stress/` on a touch device, select a row count and tap **Compare both**.

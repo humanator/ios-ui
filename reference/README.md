@@ -171,6 +171,23 @@ to start with the disclosure open. Compare with Controls, Forms and Lists in Saf
 | Textarea | `TextEditor` in a form row | The row starts at 68pt. The web editor grows with its contents. |
 | Sonner | SwiftUI status overlay with `.glassEffect()` | Tap Save to show it and Undo to dismiss. This is an app composition. Sonner provides queueing, dismissal and timing. |
 
+## Comparison playground
+
+Open Theme → Compare native and web controls. The stills import the reviewed
+27.2 baselines directly. At 840 CSS pixels and above the pair appears side
+by side. Narrower screens stack the samples at equal scale. Select the live
+option to substitute the current registry control for the Safari still.
+Use a touch browser for iPhone sizing. The isolated tab preview uses CSS
+blur over a plain background and changes selection without navigation.
+125% is a web font-size preview, with no corresponding simulator sample.
+
+The four motion strips come from the iPhone 17 simulator on iOS 27.3,
+demo revision `ce539c3`, Large text and standard contrast. To regenerate,
+run the paired checks below, then `python3 reference/export-motion.py /tmp/ios-paired`.
+Review both endpoints before committing the strips. Each 2× strip holds
+17 frames sampled from 0 to 800 ms after the first detected activity.
+Sparse frames, especially in light Safari, limit timing comparisons.
+
 ## Paired visual and motion checks
 
 Use the **iOS reference** workflow on a trusted branch. It needs an isolated

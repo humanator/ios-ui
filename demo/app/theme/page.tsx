@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { GlassStripes } from '@demo/glass-stripes'
 import { DemoPage } from '@demo/demo-page'
 import { Example } from '@demo/example'
@@ -87,6 +88,7 @@ export default function ThemePage() {
           Mouse or trackpad: <FinePointer />
         </p>
       </Example>
+      <Link href="/compare" className="text-primary underline">Compare native and web controls</Link>
     </DemoPage>
   )
 }

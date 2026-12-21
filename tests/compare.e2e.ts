@@ -1,0 +1,30 @@
+import { expect, test } from '@playwright/test'
+
+test('paired references, keyboard scrubbing and live controls', async ({ page }) => {
+  await page.goto('compare/')
+  const live = page.frameLocator('iframe')
+  await live.getByRole('link', { name: 'Lists' }).click()
+  await expect(live.getByRole('link', { name: 'Lists' })).toHaveAttribute('aria-current', 'page')
+  for (const mode of ['dark', 'light']) {
+    await page.getByLabel('Appearance').selectOption(mode)
+    await expect(page.locator('figure img').first()).toHaveJSProperty('naturalWidth', 1080)
+    await expect(live.locator('html')).toHaveCSS('color-scheme', mode === 'dark' ? 'dark' : 'light dark')
+  }
+  await page.getByLabel('Compare with live control').check()
+  await expect(page.locator('figure iframe')).toBeVisible()
+  await expect(page.locator('figure img')).toHaveCount(1)
+  await page.getByLabel('Compare with live control').uncheck()
+  await page.getByLabel('State').selectOption('motion')
+  const scrub = page.getByRole('slider')
+  await scrub.press('ArrowRight')
+  await expect(scrub).toHaveValue('50')
+  await page.getByRole('button', { name: 'Play' }).click()
+  await expect(page.getByRole('button', { name: 'Replay' })).toBeVisible()
+  await page.getByLabel('Component').selectOption('city')
+  await expect(page.locator('figure img').last()).toHaveJSProperty('naturalWidth', 1110)
+  await page.getByLabel('Text size').selectOption('large')
+  await expect(page.getByText('No paired captures', { exact: false })).toBeVisible()
+  await live.getByLabel('City').fill('Sydney')
+  await expect(live.getByLabel('City')).toHaveValue('Sydney')
+  expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true)
+})

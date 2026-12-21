@@ -6,6 +6,9 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Compare native and Safari captures with live controls and scrub tab motion
+  in the demo’s new comparison playground.
+
 - The iOS reference workflow captures paired native and Safari crops, diffs
   and tab motion in both appearances. CI checks baseline approvals and tests
   that visual changes and capture failures produce different results.
