@@ -16,6 +16,7 @@ ui content_size "${TEXT_SIZE:-large}"
 ui increase_contrast "${CONTRAST:-disabled}"
 {
   xcrun simctl list devices booted | awk -v id="$device" '/^-- / { os=$0 } index($0,id) { print os, $0 }'
+  echo "Commit $(git rev-parse HEAD)"
   echo "Text size $(ui content_size), increase contrast $(ui increase_contrast)"
   echo "Light and dark, empty City, closed disclosure, Forms selected, $base/forms/"
 } > "$out/settings.txt"

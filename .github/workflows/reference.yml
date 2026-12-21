@@ -1,0 +1,69 @@
+name: iOS reference
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: ios-reference-simulator
+
+jobs:
+  capture:
+    runs-on: [self-hosted, macOS, ios-reference]
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      UDID: ${{ vars.IOS_REFERENCE_UDID }}
+      OUTPUT: ${{ runner.temp }}/reference-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build demo and install capture tools
+        run: |
+          npm install -g npm@12
+          npm ci
+          npm run demo:build
+          python -m pip install Pillow
+          npm install --prefix "$RUNNER_TEMP/reference-tools" agent-device@0.22.0
+          echo "$RUNNER_TEMP/reference-tools/node_modules/.bin" >> "$GITHUB_PATH"
+          ffprobe -version
+          ffmpeg -version
+      - name: Capture native and Safari fixtures
+        run: |
+          node scripts/serve.mjs demo/out 4191 /ios-ui &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:4191/ios-ui/forms/ >/dev/null
+          reference/paired.sh "$UDID" "$OUTPUT"
+      - name: Compare reviewed crops
+        id: compare
+        run: |
+          status=0
+          python reference/compare.py "$OUTPUT" > "$OUTPUT/comparison.txt" || status=$?
+          cat "$OUTPUT/comparison.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          if (( status > 1 )); then exit "$status"; fi
+      - name: Measure tab motion
+        if: ${{ !cancelled() && steps.compare.outputs.status != '' }}
+        run: python reference/motion.py "$OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload reference evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-reference-${{ github.sha }}
+          path: ${{ env.OUTPUT }}
+          if-no-files-found: warn
+      - name: Report visual regression
+        if: ${{ !cancelled() && steps.compare.outputs.status == '1' }}
+        run: |
+          echo "::error::Reviewed crops changed. Inspect comparison.txt and the paired images."
+          exit 1

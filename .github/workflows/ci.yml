@@ -13,6 +13,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  reference-comparison:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install Pillow
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python reference/test_compare.py
+
   check:
     runs-on: ubuntu-latest
     steps:

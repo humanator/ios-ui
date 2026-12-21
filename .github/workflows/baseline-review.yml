@@ -1,0 +1,36 @@
+name: Baseline review
+on:
+  pull_request:
+  pull_request_review:
+    types: [submitted, dismissed, edited]
+
+permissions:
+  pull-requests: read
+  contents: read
+
+jobs:
+  reviewed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require approval of baseline changes at the current commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/pulls/$PR"
+          gh api "$api/files?per_page=100" --paginate --slurp > files.json
+          count=$(gh api "$api" --jq .changed_files)
+          jq -e --argjson count "$count" 'flatten | length == $count' files.json
+          if ! jq -e 'flatten | any(.[]; (.filename, .previous_filename // "") | startswith("reference/baselines/"))' files.json; then
+            exit 0
+          fi
+          gh api "$api/reviews?per_page=100" --paginate --slurp > reviews.json
+          jq -e --arg sha "$HEAD_SHA" '
+            flatten | map(select(.commit_id == $sha and .state != "COMMENTED"))
+            | group_by(.user.id) | any(.[]; max_by(.id).state == "APPROVED")
+          ' reviews.json || {
+            echo "::error::Review the paired crops and approve this commit before merging baseline changes."
+            exit 1
+          }

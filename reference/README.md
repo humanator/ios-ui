@@ -171,6 +171,45 @@ to start with the disclosure open. Compare with Controls, Forms and Lists in Saf
 | Textarea | `TextEditor` in a form row | The row starts at 68pt. The web editor grows with its contents. |
 | Sonner | SwiftUI status overlay with `.glassEffect()` | Tap Save to show it and Undo to dismiss. This is an app composition. Sonner provides queueing, dismissal and timing. |
 
+## Paired visual and motion checks
+
+Use the **iOS reference** workflow on a trusted branch. It needs an isolated
+macOS runner labelled `ios-reference`, a logged-in simulator session, Xcode 27,
+FFmpeg with ffprobe and a booted portrait iPhone 17. Set the repository variable
+`IOS_REFERENCE_UDID` to its UDID. Use iOS 27.2 for the reviewed baselines.
+Other 27.x versions are useful for checking drift. Keep the simulator in light
+mode with Large text, standard contrast, Reduce Motion and Reduce Transparency
+off, English labels and Safari configured as below. Complete Safari onboarding
+first. The script checks text size and resets appearance to light on exit.
+Zoom, tint and accessibility toggles are runner prerequisites checked manually.
+Only dispatch trusted code on this runner. Pull requests run synthetic checks
+on GitHub-hosted Linux without simulator access.
+
+For a local run, install Pillow, FFmpeg and `agent-device@0.22.0` on PATH.
+Build with `npm run demo:build`, then leave
+`node scripts/serve.mjs demo/out 4191 /ios-ui` running in another terminal.
+
+```sh
+reference/paired.sh "$UDID" /tmp/ios-paired
+python3 reference/compare.py /tmp/ios-paired
+python3 reference/motion.py /tmp/ios-paired
+```
+
+Download the workflow artifact even on failure. Check settings.txt, full screens
+and accessibility snapshots before interpreting the eight crops and diffs.
+A missing fixture or invalid image fails capture. A changed crop fails the
+separate visual regression step. Each MP4 records a Forms-to-Lists tap.
+Its JSON reports the fraction of tab pixels changing by more than 16 grayscale
+levels between consecutive frames at one pixel per point. The visible span
+runs from the first to last pair above 0.5%, using original presentation
+timestamps. This includes changes behind glass. Use it for review only.
+It cannot measure input latency, spring settling or display refresh rate.
+
+Baseline changes require approval on the current PR commit. Configure the
+`reviewed` check as required in branch protection to enforce this at merge.
+The workflow never refreshes baselines. Review the evidence before using
+the manual refresh command below.
+
 ## Repeatable visual checks
 
 On a dedicated portrait iPhone 17 simulator running iOS 27.2, use Safari at
@@ -190,6 +229,11 @@ tab over black, then Safari Forms at the top with City empty. The native
 and Safari backgrounds and icons differ. Compare each implementation with
 its own baseline, then inspect the paired crops for alignment and material.
 Check the full captures for load errors or unexpected Safari chrome first.
+
+The script writes eight `*-crop.png` and eight `*-diff.png` files. Exit codes
+are 0 for a match, 1 for visual changes, 2 for invalid captures and 3 for
+comparison errors. Run `python3 reference/test_compare.py` with FFmpeg to check detection
+with synthetic screenshots reconstructed from the reviewed crops.
 
 The comparison ignores intensity differences up to 16/255 and fails if
 more than 0.5% of a region changes. Inspect the candidate's `*-diff.png`

@@ -29,4 +29,5 @@ PLIST
 xcrun --sdk iphonesimulator swiftc -parse-as-library -target "$target" Reference.swift -o "$app/Reference"
 codesign -s - "$app"
 xcrun simctl install "$device" "$app"
+if [[ "${1:-}" == "--install-only" ]]; then exit 0; fi
 xcrun simctl launch --terminate-running-process "$device" dev.ios-ui.reference "$@"

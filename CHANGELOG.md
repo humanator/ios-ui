@@ -6,6 +6,10 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- The iOS reference workflow captures paired native and Safari crops, diffs
+  and tab motion in both appearances. CI checks baseline approvals and tests
+  that visual changes and capture failures produce different results.
+
 - Release checks now reject duplicate Unreleased headings. Both dry runs and
   real releases validate the proposed changelog entry before writing files.
 
