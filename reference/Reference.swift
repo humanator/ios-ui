@@ -5,7 +5,9 @@ import UIKit
 struct Reference: App {
     var body: some Scene {
         WindowGroup {
-            if CommandLine.arguments.contains("-glass-surfaces") {
+            if CommandLine.arguments.contains("-context-menu") {
+                ContextMenuReference()
+            } else if CommandLine.arguments.contains("-glass-surfaces") {
                 GlassSurfacesReference()
             } else if CommandLine.arguments.contains("-glass-controls") {
                 GlassControlsReference()
@@ -290,5 +292,49 @@ struct GlassSurfacesReference: View {
                 Form { Text("Harbour ferry") }.navigationTitle("New stop")
             }.presentationDetents([.height(320)]).presentationDragIndicator(.visible)
         }
+    }
+}
+
+/// Hold a row or the button. The footer counts taps and names the last action that ran.
+struct ContextMenuReference: View {
+    @State private var taps = 0
+    @State private var last = "None"
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(["Harbour ferry", "Coastal walk", "Gallery visit"], id: \.self) { stop in
+                        Button(stop) { taps += 1 }
+                            .foregroundStyle(.primary)
+                            .contextMenu { actions }
+                    }
+                } footer: {
+                    Text("Taps \(taps), last action \(last)")
+                }
+                Section {
+                    ForEach(0..<30) { index in
+                        Text("Stop \(index)").contextMenu { actions }
+                    }
+                }
+            }
+            .safeAreaInset(edge: .top) {
+                HStack {
+                    Button("Trip options") { taps += 1 }.contextMenu { actions }
+                    Spacer()
+                    Button("More") { taps += 1 }.contextMenu { actions }
+                }
+                .buttonStyle(.bordered).padding(.horizontal)
+            }
+            .navigationTitle("Context menu")
+        }
+    }
+
+    @ViewBuilder private var actions: some View {
+        Button("Copy", systemImage: "doc.on.doc") { last = "Copy" }
+        Button("Share", systemImage: "square.and.arrow.up") { last = "Share" }
+        Button("Move", systemImage: "folder") { last = "Move" }.disabled(true)
+        Divider()
+        Button("Delete", systemImage: "trash", role: .destructive) { last = "Delete" }
     }
 }

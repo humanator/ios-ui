@@ -2,7 +2,7 @@
 
 Generated from `tests/apple.ts` by `npx vitest run -u`. Don't edit it.
 
-The target is iOS 27. We check 100 measurements on a 402px wide iPhone unless noted.
+The target is iOS 27. We check 114 measurements on a 402px wide iPhone unless noted.
 The [native reference](../reference/README.md) takes precedence over the iOS 26 Figma library.
 Measurements without a newer native comparison still use Figma.
 
@@ -20,9 +20,11 @@ Measurements without a newer native comparison still use Figma.
 - A select's open menu, because the phone draws it.
 - Extra badge styles, card accessories and validation messages are web extensions.
 - Sonner uses the reference app's glass status overlay. Its timing and stacking are specific to Sonner.
+- A context menu's hold times, movement limits and motion. The native reference records them.
 - Desktop sizes, apart from the tab bar's.
 
 ## What a web page can't copy
 
 - Liquid Glass bends the light behind it. Ours blurs and tints it instead.
+- A context menu's dimming stops at the page. Safari's own bars stay bright, and there's no haptic tap.
 - The selected tab uses a translucent neutral pill and limits tint lightness to keep small text readable over moving colours. The shader bends a reconstruction of nearby HTML at the rim or samples an explicit canvas. Safari supplies the live blur underneath.

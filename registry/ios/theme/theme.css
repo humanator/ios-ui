@@ -36,6 +36,8 @@
   --swiped: #e5e5ea;
   --swipe-green: #34c759;
   --swipe-red: #ff383c;
+  /* The context menu action under the finger. */
+  --menu-highlight: rgb(0 0 0 / 13%);
   --glass: rgb(250 250 250 / 72%);
   --glass-edge: rgb(255 255 255 / 90%);
   --secondary: rgb(120 120 128 / 16%);
@@ -91,6 +93,7 @@
     --swiped: #2c2c2e;
     --swipe-green: #30d158;
     --swipe-red: #ff4245;
+    --menu-highlight: rgb(255 255 255 / 13%);
     --glass: rgb(30 30 32 / 72%);
     --glass-edge: rgb(255 255 255 / 16%);
     --secondary: rgb(120 120 128 / 32%);
@@ -163,6 +166,10 @@
   /* The disclosure chevron trails the rows. The status overlay settles more slowly. */
   --ease-chevron: linear(0, .02 10%, .18 17%, .37 29%, .59 43%, .75 57%, .86 80%, 1);
   --ease-status: linear(0, .08 6%, .25 12%, .54 24%, .74 36%, .87 48%, .94 60%, .985 80%, 1);
+  /* iOS 27.3 context menu, sampled at 60Hz over 350ms, and its fade under Reduce Motion over 450ms. */
+  --ease-menu: linear(0, .12 9.7%, .25 14.3%, .39 19%, .52 24%, .64 28.6%, .74 33.4%, .82 38%, .88 43%, .93 48%, .96 53%, .99 57%, 1 62%, 1.014 71%, 1.013 86%, 1);
+  --ease-menu-fade: linear(0, .12 8%, .21 12%, .31 16%, .4 20%, .49 23%, .64 31%, .75 38%, .83 46%, .89 53%, .94 64%, .97 76%, 1);
+  --color-menu-highlight: var(--menu-highlight);
   --radius-group: 26px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -259,6 +266,69 @@
   }
 }
 
+/* Context menus sit over a dimmed page, so their material is lighter than an alert's.
+   Solved from iOS 27.3 pixels over the dimmed list and page in each appearance. */
+@utility menu-glass {
+  backdrop-filter: blur(24px);
+  background: rgb(251 251 251 / 70%);
+  box-shadow:
+    inset 0 0 0 0.5px var(--glass-edge),
+    0 8px 40px rgb(0 0 0 / 12%);
+
+  @media (prefers-color-scheme: dark) {
+    background: rgb(74 74 74 / 47%);
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    background: var(--sheet-card);
+    backdrop-filter: none;
+  }
+}
+
+@layer components {
+  /* The lifted copy of a row or control. It grows while held, then settles beside its menu. */
+  [data-slot="context-menu-preview"] > * {
+    --lift-shadow: rgb(0 0 0 / 0%);
+    border-radius: var(--corner);
+    /* A translucent control casts a fainter shadow, which shows through it. */
+    filter: drop-shadow(0 0 20px var(--lift-shadow));
+    transition: 350ms var(--ease-menu);
+    transition-property: scale, translate, border-radius, background-color, box-shadow, filter;
+  }
+  [data-slot="context-menu-preview"][data-row] > * {
+    background: var(--card);
+    /* A shadow without content, so it can outlast a cancelled copy. */
+    box-shadow: 0 0 40px var(--lift-shadow);
+    filter: none;
+  }
+  [data-slot="context-menu-preview"][data-stage="press"] > * {
+    --lift-shadow: rgb(0 0 0 / 30%);
+    scale: var(--held);
+    transition: scale 550ms linear(0, .51 36%, 1), box-shadow 400ms ease-in-out, filter 400ms ease-in-out;
+  }
+  [data-slot="context-menu-preview"][data-stage="cancel"] > * {
+    background: none;
+    transition: box-shadow 200ms ease-out;
+  }
+  [data-slot="context-menu-preview"][data-stage="open"] > * {
+    scale: var(--scale);
+    translate: var(--dx) var(--dy);
+    --lift-shadow: rgb(0 0 0 / 30%);
+    border-radius: var(--lifted-corner);
+  }
+  [data-slot="context-menu-preview"][data-row][data-stage="open"] > * {
+    background: var(--sheet-card);
+  }
+  @starting-style {
+    [data-slot="context-menu-preview"][data-stage] > * {
+      scale: 1;
+      translate: 0 0;
+      border-radius: var(--corner);
+      --lift-shadow: rgb(0 0 0 / 0%);
+    }
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -287,8 +357,8 @@
 
 @media not ((hover: hover) and (pointer: fine)) {
   /* iOS can expand a long press to the nearest selectable word outside
-     the control. Scope suppression to the lifetime of a pressed lens. */
-  body:has(:is([data-slot="glass-lens"], [data-slot="stepper"])[data-pressed]) {
+     the control. Scope suppression to the lifetime of a press. */
+  body:has(:is([data-slot="glass-lens"], [data-slot="stepper"], [data-slot="context-menu"])[data-pressed]) {
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
