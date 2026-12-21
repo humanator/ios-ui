@@ -5,7 +5,9 @@ import UIKit
 struct Reference: App {
     var body: some Scene {
         WindowGroup {
-            if CommandLine.arguments.contains("-search") {
+            if CommandLine.arguments.contains("-refresh") {
+                RefreshReference()
+            } else if CommandLine.arguments.contains("-search") {
                 NavigationStack { SearchReference() }
             } else if CommandLine.arguments.contains("-dates") {
                 NavigationStack { DateReference() }
@@ -375,5 +377,75 @@ struct SearchReference: View {
         }
         .navigationTitle("Stops")
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always))
+    }
+}
+
+struct RefreshReference: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController {
+        UINavigationController(rootViewController: RefreshTable(style: .insetGrouped))
+    }
+
+    func updateUIViewController(_ controller: UIViewController, context: Context) {}
+}
+
+final class RefreshTable: UITableViewController {
+    private var count = 0
+    private var finger: CGFloat = 0
+    private var peak: CGFloat = 0
+    private var started: TimeInterval?
+    private var settled = 0
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "Stops"
+        refreshControl = UIRefreshControl()
+        refreshControl?.addTarget(self, action: #selector(refresh), for: .valueChanged)
+        tableView.rowHeight = 52
+        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "stop")
+    }
+
+    @objc private func refresh() {
+        count += 1
+        title = "Refreshing \(count)"
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            self?.started = CACurrentMediaTime()
+            self?.refreshControl?.endRefreshing()
+        }
+    }
+
+    override func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+        finger = 0
+        peak = 0
+    }
+
+    override func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        let offset = -(scrollView.contentOffset.y + scrollView.adjustedContentInset.top)
+        if scrollView.isDragging {
+            finger = max(finger, scrollView.panGestureRecognizer.translation(in: view).y)
+            peak = max(peak, offset)
+        }
+        if let started, offset <= 0.5 {
+            settled = Int((CACurrentMediaTime() - started) * 1000)
+            self.started = nil
+            report()
+        }
+    }
+
+    override func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+        report()
+    }
+
+    private func report() {
+        title = "Pull \(Int(finger)) / \(Int(peak)) · \(count) · \(settled)ms"
+    }
+
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { 50 }
+
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: "stop", for: indexPath)
+        var content = cell.defaultContentConfiguration()
+        content.text = "Stop \(indexPath.row + 1)"
+        cell.contentConfiguration = content
+        return cell
     }
 }

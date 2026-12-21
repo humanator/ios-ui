@@ -52,6 +52,9 @@ test('every registry item is shown', async ({ page, isMobile }) => {
       shown.add('theme')
     }
   }
+  await page.goto('./refresh/')
+  await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible()
+  shown.add('pull-to-refresh')
   await page.goto('./search/')
   await expect(page.getByRole('searchbox')).toBeVisible()
   shown.add('search-bar')

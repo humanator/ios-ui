@@ -44,6 +44,39 @@ The following observations take precedence over the older Figma kit.
 - On a 370pt wide, 52pt tall row, the Delete action is an 87 × 44pt horizontal pill.
   Packed is 92 × 44pt. Both have roughly 10pt of space on each side.
 
+## Pull to refresh
+
+Use `reference/run.sh "$UDID" -refresh` and Lists → Pull to refresh.
+The native title reports peak finger translation, peak table displacement
+before the inset changes, refresh count and settling time in milliseconds.
+On iPhone 17 Simulator, iOS 27.3, Large text, standard contrast, start at
+(200, 290) and drag down over 850 ms. Recorded travel excludes initial
+gesture recognition. The web curve uses requested travel as its input.
+
+| Requested pt | Recorded pt | Displacement pt | Refresh |
+| ---: | ---: | ---: | --- |
+| 90 | 79 | 70 | No |
+| 160 | 147 | 105 | No |
+| 190 | 176 | 119 | No |
+| 230 | 217 | 138 | No |
+| 270 | 250 | 152 | No |
+| 280 | 264 | 155 | Yes |
+| 300 | 278 | 155 | Yes |
+
+A slower 340 pt pull over 2.7 s revealed the first spinner segment near
+60 pt of displacement, half near 115 pt and all eight near 140 pt.
+The first row settled about 62 pt below rest during refresh. Returning
+from the pending inset took about 295 ms on the shorter drags and 480 ms
+on the slow pull. CSS uses a 300 ms ease-out and approximate segment
+progress. Reduced motion removes the spin and settling animation.
+
+UIKit committed even after a 315 pt pull reversed to 30 pt before release.
+Safari also refreshed once on that path. In light and dark, verify a short
+pull, a committed pull, error and retry. The web demo contains scrolling
+inside the list to avoid competing with Safari page refresh. Gestures
+outside it still belong to Safari. Browser-owned gestures that become
+non-cancelable before commitment abort the custom pull.
+
 ## Search
 
 Compare `reference/run.sh "$UDID" -search` with Lists → Search stops.

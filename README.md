@@ -98,6 +98,7 @@ If the light `--tint-text` differs from `--tint`, set it again in the dark block
 | Item | What it is |
 | --- | --- |
 | `theme` | Apple's system colours, type and variants, in `app/ios.css` |
+| `pull-to-refresh` | Refresh a bounded touch scroller or use a keyboard-accessible button |
 | `search-bar` | Search a scrolling list with clear and close actions |
 | `date-picker` | Compact native date, time and local date-time fields |
 | `button`, `badge`, `card`, `checkbox`, `collapsible`, `dialog`, `input`, `label`, `separator`, `sonner`, `textarea`, `native-select` | The base UI pieces, restyled |
@@ -122,7 +123,7 @@ Install everything:
 ```sh
 npx shadcn add --yes @ios/theme @ios/button @ios/badge @ios/card @ios/checkbox @ios/collapsible \
   @ios/dialog @ios/field @ios/input @ios/label @ios/separator @ios/sonner @ios/textarea \
-  @ios/native-select @ios/search-bar @ios/date-picker @ios/grouped-list @ios/form-sheet @ios/swipe-row @ios/swipe @ios/context-menu \
+  @ios/native-select @ios/pull-to-refresh @ios/search-bar @ios/date-picker @ios/grouped-list @ios/form-sheet @ios/swipe-row @ios/swipe @ios/context-menu \
   @ios/floating-button @ios/glass-surface @ios/glass-lens @ios/switch @ios/slider @ios/stepper @ios/segmented-control \
   @ios/use-fine-pointer @ios/app-header @ios/tab-bar @ios/page-shell
 ```
@@ -132,6 +133,25 @@ Without `--overwrite`, shadcn skips any component file that already exists, so s
 Apple-look versions.
 
 Or add only what you use: each item installs the ones it depends on.
+
+### Pull to refresh
+
+```tsx
+import { PullToRefresh } from "@/components/ui/pull-to-refresh"
+
+<PullToRefresh className="h-[55dvh]" onRefresh={reloadStops}>
+  <StopList />
+</PullToRefresh>
+```
+
+Return a promise from `reloadStops`. Reject it to announce failure and
+allow another attempt. The Refresh button and touch gesture share one
+pending operation. Translate `label`, `pendingLabel`, `doneLabel` and
+`errorLabel` as needed. The component owns a bounded scroller. Pulling
+at its top commits once the indicator crosses the native threshold.
+An upward reversal before that point cancels the gesture. Nested scrollers
+and descendants marked `data-no-refresh` keep their own gestures.
+See Lists → Pull to refresh and the [measurements](reference/README.md#pull-to-refresh).
 
 ### Search
 

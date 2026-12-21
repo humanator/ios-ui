@@ -325,6 +325,21 @@
       ]
     },
     {
+      "name": "pull-to-refresh",
+      "type": "registry:ui",
+      "title": "Pull to refresh",
+      "description": "Pull down in a scrolling list to refresh its contents.",
+      "registryDependencies": [
+        "@ios/theme"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/pull-to-refresh.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "grouped-list",
       "type": "registry:ui",
       "title": "Grouped list",
