@@ -9,7 +9,7 @@ const pages = ['./', './lists/', './forms/', './theme/']
 const slots: Record<string, string[]> = {
   './': ['button', 'badge', 'card', 'checkbox', 'collapsible', 'separator', 'tab-bar', 'glass-lens', 'switch', 'slider', 'stepper', 'segmented-control'],
   './lists/': ['grouped-list', 'context-menu'],
-  './forms/': ['field', 'input', 'label', 'textarea', 'native-select'],
+  './forms/': ['field', 'input', 'label', 'textarea', 'native-select', 'date-picker'],
 }
 
 test('every registry item is shown', async ({ page, isMobile }) => {

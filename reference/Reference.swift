@@ -5,7 +5,9 @@ import UIKit
 struct Reference: App {
     var body: some Scene {
         WindowGroup {
-            if CommandLine.arguments.contains("-context-menu") {
+            if CommandLine.arguments.contains("-dates") {
+                NavigationStack { DateReference() }
+            } else if CommandLine.arguments.contains("-context-menu") {
                 ContextMenuReference()
             } else if CommandLine.arguments.contains("-glass-surfaces") {
                 GlassSurfacesReference()
@@ -336,5 +338,28 @@ struct ContextMenuReference: View {
         Button("Move", systemImage: "folder") { last = "Move" }.disabled(true)
         Divider()
         Button("Delete", systemImage: "trash", role: .destructive) { last = "Delete" }
+    }
+}
+
+struct DateReference: View {
+    private static func local(_ day: Int, hour: Int = 0, minute: Int = 0) -> Date {
+        Calendar(identifier: .gregorian).date(from: DateComponents(
+            year: 2028, month: 2, day: day, hour: hour, minute: minute
+        ))!
+    }
+
+    @State private var date = local(29)
+    @State private var time = local(29, hour: 17, minute: 30)
+    @State private var departure = local(29, hour: 17, minute: 30)
+
+    var body: some View {
+        Form {
+            DatePicker("Date", selection: $date, in: Self.local(1)...Self.local(29, hour: 23, minute: 59),
+                       displayedComponents: .date)
+            DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
+            DatePicker("Departure", selection: $departure)
+        }
+        .datePickerStyle(.compact)
+        .navigationTitle("Date and time")
     }
 }

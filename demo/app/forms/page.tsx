@@ -1,3 +1,4 @@
+import { DatePicker } from '@/components/ui/date-picker'
 import { DemoPage } from '@demo/demo-page'
 import { Example } from '@demo/example'
 import { TripForm } from '@demo/trip-form'
@@ -121,6 +122,22 @@ export default function FormsPage() {
               </NativeSelect>
             </div>
           </div>
+        </div>
+      </Example>
+      <Example title="Date and time" items="date-picker">
+        <div id="dates" className="touch:text-[1.0625rem] scroll-mt-28 divide-y divide-border rounded-group bg-card px-5">
+          <label className="flex flex-wrap items-center justify-between gap-1 py-[15px]">
+            Date
+            <DatePicker name="date" min="2028-02-01" max="2028-02-29" defaultValue="2028-02-29" />
+          </label>
+          <label className="flex flex-wrap items-center justify-between gap-1 py-[15px]">
+            Time
+            <DatePicker type="time" name="time" defaultValue="17:30" />
+          </label>
+          <label className="flex flex-wrap items-center justify-between gap-1 py-[15px]">
+            Departure
+            <DatePicker type="datetime-local" name="departure" defaultValue="2028-02-29T17:30" />
+          </label>
         </div>
       </Example>
       <Example title="Glass surfaces" items="floating-button glass-surface">

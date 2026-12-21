@@ -98,6 +98,7 @@ If the light `--tint-text` differs from `--tint`, set it again in the dark block
 | Item | What it is |
 | --- | --- |
 | `theme` | Apple's system colours, type and variants, in `app/ios.css` |
+| `date-picker` | Compact native date, time and local date-time fields |
 | `button`, `badge`, `card`, `checkbox`, `collapsible`, `dialog`, `input`, `label`, `separator`, `sonner`, `textarea`, `native-select` | The base UI pieces, restyled |
 | `switch`, `slider`, `segmented-control` | Native form inputs with a shared glass thumb or selection |
 | `stepper` | Decrement and increment buttons that repeat while held |
@@ -120,7 +121,7 @@ Install everything:
 ```sh
 npx shadcn add --yes @ios/theme @ios/button @ios/badge @ios/card @ios/checkbox @ios/collapsible \
   @ios/dialog @ios/field @ios/input @ios/label @ios/separator @ios/sonner @ios/textarea \
-  @ios/native-select @ios/grouped-list @ios/form-sheet @ios/swipe-row @ios/swipe @ios/context-menu \
+  @ios/native-select @ios/date-picker @ios/grouped-list @ios/form-sheet @ios/swipe-row @ios/swipe @ios/context-menu \
   @ios/floating-button @ios/glass-surface @ios/glass-lens @ios/switch @ios/slider @ios/stepper @ios/segmented-control \
   @ios/use-fine-pointer @ios/app-header @ios/tab-bar @ios/page-shell
 ```
@@ -130,6 +131,25 @@ Without `--overwrite`, shadcn skips any component file that already exists, so s
 Apple-look versions.
 
 Or add only what you use: each item installs the ones it depends on.
+
+### Date and time
+
+```tsx
+import { DatePicker } from "@/components/ui/date-picker"
+
+<label>Date <DatePicker name="date" min="2028-02-01" max="2028-02-29" defaultValue="2028-02-29" /></label>
+<label>Time <DatePicker type="time" name="time" defaultValue="17:30" /></label>
+<label>Departure <DatePicker type="datetime-local" name="departure" defaultValue="2028-02-29T17:30" /></label>
+```
+
+Pass HTML strings to `value`, `defaultValue`, `min` and `max`. Read
+`event.currentTarget.value` in `onChange`. Empty fields return an empty string.
+The browser supplies localized display, editing, validation and dismissal.
+A local date-time has no time zone or offset. When scheduling an instant,
+collect the zone separately and resolve repeated or skipped times explicitly.
+For cancellable editing, keep a draft until the user saves. Dismissing a
+browser picker can retain edits. Only compact entry is supported. See the
+[native comparison](reference/README.md#date-and-time).
 
 ### Context menus
 

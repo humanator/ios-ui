@@ -295,6 +295,21 @@
       ]
     },
     {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date picker",
+      "description": "Compact native date, time and local date-time inputs.",
+      "registryDependencies": [
+        "@ios/theme"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/date-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "grouped-list",
       "type": "registry:ui",
       "title": "Grouped list",

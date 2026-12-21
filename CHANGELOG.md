@@ -6,6 +6,9 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Added compact date, time and local date-time fields with native browser
+  pickers, form examples and an iOS reference fixture.
+
 - Compare native and Safari captures with live controls and scrub tab motion
   in the demo’s new comparison playground.
 

@@ -43,6 +43,28 @@ The following observations take precedence over the older Figma kit.
   including 12pt inside the picker. The form sheet row is 52pt before sheet scaling.
 - On a 370pt wide, 52pt tall row, the Delete action is an 87 × 44pt horizontal pill.
   Packed is 92 × 44pt. Both have roughly 10pt of space on each side.
+
+## Date and time
+
+Run `reference/run.sh "$UDID" -dates` and compare Forms → Date and time.
+On iPhone 17 Simulator, iOS 27.3, Large text, standard contrast, light and
+dark, the compact SwiftUI date measured 122 × 34 pt and the time 86 × 36 pt.
+Safari measured 122 × 34 and 88 × 36 pt. Safari presents one combined value
+with “at” where SwiftUI offers separate date and time buttons. Browser-owned
+popover content and localized intrinsic widths cannot be styled by the page.
+
+The default English locale showed 29 Feb 2028 and 5:30 pm. Adding
+`-AppleLocale en_GB` to each app launch produced 17:30 in SwiftUI and
+two wheels at 17 and 30 in Safari. Safari's page still reported 5:30 pm
+with that process-only override. The control delegates hour cycle and
+date order to the browser. No global system locale was changed.
+
+Tap outside without editing and check that 29 February remains selected.
+In Safari, selecting 28 February and tapping outside retained the 28th.
+The date is limited to February 2028. Check the lower and upper boundaries
+and the invalid 2027 leap day. The WebKit tests also preserve 02:30 across
+Sydney's April overlap and October gap as local strings.
+
 ## Swipe actions
 
 On the iPhone 17 simulator, press a packing row for 0.08s with XCUITest.
