@@ -1,5 +1,19 @@
 # iOS 27 reference
 
+## Physical iPhone
+
+Open `reference/Reference.xcodeproj` in Xcode 27. Select the Reference target,
+choose your team under Signing & Capabilities, then select your paired iPhone
+running iOS 27 or later and press Command-R. Enable Developer Mode if prompted.
+To keep your team out of the shared project, you can instead put
+`DEVELOPMENT_TEAM = YOUR_TEAM_ID` in the ignored `reference/Signing.local.xcconfig`.
+Automatic signing uses the team ID as a suffix on the device bundle identifier.
+
+For a specific fixture, open Edit Scheme → Run → Arguments and add a launch
+argument such as `-components`. Clear it to return to the default controls.
+
+## Simulator
+
 Run the SwiftUI reference with Xcode 27 and a booted iPhone simulator. The app uses a
 native menu picker, a grouped list with swipe actions, a form sheet and a confirmation alert.
 The script builds in a temporary directory and installs only on the simulator.
