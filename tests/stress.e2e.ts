@@ -6,17 +6,34 @@ test('the stress test keeps refraction on for 1,000 rows and exports both passes
   await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
   await page.goto('./stress/')
   const canvas = page.locator('[data-slot=tab-glass]')
+  const start = page.getByRole('button', { name: 'Compare both' })
+  const stopGlass = page.getByRole('button', { name: /Stop · HTML glass/ })
   await expect(canvas).toHaveAttribute('data-backdrop', 'html')
+
+  // Check both starting orders before sustained scrolling can trigger timing
+  // fallback. Changing row count doesn't reset the renderer's quality level.
+  await page.getByRole('button', { name: '50 rows' }).click()
+  await expect(page.locator('#stress-feed li')).toHaveCount(50)
+  await expect(canvas).toHaveAttribute('data-backdrop', 'html')
+  await start.click()
+  await page.getByRole('button', { name: /Stop · CSS blur/ }).click()
+  await expect(canvas).toHaveAttribute('data-backdrop', 'html')
+  await start.click()
+  await stopGlass.click()
+  await expect(start).toBeVisible()
+  await expect(page.locator('#stress-feed')).not.toHaveAttribute('inert')
+
   await page.getByRole('button', { name: '1000 rows' }).click()
   await expect(page.locator('#stress-feed li')).toHaveCount(1000)
   await expect(canvas).toHaveAttribute('data-backdrop', 'html')
-  const start = page.getByRole('button', { name: 'Compare both' })
   await start.click()
   await expect(canvas).toBeHidden()
   await expect(page.getByRole('button', { name: '500 rows' })).toBeDisabled()
-  await expect(page.getByRole('button', { name: /Stop · HTML glass/ })).toBeVisible({ timeout: 15000 })
+  // A missing locator in expect() snapshots the entire accessibility tree.
+  // At 1,000 rows that can block the pass's 750 ms warm-up. waitFor skips the snapshot.
+  await stopGlass.waitFor({ state: 'visible', timeout: 15000 })
   await expect(canvas).toBeVisible()
-  await expect(start).toBeVisible({ timeout: 15000 })
+  await start.waitFor({ state: 'visible', timeout: 15000 })
   await expect(page.getByText(/0\.0% node limit/)).toBeVisible()
   await page.getByText('Device test and export').click()
   const download = page.waitForEvent('download')
@@ -29,12 +46,6 @@ test('the stress test keeps refraction on for 1,000 rows and exports both passes
   await page.getByText('Device test and export').click()
   await expect(page.locator('tbody td')).toHaveCount(6)
   await expect(page.locator('tbody')).not.toContainText('—')
-  await page.getByRole('button', { name: '50 rows' }).click()
-  await expect(canvas).toHaveAttribute('data-backdrop', 'html')
-  await start.click()
-  await page.getByRole('button', { name: /Stop · HTML glass/ }).click()
-  await expect(start).toBeVisible()
-  await expect(page.locator('#stress-feed')).not.toHaveAttribute('inert')
 })
 
 test('culling follows variable-height rows and keeps a limit for dense content', async ({ page, isMobile }) => {
