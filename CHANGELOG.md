@@ -6,6 +6,9 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Added an opt-in vibration test to the demo device tools. It records browser
+  support and activation results without changing registry controls.
+
 - Added list and detail navigation with interactive back gestures, history,
   focus restoration and support for right-to-left layouts.
 

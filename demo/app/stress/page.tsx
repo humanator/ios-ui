@@ -233,6 +233,7 @@ export default function StressPage() {
             <button disabled={running} className="mr-4 py-3 font-semibold underline" onClick={() => toggle(true)}>Run all 16 passes</button>
             <button disabled={!report.length || running} className="py-3 font-semibold underline disabled:opacity-50" onClick={exportResults}>Export JSON</button>
             <a className="block py-3 underline" href="./refresh/">Compare main-thread and worker draws</a>
+            <a className="block py-3 underline" href="./haptics/">Test optional haptic feedback</a>
           </details>
         </section>
         <div id="stress-feed" ref={feed} aria-label="Test itinerary" role="region" tabIndex={0}

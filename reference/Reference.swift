@@ -5,7 +5,9 @@ import UIKit
 struct Reference: App {
     var body: some Scene {
         WindowGroup {
-            if CommandLine.arguments.contains("-stack") {
+            if CommandLine.arguments.contains("-haptics") {
+                NavigationStack { FeedbackReference() }
+            } else if CommandLine.arguments.contains("-stack") {
                 StackReference()
             } else if CommandLine.arguments.contains("-refresh") {
                 RefreshReference()
@@ -463,5 +465,25 @@ struct StackReference: View {
             }
             .navigationTitle("Stops")
         }
+    }
+}
+
+struct FeedbackReference: View {
+    @State private var selected = "Train"
+    @State private var saved = 0
+
+    var body: some View {
+        Form {
+            Picker("Travel by", selection: $selected) {
+                Text("Train").tag("Train")
+                Text("Bus").tag("Bus")
+            }
+            .pickerStyle(.segmented)
+            .sensoryFeedback(.selection, trigger: selected)
+            Button("Save trip") { saved += 1 }
+                .sensoryFeedback(.impact(weight: .light), trigger: saved)
+            Text("Saved \(saved)")
+        }
+        .navigationTitle("Haptic feedback")
     }
 }

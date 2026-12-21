@@ -44,6 +44,30 @@ The following observations take precedence over the older Figma kit.
 - On a 370pt wide, 52pt tall row, the Delete action is an 87 × 44pt horizontal pill.
   Packed is 92 × 44pt. Both have roughly 10pt of space on each side.
 
+## Optional haptic feedback
+
+Run `reference/run.sh "$UDID" -haptics` and open `/ios-ui/stress/haptics/`.
+The native fixture uses selection and light impact feedback. The web
+experiment requests short vibrations only after enabling the checkbox.
+It makes a single request when the selection changes or Save is activated.
+A repeated selection, editing the notes and exporting data never request
+feedback. Missing APIs, inactive gestures and denied requests leave the
+action usable. There is no vibration in the installed registry components.
+
+| Environment | Observation |
+| --- | --- |
+| iPhone 17 Simulator, iOS 27.3 Safari | Vibration API absent. Train, Bus and Save worked in light and dark. |
+| Same simulator, Home Screen web app | Standalone launch detected. API absent. Selection and Save worked. |
+| Desktop Chrome 158.0.8127.108, headless macOS | A separate load-time check returned false before activation. A click returned true. |
+
+These are API results only. No physical pulse was verified. For hardware
+review, repeat on the same phone in Safari and after Add to Home Screen
+with Open as Web App enabled. Compare to the native fixture. Note device,
+OS version, system haptics settings, selection, commit and any duplicate
+or absent pulses. Export the last 20 actions on each run. The JSON stays
+local and records API results, user activation, launch context, appearance
+and notes. Keep this opt-in until the hardware comparison is available.
+
 ## Interactive navigation
 
 Run `reference/run.sh "$UDID" -stack`. Open Stop 1, then compare with
