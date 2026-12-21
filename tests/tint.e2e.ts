@@ -31,7 +31,7 @@ for (const tint of TINTS) {
     await expect(swatch).toHaveCSS('background-color', color)
     await swatch.check()
     await expectTint(page, color)
-    await page.getByRole('link', { name: 'Controls' }).click()
+    await page.getByRole('link', { name: 'Controls', exact: true }).click()
     await expect(tab(page)).toHaveText('Controls')
     await expectTint(page, color)
     await page.reload()
