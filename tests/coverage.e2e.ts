@@ -52,6 +52,9 @@ test('every registry item is shown', async ({ page, isMobile }) => {
       shown.add('theme')
     }
   }
+  await page.goto('./stack/')
+  await expect(page.locator('[data-slot=navigation-stack]')).toBeVisible()
+  shown.add('navigation-stack')
   await page.goto('./refresh/')
   await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible()
   shown.add('pull-to-refresh')

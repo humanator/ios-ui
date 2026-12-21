@@ -6,6 +6,9 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Added list and detail navigation with interactive back gestures, history,
+  focus restoration and support for right-to-left layouts.
+
 - Added pull-to-refresh for scrolling lists, with progress feedback, a Refresh
   button, failure recovery and reduced-motion support.
 

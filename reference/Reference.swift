@@ -5,7 +5,9 @@ import UIKit
 struct Reference: App {
     var body: some Scene {
         WindowGroup {
-            if CommandLine.arguments.contains("-refresh") {
+            if CommandLine.arguments.contains("-stack") {
+                StackReference()
+            } else if CommandLine.arguments.contains("-refresh") {
                 RefreshReference()
             } else if CommandLine.arguments.contains("-search") {
                 NavigationStack { SearchReference() }
@@ -447,5 +449,19 @@ final class RefreshTable: UITableViewController {
         content.text = "Stop \(indexPath.row + 1)"
         cell.contentConfiguration = content
         return cell
+    }
+}
+
+struct StackReference: View {
+    var body: some View {
+        NavigationStack {
+            List(1...40, id: \.self) { index in
+                NavigationLink("Stop \(index)") {
+                    List(1...30, id: \.self) { Text("Detail \($0)") }
+                        .navigationTitle("Stop \(index)")
+                }
+            }
+            .navigationTitle("Stops")
+        }
     }
 }

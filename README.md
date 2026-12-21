@@ -98,6 +98,7 @@ If the light `--tint-text` differs from `--tint`, set it again in the dark block
 | Item | What it is |
 | --- | --- |
 | `theme` | Apple's system colours, type and variants, in `app/ios.css` |
+| `navigation-stack` | List and detail navigation with interactive swipe back |
 | `pull-to-refresh` | Refresh a bounded touch scroller or use a keyboard-accessible button |
 | `search-bar` | Search a scrolling list with clear and close actions |
 | `date-picker` | Compact native date, time and local date-time fields |
@@ -125,7 +126,7 @@ npx shadcn add --yes @ios/theme @ios/button @ios/badge @ios/card @ios/checkbox @
   @ios/dialog @ios/field @ios/input @ios/label @ios/separator @ios/sonner @ios/textarea \
   @ios/native-select @ios/pull-to-refresh @ios/search-bar @ios/date-picker @ios/grouped-list @ios/form-sheet @ios/swipe-row @ios/swipe @ios/context-menu \
   @ios/floating-button @ios/glass-surface @ios/glass-lens @ios/switch @ios/slider @ios/stepper @ios/segmented-control \
-  @ios/use-fine-pointer @ios/app-header @ios/tab-bar @ios/page-shell
+  @ios/use-fine-pointer @ios/navigation-stack @ios/app-header @ios/tab-bar @ios/page-shell
 ```
 
 Without `--overwrite`, shadcn skips any component file that already exists, so shadcn's stock
@@ -133,6 +134,25 @@ Without `--overwrite`, shadcn skips any component file that already exists, so s
 Apple-look versions.
 
 Or add only what you use: each item installs the ones it depends on.
+
+### List and detail navigation
+
+```tsx
+import { NavigationStack } from "@/components/navigation-stack"
+
+<NavigationStack id="stops" detail={key => <Stop id={key} />}>
+  {push => <button onClick={() => push("pier")}>Pier</button>}
+</NavigationStack>
+```
+
+Use a client component, a unique stack ID and a stable string key per
+detail. The bounded stack keeps the list mounted and gives each detail
+a same-document history entry at the current URL. Back, Forward, the
+Back button and swipe dismissal share that entry. Detail keys are local
+to history and cannot be shared by copying the URL. Keep the stack inside
+the persistent page shell. Use normal links for other routes. Set
+`data-no-pop` on custom horizontal controls. See Lists → Browse stop details
+and the [gesture measurements](reference/README.md#interactive-navigation).
 
 ### Pull to refresh
 

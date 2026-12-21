@@ -468,6 +468,22 @@
       ]
     },
     {
+      "name": "navigation-stack",
+      "type": "registry:block",
+      "title": "Navigation stack",
+      "description": "List and detail navigation with interactive back gestures.",
+      "registryDependencies": [
+        "@ios/theme"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/blocks/navigation-stack.tsx",
+          "type": "registry:component",
+          "target": "components/navigation-stack.tsx"
+        }
+      ]
+    },
+    {
       "name": "glass-lens",
       "type": "registry:lib",
       "title": "Glass lens",

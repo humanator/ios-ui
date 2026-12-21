@@ -44,6 +44,25 @@ The following observations take precedence over the older Figma kit.
 - On a 370pt wide, 52pt tall row, the Delete action is an 87 × 44pt horizontal pill.
   Packed is 92 × 44pt. Both have roughly 10pt of space on each side.
 
+## Interactive navigation
+
+Run `reference/run.sh "$UDID" -stack`. Open Stop 1, then compare with
+Lists → Browse stop details. On the iPhone 17 simulator, iOS 27.3, Large
+text, standard contrast, start at x=5 pt. A drag over 850 ms followed by
+a 300 ms hold cancelled at 195 pt and completed at 210 pt. A 100 pt
+flick over 130 ms completed. A 270 pt drag reversing 145 pt over 300 ms
+cancelled. A 235 pt drag from x=80 also completed. With 180 pt of travel
+the detail edge was near x=153 and the underlying list shifted about 40 pt.
+
+The web approximation subtracts 24 pt for recognition and projects the
+last velocity over 160 ms unless held for 100 ms. Release uses a 300 ms
+CSS transition. Reduced Motion removes that transition. The demo uses a
+bounded list and detail pair within one route. Browser gestures that
+cancel pointer delivery take precedence. In Safari, 195 and 215 pt held
+drags cancelled and completed respectively. A 105 pt flick completed
+in dark appearance in both apps. The extreme screen edge is browser
+dependent. Use the Back button when the browser reserves it.
+
 ## Pull to refresh
 
 Use `reference/run.sh "$UDID" -refresh` and Lists → Pull to refresh.

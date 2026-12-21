@@ -102,7 +102,7 @@ export function SwipeRow({ lead, trail, children }: { lead?: SwipeAction; trail?
   }
 
   return (
-    <div ref={row} data-swiped={dx !== 0 || undefined} className="relative isolate">
+    <div ref={row} data-slot="swipe-row" data-swiped={dx !== 0 || undefined} className="relative isolate">
       <div
         className={cn(
           'relative z-1 touch-pan-y',

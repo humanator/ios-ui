@@ -17,7 +17,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
   const current = usePathname().replace(/\/$/, '') || '/'
   if (current === '/compare' || current === '/compare/live' || current === '/stress' || current.startsWith('/stress/')) return children
   return (
-    <PageShell tabs={tabs} current={current === '/glass' ? '/forms' : ['/search', '/refresh'].includes(current) ? '/lists' : current} glassSource={current === '/theme' ? 'glass-stripes' : undefined}>
+    <PageShell tabs={tabs} current={current === '/glass' ? '/forms' : ['/search', '/refresh', '/stack'].includes(current) ? '/lists' : current} glassSource={current === '/theme' ? 'glass-stripes' : undefined}>
       {children}
     </PageShell>
   )
