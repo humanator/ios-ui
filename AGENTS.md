@@ -9,7 +9,7 @@ project concern.** Apply this to appearance, interactions and animations.
 - Treat the native control on iOS 27 (currently tested on iOS 27.2) as the source of truth.
   If it differs from Figma, the existing implementation or a test expectation,
   follow the shipped control.
-- Use [Apple’s iOS 26 Figma library](https://www.figma.com/design/oDZkU7RERqd1wygV0VceiR/iOS-and-iPadOS-26--Community-)
+- Use [Apple’s iOS 27 Figma library](https://www.figma.com/design/lp0sMVyeP69IpVsYJQpM9f/iOS-and-iPadOS-27--Community-)
   as a secondary reference for measurements, typography, colours, layered fills and states.
   Verify differences against the native controls in `reference/`.
 - Compare the web control in Safari with its native counterpart on an iPhone

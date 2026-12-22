@@ -37,7 +37,7 @@ export function SegmentedControl({ options, value, defaultValue, onValueChange, 
   return (
     <span ref={root} role="radiogroup" aria-label={label} data-slot="segmented-control" {...handlers}
       className={cn('relative inline-flex min-h-11 w-full touch-pan-y select-none [-webkit-touch-callout:none] items-center align-middle', disabled && 'opacity-50', className)}>
-      <span className="relative flex min-h-8 w-full items-stretch rounded-full bg-black/[0.07] dark:bg-white/[0.11] contrast-more:outline"
+      <span className="relative flex min-h-8 w-full items-stretch rounded-full bg-[rgb(118_118_127/12%)] dark:bg-[rgb(117_117_129/24%)] contrast-more:outline"
         style={{ '--count': count } as CSSProperties}>
         {selected >= 0 && <ControlLens segmented raised={raised} offset={`calc(${center / count * 100}% + 2px)`} />}
         {options.map((option, i) => (

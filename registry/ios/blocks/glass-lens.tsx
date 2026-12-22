@@ -66,7 +66,7 @@ export function ControlLens({ offset, raised, segmented = false, tracking = rais
         ? 'scale(calc(1 + var(--lift) * .17),calc(1 + var(--lift) * .55))'
         : 'scale(calc(1 + var(--lift) * .6),calc(1 + var(--lift) * .58))' }}>
       <span className={cn('absolute inset-0 rounded-full bg-white shadow-[0_1px_6px_#0002] opacity-[calc(1-var(--lift)*.94)] contrast-more:opacity-100 [@media(prefers-reduced-transparency:reduce)]:opacity-100',
-        segmented && 'shadow-sm dark:bg-[#5b5b60]')} />
+        segmented && 'shadow-sm dark:bg-[rgb(234_234_244/30%)]')} />
       <LensSurface />
     </span>
   )

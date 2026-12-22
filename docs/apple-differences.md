@@ -2,11 +2,11 @@
 
 Generated from `tests/apple.ts` by `npx vitest run -u`. Don't edit it.
 
-The target is iOS 27. We check 114 measurements on a 402px wide iPhone unless noted.
-The [native reference](../reference/README.md) takes precedence over the iOS 26 Figma library.
-Measurements without a newer native comparison still use Figma.
+The target is iOS 27. We check 143 measurements on a 402px wide iPhone unless noted.
+The [native reference](../reference/README.md) takes precedence over [Apple’s iOS 27 Figma library](https://www.figma.com/design/lp0sMVyeP69IpVsYJQpM9f/iOS-and-iPadOS-27--Community-).
+See [tokens and component coverage](ios-27-figma.md) for kit differences and gaps.
 
-1 measurements differ.
+1 measurement differs.
 
 | What | Apple | Ours | Does the web force it? | Note |
 | --- | --- | --- | --- | --- |
