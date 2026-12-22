@@ -1,0 +1,24 @@
+{
+  "context": "browser",
+  "navigatorStandalone": false,
+  "displayModeStandalone": false,
+  "date": "2026-12-22T03:26:45.559Z",
+  "browser": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Mobile/15E148 Safari/604.1",
+  "duration": 6000,
+  "workerTargetHz": 120,
+  "presentedHz": null,
+  "main": {
+    "draws": 360,
+    "hz": 59.953239812959254,
+    "p95": 19,
+    "slow": 1
+  },
+  "worker": {
+    "draws": 720,
+    "hz": 120.03338898163607,
+    "p95": 10,
+    "slow": 0
+  },
+  "moves": 135,
+  "inputHz": 45.37758211987809
+}

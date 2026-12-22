@@ -546,6 +546,10 @@ than the two-row reference, especially with Safari's larger toolbar.
 
 ### Glass device runs
 
+[Physical iPhone 14 Pro results and exports, 22 December 2026](measurements/2026-12-22-iphone-14-pro/README.md)
+include both Safari appearances and an Instruments trace. The dark sweep
+showed 60 composite swaps/s while the worker submitted about 120 draws/s.
+
 The original iPhone 14 Pro screenshots showed 60 FPS for both renderers at 500
 rows, 17 ms p95 and no frames over 25 ms. At 1,000 rows CSS blur recorded 60 FPS,
 18 ms p95 and no slow frames. The glass pass recorded 60 FPS, 17 ms p95 and one
