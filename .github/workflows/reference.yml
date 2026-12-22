@@ -16,8 +16,12 @@ jobs:
         shell: bash
     env:
       UDID: ${{ vars.IOS_REFERENCE_UDID }}
-      OUTPUT: ${{ runner.temp }}/reference-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
+      - name: Prepare capture directory
+        run: |
+          : "${UDID:?Set the IOS_REFERENCE_UDID repository variable}"
+          output=$(mktemp -d "$RUNNER_TEMP/reference-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.XXXXXX")
+          echo "OUTPUT=$output/captures" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -56,7 +60,7 @@ jobs:
         if: ${{ !cancelled() && steps.compare.outputs.status != '' }}
         run: python reference/motion.py "$OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload reference evidence
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.OUTPUT != '' }}
         uses: actions/upload-artifact@v7
         with:
           name: ios-reference-${{ github.sha }}
