@@ -28,15 +28,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
       - name: Build demo and install capture tools
         run: |
           npm install -g npm@12
           npm ci
           npm run demo:build
-          python -m pip install Pillow
+          python3 -m venv "$RUNNER_TEMP/reference-python"
+          "$RUNNER_TEMP/reference-python/bin/python" -m pip install Pillow
+          echo "$RUNNER_TEMP/reference-python/bin" >> "$GITHUB_PATH"
           npm install --prefix "$RUNNER_TEMP/reference-tools" agent-device@0.22.0
           echo "$RUNNER_TEMP/reference-tools/node_modules/.bin" >> "$GITHUB_PATH"
           ffprobe -version
