@@ -18,6 +18,7 @@ export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
   let frame = 0, last = 0, origin = 0, anchor = 0, down = 0
   let x = 0, velocity = 0, target = 0, lift = 0, liftVelocity = 0
   let previous = 0, time = 0, speed = 0, stretch = 0
+  let tapUntil = 0
   let phase: 'idle' | 'press' | 'drag' | 'settle' = 'idle'
 
   function hide() {
@@ -35,10 +36,16 @@ export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
     const dt = Math.max(0, (now - last) / 1000)
     last = now
     const held = phase !== 'settle'
-    const next = spring(x, velocity, target, dt)
+    const next = tapUntil ? spring(x, velocity, target, dt, 16, 12) : spring(x, velocity, target, dt)
     x = next.x
     velocity = next.v
-    const height = spring(lift, liftVelocity, held ? 1 : 0, dt)
+    // A quick tap stays raised through travel. Split frames that straddle
+    // the start of the descent, including delayed frames during navigation.
+    const up = held ? dt : Math.min(dt, Math.max(0, dt + (tapUntil - now) / 1000))
+    let height = spring(lift, liftVelocity, 1, up)
+    if (up < dt) height = tapUntil
+      ? spring(height.x, height.v, 0, dt - up, 18, 11)
+      : spring(height.x, height.v, 0, dt - up)
     lift = Math.max(0, height.x)
     liftVelocity = height.v
     // One tab in 300ms travels around 270px/s. Respond at that speed,
@@ -46,7 +53,7 @@ export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
     const load = phase === 'drag' ? Math.tanh(Math.abs(velocity) / 430) : 0
     const response = load > stretch ? 36 : 16
     stretch += (load - stretch) * (1 - Math.exp(-dt * response))
-    if (!held && lift < 0.002 && Math.abs(x - target) < 0.1 && Math.abs(velocity) < 3) {
+    if (!held && now >= tapUntil && lift < 0.002 && Math.abs(x - target) < 0.1 && Math.abs(velocity) < 3) {
       hide()
       return
     }
@@ -95,6 +102,7 @@ export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
     down = previous = clientX
     time = performance.now()
     speed = 0
+    tapUntil = !regrab && Math.abs(target - x) > radius ? time + 195 : 0
     phase = 'press'
 
     cancelAnimationFrame(frame)
@@ -106,6 +114,7 @@ export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
     if (phase !== 'press' && phase !== 'drag') return
     const delta = clientX - down
     if (phase === 'press' && Math.abs(delta) < 3) return
+    tapUntil = 0
     phase = 'drag'
     const now = performance.now()
     const elapsed = Math.max(4, now - time)
@@ -122,6 +131,7 @@ export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
     if (!cancelled && phase === 'drag' && performance.now() - time < 60) {
       velocity = velocity * 0.7 + speed * 0.3
     }
+    if (cancelled || center !== target) tapUntil = 0
     phase = 'settle'
     target = center
     wake()

@@ -6,6 +6,9 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Quick taps between tabs keep the lens raised as it travels, then settle
+  into the selected tab even when navigation delays the first frame.
+
 ## 0.5.0
 
 - Added an opt-in vibration test to the demo device tools. It records browser
