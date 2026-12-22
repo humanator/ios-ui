@@ -1,0 +1,193 @@
+{
+  "date": "2026-12-22T04:06:00.335Z",
+  "notes": "",
+  "context": "standalone",
+  "navigatorStandalone": true,
+  "displayModeStandalone": false,
+  "browser": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Mobile/15E148 Safari/604.1",
+  "viewport": [
+    393,
+    793
+  ],
+  "pixelRatio": 3,
+  "warmup": 750,
+  "duration": 6000,
+  "passes": [
+    {
+      "mode": "CSS blur",
+      "rows": 50,
+      "fps": 59.950041631973356,
+      "p95": 17,
+      "slow": 0,
+      "cadence": 60,
+      "budget": 0,
+      "timing": 0,
+      "reduced": 0
+    },
+    {
+      "mode": "HTML glass",
+      "rows": 50,
+      "fps": 59.96002664890073,
+      "p95": 17,
+      "slow": 0,
+      "cadence": 59.90016638935108,
+      "budget": 0,
+      "timing": 0,
+      "reduced": 0
+    },
+    {
+      "mode": "HTML glass",
+      "rows": 50,
+      "fps": 59.96002664890073,
+      "p95": 17,
+      "slow": 0,
+      "cadence": 59.93150684931507,
+      "budget": 0,
+      "timing": 0,
+      "reduced": 0
+    },
+    {
+      "mode": "CSS blur",
+      "rows": 50,
+      "fps": 59.950041631973356,
+      "p95": 17,
+      "slow": 0,
+      "cadence": 59.93150684931507,
+      "budget": 0,
+      "timing": 0,
+      "reduced": 0
+    },
+    {
+      "mode": "CSS blur",
+      "rows": 200,
+      "fps": 59.950041631973356,
+      "p95": 17,
+      "slow": 0,
+      "cadence": 60,
+      "budget": 0,
+      "timing": 0,
+      "reduced": 0
+    },
+    {
+      "mode": "HTML glass",
+      "rows": 200,
+      "fps": 59.96002664890073,
+      "p95": 17,
+      "slow": 0,
+      "cadence": 60,
+      "budget": 0,
+      "timing": 0,
+      "reduced": 0
+    },
+    {
+      "mode": "HTML glass",
+      "rows": 200,
+      "fps": 59.96002664890073,
+      "p95": 17,
+      "slow": 1,
+      "cadence": 59.93150684931507,
+      "budget": 0,
+      "timing": 0,
+      "reduced": 0
+    },
+    {
+      "mode": "CSS blur",
+      "rows": 200,
+      "fps": 59.96002664890073,
+      "p95": 17,
+      "slow": 0,
+      "cadence": 59.93150684931507,
+      "budget": 0,
+      "timing": 0,
+      "reduced": 0
+    },
+    {
+      "mode": "CSS blur",
+      "rows": 500,
+      "fps": 59.61923847695391,
+      "p95": 17,
+      "slow": 1,
+      "cadence": 59.90016638935108,
+      "budget": 0,
+      "timing": 0,
+      "reduced": 0
+    },
+    {
+      "mode": "HTML glass",
+      "rows": 500,
+      "fps": 59.96002664890073,
+      "p95": 17,
+      "slow": 0,
+      "cadence": 60,
+      "budget": 0,
+      "timing": 0,
+      "reduced": 0
+    },
+    {
+      "mode": "HTML glass",
+      "rows": 500,
+      "fps": 59.96002664890073,
+      "p95": 17,
+      "slow": 0,
+      "cadence": 59.93150684931507,
+      "budget": 0,
+      "timing": 0,
+      "reduced": 0
+    },
+    {
+      "mode": "CSS blur",
+      "rows": 500,
+      "fps": 59.460359760159896,
+      "p95": 17,
+      "slow": 1,
+      "cadence": 59.93150684931507,
+      "budget": 0,
+      "timing": 0,
+      "reduced": 0
+    },
+    {
+      "mode": "CSS blur",
+      "rows": 1000,
+      "fps": 59.953239812959254,
+      "p95": 17,
+      "slow": 0,
+      "cadence": 59.90016638935108,
+      "budget": 0,
+      "timing": 0,
+      "reduced": 0
+    },
+    {
+      "mode": "HTML glass",
+      "rows": 1000,
+      "fps": 59.11740216486262,
+      "p95": 17,
+      "slow": 1,
+      "cadence": 59.90016638935108,
+      "budget": 0,
+      "timing": 0,
+      "reduced": 0
+    },
+    {
+      "mode": "HTML glass",
+      "rows": 1000,
+      "fps": 59.950041631973356,
+      "p95": 17,
+      "slow": 0,
+      "cadence": 59.93150684931507,
+      "budget": 0,
+      "timing": 0,
+      "reduced": 0
+    },
+    {
+      "mode": "CSS blur",
+      "rows": 1000,
+      "fps": 59.950041631973356,
+      "p95": 17,
+      "slow": 0,
+      "cadence": 59.93150684931507,
+      "budget": 0,
+      "timing": 0,
+      "reduced": 0
+    }
+  ]
+}

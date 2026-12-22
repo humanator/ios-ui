@@ -9,23 +9,37 @@ user agent reports a different OS token.
 
 ## Scrolling list
 
-Each browser export contains both renderer orders at 50, 200, 500 and
+Each Safari and Home Screen export contains both renderer orders at 50, 200, 500 and
 1,000 rows. Each pass includes a 750 ms warm-up and six seconds of
 scrolling. A temporary local script pressed the existing run button
 and collected the JSON blob after completion. Device automation and
-occasional screenshots may have added overhead. One run per appearance
+occasional screenshots may have added overhead. One run per context and appearance
 cannot establish an appearance-related performance difference.
 
-| Safari | Renderer | Callback FPS range | Worst p95 | Total intervals over 25 ms | Fallback |
+| Context and appearance | Renderer | Callback FPS range | Worst p95 | Total intervals over 25 ms | Fallback |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Light | CSS blur | 59.62–59.95 | 17 ms | 3 | n/a |
-| Light | HTML glass | 58.62–59.96 | 17 ms | 7 | 0% |
-| Dark | CSS blur | 59.94–59.96 | 17 ms | 0 | n/a |
-| Dark | HTML glass | 59.95–59.96 | 17 ms | 1 | 0% |
+| Safari light | CSS blur | 59.62–59.95 | 17 ms | 3 | n/a |
+| Safari light | HTML glass | 58.62–59.96 | 17 ms | 7 | 0% |
+| Safari dark | CSS blur | 59.94–59.96 | 17 ms | 0 | n/a |
+| Safari dark | HTML glass | 59.95–59.96 | 17 ms | 1 | 0% |
+| Home Screen light | CSS blur | 59.46–59.96 | 17 ms | 2 | n/a |
+| Home Screen light | HTML glass | 59.12–59.96 | 17 ms | 2 | 0% |
+| Home Screen dark | CSS blur | 58.95–59.95 | 17 ms | 5 | n/a |
+| Home Screen dark | HTML glass | 59.46–60.21 | 17 ms | 5 | 0% |
 
-Warm-up cadence stayed between 59.83 and 60.03 Hz. Neither glass
-run reported reduced sampling, node-budget fallback or timing fallback.
-At 1,000 rows all four glass passes exercised the renderer. The original
+Both [light](standalone-light.json) and [dark](standalone-dark.json)
+Home Screen exports reported `navigator.standalone === true` even though
+the standalone display-mode query returned false. Both flags were false
+in [light](browser-light.json) and [dark](browser-dark.json) Safari.
+The Home Screen viewport was 393 × 793 CSS pixels versus 393 × 695
+in Safari. Both used a device pixel ratio of 3. The [launch checks](capabilities.json)
+found no Vibration API in any combination. The screen sizes in those checks
+are browser-reported screen dimensions, distinct from the viewport in each export.
+
+Warm-up cadence ranged from 59.83 to 60.03 Hz in Safari and from
+59.85 to 60.00 Hz on the Home Screen. None of the 32 glass passes
+reported reduced sampling, node-budget fallback or timing fallback.
+At 1,000 rows all eight glass passes exercised the renderer. The original
 14 Pro baseline hit the node budget throughout at that size, so comparing
 their FPS directly would compare different rendering paths.
 
@@ -44,7 +58,7 @@ upper bar. Its event rate does not measure human touch sampling.
 
 ## Display trace
 
-A separate dark sweep recorded 354 main and 720 worker submissions
+A separate Safari dark sweep recorded 354 main and 720 worker submissions
 ([export](worker-dark-trace.json)). Xcode Instruments attached to Safari
 with Animation Hitches, Display and Core Animation FPS. The trace began
 at 14:27:04.730 AEDT. The browser exported at 14:27:12.354. The device

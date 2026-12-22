@@ -1,0 +1,46 @@
+[
+  {
+    "page": "/ios-ui/stress/",
+    "mode": "light",
+    "context": "browser",
+    "vibrate": "undefined",
+    "screen": [
+      414,
+      896
+    ],
+    "contrast": false
+  },
+  {
+    "page": "/ios-ui/stress/",
+    "mode": "dark",
+    "context": "browser",
+    "vibrate": "undefined",
+    "screen": [
+      414,
+      896
+    ],
+    "contrast": false
+  },
+  {
+    "page": "/ios-ui/stress/",
+    "mode": "light",
+    "context": "standalone",
+    "vibrate": "undefined",
+    "screen": [
+      393,
+      852
+    ],
+    "contrast": false
+  },
+  {
+    "page": "/ios-ui/stress/",
+    "mode": "dark",
+    "context": "standalone",
+    "vibrate": "undefined",
+    "screen": [
+      393,
+      852
+    ],
+    "contrast": false
+  }
+]

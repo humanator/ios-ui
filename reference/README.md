@@ -58,6 +58,7 @@ action usable. There is no vibration in the installed registry components.
 | --- | --- |
 | iPhone 17 Simulator, iOS 27.3 Safari | Vibration API absent. Train, Bus and Save worked in light and dark. |
 | Same simulator, Home Screen web app | Standalone launch detected. API absent. Selection and Save worked. |
+| Physical iPhone 14 Pro, iOS 27.3 | The stress page reported `typeof navigator.vibrate` as `undefined` in Safari and the installed Home Screen app in both appearances. |
 | Desktop Chrome 158.0.8127.108, headless macOS | A separate load-time check returned false before activation. A click returned true. |
 
 These are API results only. No physical pulse was verified. For hardware
@@ -547,7 +548,8 @@ than the two-row reference, especially with Safari's larger toolbar.
 ### Glass device runs
 
 [Physical iPhone 14 Pro results and exports, 22 December 2026](measurements/2026-12-22-iphone-14-pro/README.md)
-include both Safari appearances and an Instruments trace. The dark sweep
+include 64 passes across Safari and the Home Screen in both appearances,
+plus a separate Safari Instruments trace. The dark sweep
 showed 60 composite swaps/s while the worker submitted about 120 draws/s.
 
 The original iPhone 14 Pro screenshots showed 60 FPS for both renderers at 500
