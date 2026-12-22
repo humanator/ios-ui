@@ -33,7 +33,7 @@ before increasing text size or contrast.
 
 ## iPhone 17, iOS 27.2
 
-The following observations take precedence over the older Figma kit.
+The following observations take precedence over [Apple’s iOS 27 Figma kit](https://www.figma.com/design/lp0sMVyeP69IpVsYJQpM9f/iOS-and-iPadOS-27--Community-). See the [token and component comparison](../docs/ios-27-figma.md) for exceptions.
 
 - UIKit resolves secondary labels at 60% alpha in both appearances. The separator is
   RGB 60/60/67 at 12% in light mode and 84/84/88 at 50% in dark mode.
@@ -159,6 +159,28 @@ Close cleared the query and restored the list. Safari showed “No stops
 found” for 999. In a separate scrolled Safari check, the top of the
 Stop 5 text frame was at y=211 pt before search and after Close in
 both appearances.
+
+## Resting control fills
+
+Measured on the iPhone 17 Simulator, iOS 27.3, standard contrast, default text size.
+Use `-dates` for compact fields and `-glass-controls` for the segmented picker.
+For a grouped comparison, place the same picker on `Color(uiColor: .secondarySystemGroupedBackground)`.
+In Safari use Forms → Date and time and Controls → Glass controls. Scroll clear of
+the tab bar, let appearance transitions settle, then sample flat interiors away from
+text, shadows and rounded edges. These are composited RGB values.
+
+| Grouped row | Light native and Safari | Dark native and Safari |
+| --- | --- | --- |
+| Background | #ffffff | #1c1c1e |
+| Date and time | #efeff0 | #323236 |
+| Segmented track | #eeeeef | #313136 |
+| Resting selection | #ffffff | #69696f |
+
+On plain black the native track and selection measured #1c1c1f and #5a5a5f.
+On 50% grey in dark mode they measured #7d7d80 and #9e9ea3. The selection
+therefore needs a translucent fill over the track. The [CSS values](../docs/ios-27-figma.md#compact-and-segmented-controls)
+are fitted to Safari compositing and rounding. The regression suite checks those layers.
+Repeat the pixel comparison when changing the underlying surfaces or the raised lens.
 
 ## Date and time
 

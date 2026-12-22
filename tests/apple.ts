@@ -44,6 +44,7 @@ const openMenu = async (page: Page) => {
   await page.getByRole('menu').waitFor()
 }
 const menu = { on: 'iphone', path: './lists/', prepare: openMenu, source: 'iOS 27.3, SwiftUI contextMenu' } as const
+const separator = { light: 'rgb(60 60 67 / 12%)', dark: 'rgb(84 84 88 / 50%)' }
 const tint = { light: '#0088ff', dark: '#0091ff' }
 
 /** Apple's values, read from its library. Its 590 and 510 weights are 600 and 500 in CSS. */
@@ -95,6 +96,18 @@ export const CHECKS: readonly AppleCheck[] = [
   ),
   ...measure({ name: 'Extra small button', source: 'iOS 27.2, Button, Small', ...controls, target: '[data-testid=button-xs]' }, { height: ['height', '28px'] }),
   ...measure(
+    { name: 'Button lg', source: 'iOS 27 Figma, Buttons 5:108579', ...controls, target: '[data-testid=button-lg]' },
+    { 'leading padding': ['padding-inline-start', '20px'], 'trailing padding': ['padding-inline-end', '20px'], 'line height': ['line-height', '22px'] }
+  ),
+  ...measure(
+    { name: 'Button sm', source: 'iOS 27 Figma, Buttons 5:108603', ...controls, target: '[data-testid=button-sm]' },
+    { 'leading padding': ['padding-inline-start', '14px'], 'trailing padding': ['padding-inline-end', '14px'], 'line height': ['line-height', '20px'] }
+  ),
+  ...measure(
+    { name: 'Button xs', source: 'iOS 27 Figma, Buttons 5:108627', ...controls, target: '[data-testid=button-xs]' },
+    { 'leading padding': ['padding-inline-start', '10px'], 'trailing padding': ['padding-inline-end', '10px'], 'line height': ['line-height', '20px'] }
+  ),
+  ...measure(
     { name: 'Primary button', source: 'iOS 27.2, Button, Prominent', ...controls, target: '[data-testid=button-default]' },
     { height: ['height', '50px'], background: ['background-color', tint], text: ['color', '#fff'] }
   ),
@@ -111,8 +124,63 @@ export const CHECKS: readonly AppleCheck[] = [
     }
   ),
   ...measure(
-    { name: 'Destructive button', source: 'Colors, Accents', ...controls, target: '[data-testid=button-destructive]' },
+    { name: 'Destructive button', source: 'iOS 27 Figma, Colors, Accents 509:77596', ...controls, target: '[data-testid=button-destructive]' },
     { text: ['color', { light: '#ff383c', dark: '#ff4245' }] }
+  ),
+  ...measure(
+    { name: 'Switch track', source: 'iOS 27.3, SwiftUI Toggle', ...controls, target: '[data-slot=switch] > input + span' },
+    { width: ['width', '62px'], height: ['height', '28px'] }
+  ),
+  ...measure(
+    { name: 'Switch thumb', source: 'iOS 27.3, SwiftUI Toggle', ...controls, target: '[data-slot=switch] [data-slot=glass-lens]' },
+    { width: ['width', '36px'], height: ['height', '24px'] }
+  ),
+  ...measure(
+    { name: 'Slider track', source: 'iOS 27.3, SwiftUI Slider', ...controls, target: '[data-slot=slider] > input + span' },
+    { height: ['height', '6px'] }
+  ),
+  ...measure(
+    { name: 'Stepper', source: 'iOS 27.3, SwiftUI Stepper', ...controls, target: '[data-slot=stepper] > input + span' },
+    { width: ['width', '93px'], height: ['height', '32px'], fill: ['background-color', { light: 'rgb(60 60 67 / 9%)', dark: 'rgb(235 235 245 / 8%)' }] }
+  ),
+  ...measure(
+    { name: 'Segmented track', source: 'iOS 27.3, segmented picker', ...controls, target: '[data-slot=segmented-control] > span' },
+    { height: ['height', '32px'] }
+  ),
+  ...measure(
+    { name: 'Segmented selection', source: 'iOS 27.3, segmented picker', ...controls, target: '[data-slot=segmented-control] [data-slot=glass-lens]' },
+    { height: ['height', '28px'] }
+  ),
+  // Safari layers fitted to native composites on plain and grouped surfaces. See reference/README.md.
+  ...measure(
+    { name: 'Segmented track', source: 'iOS 27.3, segmented picker', ...controls, target: '[data-slot=segmented-control] > span' },
+    { fill: ['background-color', { light: 'rgb(118 118 127 / 12%)', dark: 'rgb(117 117 129 / 24%)' }] }
+  ),
+  ...measure(
+    { name: 'Segmented selection', source: 'iOS 27.3, segmented picker', ...controls, target: '[data-slot=segmented-control] [data-slot=glass-lens] > span:first-child' },
+    { fill: ['background-color', { light: '#fff', dark: 'rgb(234 234 244 / 30%)' }] }
+  ),
+  ...['date', 'time', 'datetime-local'].flatMap(type => measure(
+    { name: `Compact ${type}`, source: 'iOS 27.3, DatePicker', ...forms, target: `[data-slot=date-picker][type=${type}]` },
+    { fill: ['background-color', { light: 'rgb(120 120 128 / 12%)', dark: 'rgb(119 119 129 / 24%)' }] }
+  )),
+  ...measure({ name: 'Compact date', source: 'iOS 27.3, DatePicker', ...forms, target: 'input[name=date]' }, { height: ['height', '34px'] }),
+  ...measure({ name: 'Compact time', source: 'iOS 27.3, DatePicker', ...forms, target: 'input[name=time]' }, { height: ['height', '36px'] }),
+  ...measure(
+    {
+      name: 'Enabled switch', source: 'iOS 27 Figma, Toggles 5433:19060 and 5433:20196', ...controls,
+      prepare: (page) => page.getByRole('switch', { name: 'Silent mode' }).check(),
+      target: '[data-slot=switch] > input:checked + span',
+    },
+    { fill: ['background-color', { light: '#34c759', dark: '#30d158' }] }
+  ),
+  ...measure(
+    { name: 'Green accent', source: 'iOS 27 Figma, Colors, Accents 509:77596', on: 'iphone', path: './theme/', target: '[data-testid=color-swipe-green]' },
+    { fill: ['background-color', { light: '#34c759', dark: '#30d158' }] }
+  ),
+  ...measure(
+    { name: 'Row separator', source: 'iOS 27.2, UIColor.separator', on: 'iphone', path: './lists/', target: '[data-slot=grouped-row]:nth-child(2)', pseudo: '::before' },
+    { stroke: ['background-color', separator] }
   ),
   ...measure(
     { name: 'Checkbox', source: 'iOS 27.2, List selection circle', ...controls, target: '[data-testid=checkbox]' },
@@ -125,7 +193,7 @@ export const CHECKS: readonly AppleCheck[] = [
   ),
   ...measure(
     { name: 'Separator', source: 'iOS 27.2, UIColor.separator', ...controls, target: '[data-testid=separator]' },
-    { colour: ['background-color', { light: 'rgb(60 60 67 / 12%)', dark: 'rgb(84 84 88 / 50%)' }] }
+    { colour: ['background-color', separator] }
   ),
 
   ...measure(
@@ -256,17 +324,17 @@ export const CHECKS: readonly AppleCheck[] = [
     { colour: ['color', { light: 'rgb(60 60 67 / 60%)', dark: 'rgb(235 235 245 / 60%)' }] }
   ),
   ...measure(
-    { name: 'Warning text', source: 'Colors, Accents', on: 'iphone', path: './theme/', target: '[data-testid=color-warning]' },
+    { name: 'Warning text', source: 'iOS 27 Figma, Colors, Accents 509:77596', on: 'iphone', path: './theme/', target: '[data-testid=color-warning]' },
     { colour: ['background-color', { light: '#ff8d28', dark: '#ff9230' }] }
   ),
   ...measure(
     { name: 'Control outline', source: 'iOS 27.2, UIColor.separator', on: 'iphone', path: './forms/', target: '#arrival' },
-    { colour: ['border-top-color', { light: 'rgb(60 60 67 / 12%)', dark: 'rgb(84 84 88 / 50%)' }] }
+    { colour: ['border-top-color', separator] }
   ),
   ...measure(
     {
       name: 'Default tint',
-      source: 'Colors, Accents',
+      source: 'iOS 27 Figma, Colors, Accents 509:77596',
       ...controls,
       prepare: (page) => page.evaluate(() => document.documentElement.removeAttribute('data-tint')),
       target: '[data-testid=button-default]',
@@ -274,12 +342,12 @@ export const CHECKS: readonly AppleCheck[] = [
     { colour: ['background-color', tint] }
   ),
   ...measure(
-    { name: 'Page', source: 'Colors, Backgrounds - Grouped', on: 'iphone', path: './lists/', target: 'body' },
-    { background: ['background-color', { dark: '#000' }] }
+    { name: 'Page', source: 'iOS 27 Figma, Grouped backgrounds 5532:8370', on: 'iphone', path: './lists/', target: 'body' },
+    { background: ['background-color', { light: '#f2f2f7', dark: '#000' }] }
   ),
   ...measure(
-    { name: 'List', source: 'Colors, Backgrounds - Grouped', on: 'iphone', path: './lists/', target: '[data-testid=packing-list]' },
-    { background: ['background-color', { dark: '#1c1c1e' }] }
+    { name: 'List', source: 'iOS 27 Figma, Grouped backgrounds 5532:8370', on: 'iphone', path: './lists/', target: '[data-testid=packing-list]' },
+    { background: ['background-color', { light: '#fff', dark: '#1c1c1e' }] }
   ),
   ...measure(
     { name: 'List divider', source: 'Lists, Row', on: 'iphone', path: './lists/', target: '[data-slot=grouped-row]:nth-child(2)', pseudo: '::before' },
@@ -312,10 +380,10 @@ export function differencesMarkdown(checks: readonly AppleCheck[]) {
 Generated from \`tests/apple.ts\` by \`npx vitest run -u\`. Don't edit it.
 
 The target is iOS 27. We check ${checks.length} measurements on a 402px wide iPhone unless noted.
-The [native reference](../reference/README.md) takes precedence over the iOS 26 Figma library.
-Measurements without a newer native comparison still use Figma.
+The [native reference](../reference/README.md) takes precedence over [Apple’s iOS 27 Figma library](https://www.figma.com/design/lp0sMVyeP69IpVsYJQpM9f/iOS-and-iPadOS-27--Community-).
+See [tokens and component coverage](ios-27-figma.md) for kit differences and gaps.
 
-${rows.length ? `${rows.length} measurements differ.
+${rows.length ? `${rows.length} ${rows.length === 1 ? 'measurement differs' : 'measurements differ'}.
 
 | What | Apple | Ours | Does the web force it? | Note |
 | --- | --- | --- | --- | --- |

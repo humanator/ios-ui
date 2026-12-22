@@ -468,5 +468,7 @@ update [the list](docs/apple-differences.md).
 
 ## Native reference
 
+See the [iOS 27 Figma comparison](docs/ios-27-figma.md) for token values, native overrides and missing components.
+
 The target is iOS 27. Use the [SwiftUI reference and UIKit colour probe](reference/README.md)
 to compare the demo in Safari with native controls on the same simulator.
