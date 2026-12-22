@@ -6,6 +6,8 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+## 0.5.0
+
 - Added an opt-in vibration test to the demo device tools. It records browser
   support and activation results without changing registry controls.
 

@@ -121,6 +121,16 @@ inside the list to avoid competing with Safari page refresh. Gestures
 outside it still belong to Safari. Browser-owned gestures that become
 non-cancelable before commitment abort the custom pull.
 
+Verified on 22 December 2026 at `c43fe0b` with iPhone 17 Simulator,
+iOS 27.3 and Large text. In light and dark, an 850 ms pull from (200, 290)
+by 160 pt left the count unchanged in UIKit and Safari. A 320 pt pull
+added one refresh in both. UIKit reported 155 pt peak displacement and
+302 ms settling in light, 290 ms in dark. In Safari, repeating the long
+pull with the simulated error enabled left the count at one and showed
+the error. Turning the error off and tapping Refresh raised it to two.
+The same long pull from (200, 140) over the heading reloaded the page
+and reset the count to zero in both appearances.
+
 ## Search
 
 Compare `reference/run.sh "$UDID" -search` with Lists → Search stops.
@@ -139,6 +149,16 @@ Close restores the web scroll offset. Safari toolbar changes can shift
 the visible rows slightly. SwiftUI returned to the first row after Close
 in this fixture. Test composition separately with a hardware keyboard
 or the WebKit composition regression.
+
+Verified on 22 December 2026 at `c43fe0b` on iPhone 17 Simulator,
+iOS 27.3 with Large text, in light and dark. In SwiftUI and Safari,
+focusing the field revealed Close and the keyboard. Typing 23 isolated
+Stop 23. Clear restored the rows with the keyboard open. After entering
+23 again, Return hid the keyboard and kept Stop 23 and Close visible.
+Close cleared the query and restored the list. Safari showed “No stops
+found” for 999. In a separate scrolled Safari check, the top of the
+Stop 5 text frame was at y=211 pt before search and after Close in
+both appearances.
 
 ## Date and time
 
