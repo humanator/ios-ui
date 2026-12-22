@@ -16,23 +16,26 @@ jobs:
         shell: bash
     env:
       UDID: ${{ vars.IOS_REFERENCE_UDID }}
-      OUTPUT: ${{ runner.temp }}/reference-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
+      - name: Prepare capture directory
+        run: |
+          : "${UDID:?Set the IOS_REFERENCE_UDID repository variable}"
+          output=$(mktemp -d "$RUNNER_TEMP/reference-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.XXXXXX")
+          echo "OUTPUT=$output/captures" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
       - name: Build demo and install capture tools
         run: |
           npm install -g npm@12
           npm ci
           npm run demo:build
-          python -m pip install Pillow
+          python3 -m venv "$RUNNER_TEMP/reference-python"
+          "$RUNNER_TEMP/reference-python/bin/python" -m pip install Pillow
+          echo "$RUNNER_TEMP/reference-python/bin" >> "$GITHUB_PATH"
           npm install --prefix "$RUNNER_TEMP/reference-tools" agent-device@0.22.0
           echo "$RUNNER_TEMP/reference-tools/node_modules/.bin" >> "$GITHUB_PATH"
           ffprobe -version
@@ -56,7 +59,7 @@ jobs:
         if: ${{ !cancelled() && steps.compare.outputs.status != '' }}
         run: python reference/motion.py "$OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload reference evidence
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.OUTPUT != '' }}
         uses: actions/upload-artifact@v7
         with:
           name: ios-reference-${{ github.sha }}

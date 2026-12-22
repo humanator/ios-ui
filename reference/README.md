@@ -360,6 +360,21 @@ runs from the first to last pair above 0.5%, using original presentation
 timestamps. This includes changes behind glass. Use it for review only.
 It cannot measure input latency, spring settling or display refresh rate.
 
+On an iPhone 17 simulator running iOS 27.3, a Forms-to-Lists tap moved the
+native lens across the bar in roughly 200 ms. It stayed raised through travel
+and then contracted. In the paired light and dark recordings, sustained native
+activity ended around 332 and 352 ms. The isolated changes at 498 and 518 ms
+were concentrated on the outer icons and labels, outside the selected lens.
+Stretching the entire spring to that duration would delay arrival.
+
+Safari previously began lowering the lens on pointer release, sometimes before
+its first frame. The tab lens now keeps lifting through the first 195 ms of a
+cross-tab tap. Safari recorded 298 and 333 ms of visible activity after this
+change. The light recording had a 118 ms gap between the first two visible
+changes during navigation. The spring advances across missed frames, but Safari
+may still skip intermediate positions. Compare the motion strips alongside
+the timestamps when tuning this interaction.
+
 Baseline changes require approval on the current PR commit. Configure the
 `reviewed` check as required in branch protection to enforce this at merge.
 The workflow never refreshes baselines. Review the evidence before using
