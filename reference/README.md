@@ -549,8 +549,11 @@ than the two-row reference, especially with Safari's larger toolbar.
 
 [Physical iPhone 14 Pro results and exports, 22 December 2026](measurements/2026-12-22-iphone-14-pro/README.md)
 include 64 passes across Safari and the Home Screen in both appearances,
-plus a separate Safari Instruments trace. The dark sweep
-showed 60 composite swaps/s while the worker submitted about 120 draws/s.
+plus three Safari Instruments traces. The dark sweep showed 60 composite
+swaps/s. In light sweeps with Safari’s “Prefer Page Rendering Updates near
+60fps” on and off, Instruments recorded 59.5 and 114 composite swaps/s
+respectively. The worker submitted about 120 draws/s throughout. These
+traces cannot establish how many distinct frames either canvas displayed.
 
 The original iPhone 14 Pro screenshots showed 60 FPS for both renderers at 500
 rows, 17 ms p95 and no frames over 25 ms. At 1,000 rows CSS blur recorded 60 FPS,

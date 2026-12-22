@@ -3,8 +3,8 @@
 Physical iPhone 14 Pro, iOS 27.3, Safari 27.3, build `72178e2`. Xcode reported
 1179 × 2556 pixels and a 120 Hz maximum. Text size was Large. Increase
 Contrast, Reduce Motion, Reduce Transparency, colour filters and VoiceOver
-were off. Low Power Mode, Limit Frame Rate and Safari feature flags were
-not independently verified. The iOS version comes from Xcode. Safari's
+were off. Power and frame-rate settings were checked only during the
+follow-up below. The iOS version comes from Xcode. Safari's
 user agent reports a different OS token.
 
 ## Scrolling list
@@ -77,3 +77,32 @@ or determine why the maximum display rate was not reached. Keep
 `presentedHz` null in browser exports. Repeat with an external 240 fps
 camera to count individual counter changes on each bar before making a
 per-renderer presentation claim.
+
+## Safari frame-rate preference
+
+After the earlier runs, Low Power Mode and Limit Frame Rate were both off.
+Safari’s “Prefer Page Rendering Updates near 60fps” was on. We ran the light
+worker sweep twice, first without Instruments and then with the same instruments
+as above. We switched the preference off, repeated the pair and restored it
+to on. Safari stayed open between runs. Both traces reported nominal thermal
+state throughout.
+
+All four [browser exports](preference.json) recorded 360 main and 720 worker
+draws in six seconds, with p95 intervals of 17 and 10 ms respectively. Display
+timing differed even though submission counts stayed the same.
+
+| Preference | Vsync events | Surface swaps | Swaps/s | Displayed durations rounded to 0.1 ms |
+| --- | ---: | ---: | ---: | --- |
+| [On](preference-enabled.csv) | 239 | 238 | 59.5 | 237 × 16.7 ms, 1 × 50.0 ms |
+| [Off](preference-disabled.csv) | 456 | 456 | 114 | 432 × 8.3 ms, 24 × 16.7 ms |
+
+For each trace, count events starting from 5.5 seconds before the browser
+export up to but excluding 1.5 seconds before export. The collector polled
+once a second for export availability. This leaves a margin inside the sweep.
+The JSON records each trace origin and window start. CSV timestamps are
+nanoseconds from trace start. Join the three display tables above by timestamp,
+retaining the single vsync without a swap in the enabled run.
+
+Each setting had one traced run in a fixed order. This comparison cannot
+isolate the preference’s effect, establish sustained 120 Hz presentation,
+or predict the scrolling list’s performance with the preference off.
