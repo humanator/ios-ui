@@ -64,7 +64,9 @@ action usable. There is no vibration in the installed registry components.
 | Physical iPhone 14 Pro, iOS 27.3 | The stress page reported `typeof navigator.vibrate` as `undefined` in Safari and the installed Home Screen app in both appearances. |
 | Desktop Chrome 158.0.8127.108, headless macOS | A separate load-time check returned false before activation. A click returned true. |
 
-These are API results only. No physical pulse was verified. For hardware
+[Physical action logs](measurements/2026-12-24-iphone-14-pro/README.md#haptic-feedback)
+confirm selection and save worked with System Haptics on in both appearances
+and launch contexts. No physical pulse was verified. For hardware
 review, repeat on the same phone in Safari and after Add to Home Screen
 with Open as Web App enabled. Compare to the native fixture. Note device,
 OS version, system haptics settings, selection, commit and any duplicate
@@ -606,6 +608,12 @@ extra description, Notes and Clear notes require more vertical space
 than the two-row reference, especially with Safari's larger toolbar.
 
 ### Glass device runs
+
+[24 December 2026 repeat](measurements/2026-12-24-iphone-14-pro/README.md)
+records power and refresh settings before all 64 passes. All 32 glass passes
+ran at full quality. With the Safari 60fps preference on, Instruments measured
+about 57–60 display swaps/s during sampled 1,000-row glass scrolls in Safari
+and the Home Screen app.
 
 [Physical iPhone 14 Pro results and exports, 22 December 2026](measurements/2026-12-22-iphone-14-pro/README.md)
 include 64 passes across Safari and the Home Screen in both appearances,
