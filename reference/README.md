@@ -1,5 +1,8 @@
 # iOS 27 reference
 
+For desktop controls, see the [macOS capture and comparison guide](macos/README.md).
+
+
 ## Physical iPhone
 
 Open `reference/Reference.xcodeproj` in Xcode 27. Select the Reference target,

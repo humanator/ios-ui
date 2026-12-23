@@ -6,6 +6,8 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Added paired macOS native and desktop WebKit captures with per-control difference reports for both appearances.
+
 - Adapted form controls to macOS 27 sizing and styling on mouse and trackpad devices.
 
 - Matched compact date and time fields and the segmented picker to native iOS 27.3 fills, including the translucent dark selection.

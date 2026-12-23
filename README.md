@@ -390,6 +390,10 @@ the bar uses its CSS material alone. Reduce Motion keeps the selection change im
 
 #### Reference comparisons
 
+Run `npm run reference:macos` on a Mac to compare desktop WebKit with SwiftUI
+and AppKit in light and dark mode. See the [desktop capture guide](reference/macos/README.md)
+for coverage, output files and strict comparison checks.
+
 The [comparison playground](https://humanator.github.io/ios-ui/compare/) pairs native
 and Safari crops with interactive controls. Switch appearances or scrub the
 Forms-to-Lists transition using the arrow keys. See the
