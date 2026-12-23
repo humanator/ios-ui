@@ -297,6 +297,11 @@ and End, plus two buttons for touch and assistive technology. Label it with
 the buttons, or to tell several steppers apart. A step that would pass `min` or
 `max` stops on it, even when the range isn't a whole number of steps.
 
+On desktop the stepper changes on press and repeats after half a second,
+then every 100 ms. Drag across the divider to reverse direction or outside
+to pause. Desktop segmented controls preview the pressed option and commit
+on release inside the group. See the [AppKit probe](reference/macos/README.md#native-interaction-probe).
+
 ### Tabs
 
 `TabBar` and `PageShell` take the app's own tabs, so nothing app-specific lives in the registry. The

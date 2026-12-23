@@ -6,6 +6,8 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Updated desktop stepper repeats, switch motion and segmented picker tracking using a native AppKit interaction probe.
+
 - Refined desktop control sizes, colours, field borders, menus and alerts against macOS 27.3. Desktop tabs use a segmented control and selections dim when the window loses focus.
 - Added desktop date and time steppers, a sidebar option for grouped lists and a configurable app icon for alerts.
 

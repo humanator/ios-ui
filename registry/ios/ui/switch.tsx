@@ -25,10 +25,13 @@ export function Switch({ checked, defaultChecked = false, disabled = false, clas
       <input {...props} type="checkbox" role="switch" disabled={disabled} checked={current}
         onChange={event => update(event.target.checked)}
         className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
-      <span aria-hidden className={cn('pointer-events-none relative h-7 desktop:h-6 desktop:peer-disabled:bg-(--mac-disabled) desktop:[&>[data-slot=glass-lens]]:w-8 desktop:[&>[data-slot=glass-lens]]:h-5 w-full rounded-full transition-colors duration-150 motion-reduce:transition-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 contrast-more:outline',
+      <span aria-hidden className={cn('pointer-events-none relative h-7 desktop:h-6 desktop:peer-disabled:bg-(--mac-disabled) desktop:[&>[data-slot=glass-lens]]:w-8 desktop:[&>[data-slot=glass-lens]]:h-5 w-full rounded-full transition-colors duration-150 desktop:duration-300 motion-reduce:transition-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 contrast-more:outline',
+        desktop && (position !== null
+          ? 'motion-safe:[&>[data-slot=glass-lens]]:scale-[1.3] motion-safe:[&>[data-slot=glass-lens]]:transition-[scale] motion-safe:[&>[data-slot=glass-lens]]:duration-200'
+          : 'motion-safe:[&>[data-slot=glass-lens]]:transition-[scale,inset-inline-start] motion-safe:[&>[data-slot=glass-lens]]:duration-300'),
         progress >= 0.5 ? 'bg-[var(--swipe-green)] desktop:bg-primary' : 'bg-[#c5c5c7] dark:bg-[#454548] desktop:bg-black/10 desktop:dark:bg-white/10',
         progress >= 0.5 && inactive && 'desktop:bg-[#cecece] desktop:dark:bg-[#474747]')}>
-        <ControlLens raised={position !== null} offset={`${2 + progress * travel}px`} />
+        <ControlLens raised={position !== null && !desktop} tracking={desktop || position !== null} offset={`${2 + progress * travel}px`} />
       </span>
     </span>
   )

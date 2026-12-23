@@ -94,3 +94,34 @@ button and WebKit hides the inactive text selection. Alert icon sampling,
 menu text, control glyphs and antialiased edges still differ. The native
 app remained inactive, so the focused report cannot establish foreground
 accent fidelity. These reports describe this run and are not pass criteria.
+
+## Native interaction probe
+
+Run these from the repository root in a logged-in macOS session. The probe
+opens a window and sends mouse events directly to that window. Leave the
+pointer alone until it exits.
+
+```sh
+swiftc reference/macos/Interaction.swift -o /tmp/mac-interaction
+/tmp/mac-interaction
+npx playwright test tests/adjustment.e2e.ts tests/glass-controls.e2e.ts
+```
+
+Each native case prints its frame, start and end points as fractions of the
+control size, and duration in seconds. Time starts on mouse-down. The pointer
+moves halfway through the hold. The action callback prints elapsed milliseconds
+and the three control values. A cancelled press sends no action.
+
+On macOS 27.3 with default motion settings, continuous NSStepper stepped on
+press, repeated after 500 ms and then every 100 ms. Crossing halves reversed
+the next repeat. Leaving the bounds paused it. NSSegmentedControl retained
+its selection while highlighting the pressed segment, then selected the
+release target immediately. Releasing above the group cancelled selection.
+
+The final two cases also sample the horizontal centre line of the AppKit
+view. Segment samples are alpha values out of 255. Switch samples give the
+first and last pixel above 25% opacity, or -1 when the translucent thumb
+cannot be isolated. The thumb expanded during the 200 ms hold and approached
+its new resting bounds about 300 ms after release. CSS approximates this
+with scale and position transitions. The probe cannot measure compositor
+presentation times, the full glass effect or hardware input latency.

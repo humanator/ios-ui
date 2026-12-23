@@ -23,6 +23,7 @@ async function pauseClock(page: Page) {
 }
 
 test('a tap steps on release, and a hold repeats until it ends', async ({ page, isMobile }) => {
+  test.skip(!isMobile)
   const copies = page.getByRole('spinbutton', { name: 'Copies' })
   const { x, y, box } = await middle(stepper(page, 'Copies'))
   await pauseClock(page)
@@ -233,4 +234,31 @@ test('ticks sit where the thumb stops', async ({ page }) => {
       await temperature.press('ArrowUp')
     }
   }
+})
+
+test('desktop repeats from mouse-down, reverses, pauses outside and stops on blur', async ({ page, isMobile }) => {
+  test.skip(isMobile)
+  const copies = page.getByRole('spinbutton', { name: 'Copies' })
+  const { x, y } = await middle(stepper(page, 'Copies'))
+  await pauseClock(page)
+  await page.mouse.move(x, y - 6)
+  await page.mouse.down()
+  await expect(copies).toHaveValue('3')
+  await page.clock.runFor(499)
+  await expect(copies).toHaveValue('3')
+  await page.clock.runFor(102)
+  await expect(copies).toHaveValue('5')
+  await page.mouse.move(x, y + 6)
+  await page.clock.runFor(100)
+  await expect(copies).toHaveValue('4')
+  await page.mouse.move(x + 50, y)
+  await page.clock.runFor(500)
+  await expect(copies).toHaveValue('4')
+  await page.mouse.move(x, y - 6)
+  await page.clock.runFor(100)
+  await expect(copies).toHaveValue('5')
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await page.clock.runFor(1000)
+  await page.mouse.up()
+  await expect(copies).toHaveValue('5')
 })

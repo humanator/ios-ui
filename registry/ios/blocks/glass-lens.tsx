@@ -76,8 +76,8 @@ export function ControlLens({ offset, raised, segmented = false, tracking = rais
 
 // Prevent a synthetic click after a drag, leaving ordinary label, keyboard
 // and assistive technology activation to the native input.
-export function useLensDrag(disabled: boolean, commit: (fraction: number) => void) {
-  const active = useRef<{ id: number; x: number; rtl: boolean; moved: boolean } | null>(null)
+export function useLensDrag(disabled: boolean, commit: (fraction: number) => void, segmented = false) {
+  const active = useRef<{ id: number; x: number; rtl: boolean; moved: boolean; mouse: boolean } | null>(null)
   const suppress = useRef(false)
   const [position, setPosition] = useState<number | null>(null)
   const [dragging, setDragging] = useState(false)
@@ -87,6 +87,18 @@ export function useLensDrag(disabled: boolean, commit: (fraction: number) => voi
     setDragging(false)
   }
   useEffect(() => { if (disabled) cancel() }, [disabled])
+  useEffect(() => {
+    function blur() {
+      if (active.current) suppress.current = true
+      cancel()
+    }
+    window.addEventListener('blur', blur)
+    return () => window.removeEventListener('blur', blur)
+  }, [])
+  function outside(event: PointerEvent<HTMLElement>) {
+    const box = event.currentTarget.getBoundingClientRect()
+    return event.clientX < box.left || event.clientX >= box.right || event.clientY < box.top || event.clientY >= box.bottom
+  }
   function fraction(event: PointerEvent<HTMLElement>, rtl: boolean) {
     const box = event.currentTarget.getBoundingClientRect()
     const t = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width))
@@ -98,16 +110,27 @@ export function useLensDrag(disabled: boolean, commit: (fraction: number) => voi
       suppress.current = false
       if ((event.target as Element).closest(':disabled,[data-disabled=true]')) return
       const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
-      active.current = { id: event.pointerId, x: event.clientX, rtl, moved: false }
+      const mouse = event.pointerType === 'mouse'
+      active.current = { id: event.pointerId, x: event.clientX, rtl, moved: false, mouse }
+      // Capture on the input so a stationary click still gets native activation.
+      if (mouse && event.isTrusted) (event.target as Element).setPointerCapture(event.pointerId)
       setPosition(fraction(event, rtl))
     },
     onPointerMove(event: PointerEvent<HTMLElement>) {
       const drag = active.current
       if (!drag || event.pointerId !== drag.id || disabled) return
+      if (segmented && drag.mouse) {
+        setPosition(outside(event) ? null : fraction(event, drag.rtl))
+        drag.moved = true
+        return
+      }
       if (!drag.moved && Math.abs(event.clientX - drag.x) < 3) return
+      // NSSwitch still treats motion within the starting state as a click.
+      // After crossing, a reversal can return the thumb to its original side.
+      if (drag.mouse && !drag.moved && (fraction(event, drag.rtl) >= 0.5) === event.currentTarget.querySelector('input')?.checked) return
       if (!drag.moved) setDragging(true)
       drag.moved = true
-      if (event.isTrusted && !event.currentTarget.hasPointerCapture(event.pointerId)) {
+      if (!drag.mouse && event.isTrusted && !event.currentTarget.hasPointerCapture(event.pointerId)) {
         event.currentTarget.setPointerCapture(event.pointerId)
       }
       setPosition(fraction(event, drag.rtl))
@@ -116,16 +139,20 @@ export function useLensDrag(disabled: boolean, commit: (fraction: number) => voi
       const drag = active.current
       if (!drag || drag.id !== event.pointerId) return
       cancel()
+      if (drag.mouse && !drag.moved && outside(event)) {
+        suppress.current = true
+        return
+      }
       if (drag.moved && !disabled) {
         suppress.current = true
-        commit(fraction(event, drag.rtl))
+        if (!segmented || !drag.mouse || !outside(event)) commit(fraction(event, drag.rtl))
       }
     },
     onPointerCancel(event: PointerEvent<HTMLElement>) {
       if (active.current?.id === event.pointerId) cancel()
     },
     onLostPointerCapture(event: PointerEvent<HTMLElement>) {
-      if (event.target === event.currentTarget && active.current?.id === event.pointerId) cancel()
+      if (active.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) cancel()
     },
     onClickCapture(event: MouseEvent<HTMLElement>) {
       if (suppress.current && event.detail) {

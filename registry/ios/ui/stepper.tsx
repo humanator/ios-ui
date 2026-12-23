@@ -55,7 +55,13 @@ export function Stepper({ min = 0, max = 100, step = 1, value, defaultValue = mi
     setPressed(null)
   }
   useEffect(() => { if (disabled) stop() }, [disabled])
-  useEffect(() => () => clearTimeout(hold.current?.timer), [])
+  useEffect(() => {
+    window.addEventListener('blur', stop)
+    return () => {
+      window.removeEventListener('blur', stop)
+      clearTimeout(hold.current?.timer)
+    }
+  }, [])
 
   function repeat() {
     const at = hold.current
@@ -66,7 +72,7 @@ export function Stepper({ min = 0, max = 100, step = 1, value, defaultValue = mi
       move.current(at.side)
     }
     // Keep to the beat when a timer runs late, without catching up in a burst.
-    at.due = Math.max(performance.now(), at.due + delayAfter(at.steps))
+    at.due = Math.max(performance.now(), at.due + (desktop ? 100 : delayAfter(at.steps)))
     at.timer = window.setTimeout(repeat, at.due - performance.now())
   }
 
@@ -97,6 +103,8 @@ export function Stepper({ min = 0, max = 100, step = 1, value, defaultValue = mi
         stop()
         setPressed(side)
         if (event.isTrusted) event.currentTarget.setPointerCapture(event.pointerId)
+        // Continuous NSStepper sends its first action on mouse-down.
+        if (desktop && side) move.current(side)
         hold.current = { id: event.pointerId, side, steps: 0, due: performance.now() + delayAfter(0), timer: window.setTimeout(repeat, delayAfter(0)) }
       }}
       onPointerMove={event => {
@@ -110,7 +118,7 @@ export function Stepper({ min = 0, max = 100, step = 1, value, defaultValue = mi
         const side = sideAt(event)
         released.current = event.timeStamp
         stop()
-        if (side && !at.steps) move.current(side)
+        if (!desktop && side && !at.steps) move.current(side)
       }}
       onPointerCancel={event => { if (hold.current?.id === event.pointerId) stop() }}
       onLostPointerCapture={event => { if (hold.current?.id === event.pointerId) stop() }}
