@@ -6,6 +6,8 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Adapted form controls to macOS 27 sizing and styling on mouse and trackpad devices.
+
 - Matched compact date and time fields and the segmented picker to native iOS 27.3 fills, including the translucent dark selection.
 
 - Updated the Figma reference to iOS 27 and expanded light and dark regression checks for controls and colours.

@@ -148,7 +148,7 @@ export function FieldRow({ label, htmlFor, stacked, children }: { label: string;
             'flex-wrap items-center touch:py-1 touch:**:data-[slot=input]:flex-[1_1_9rem] touch:**:data-[slot=input]:text-right touch:@min-[14rem]/sheet-fields:**:data-[slot=select-container]:ml-auto touch:@max-[14rem]/sheet-fields:[&>label]:w-full desktop:flex-nowrap desktop:items-stretch'
       )}
     >
-      <label htmlFor={htmlFor} className="shrink-0 desktop:text-xs/relaxed desktop:font-medium">
+      <label htmlFor={htmlFor} className="shrink-0 desktop:text-[0.8125rem]/[1rem] desktop:font-medium">
         {label}
       </label>
       {children}

@@ -512,7 +512,7 @@ export function ContextMenu({
                       className={cn(
                         'relative mx-[10px] flex min-h-[2.625rem] items-center gap-[0.875rem] rounded-[21px] py-2 pr-[18px] pl-[20px] text-[1.0625rem]/[1.375rem] outline-none',
                         'data-highlighted:bg-menu-highlight data-tracked:bg-menu-highlight data-disabled:bg-transparent data-disabled:text-placeholder',
-                        'desktop:mx-0 desktop:min-h-7 desktop:gap-2 desktop:rounded-lg desktop:px-2 desktop:py-1 desktop:text-xs/relaxed',
+                        'desktop:mx-0 desktop:min-h-7 desktop:gap-2 desktop:rounded-lg desktop:px-2 desktop:py-1 desktop:text-[0.8125rem]/[1rem]',
                         action.destructive && !action.disabled && 'text-destructive'
                       )}
                     >

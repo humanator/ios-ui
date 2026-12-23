@@ -59,14 +59,14 @@ export function ControlLens({ offset, raised, segmented = false, tracking = rais
   }, [raised, damping, frequency])
   return (
     <span ref={ref} aria-hidden data-slot="glass-lens" data-pressed={raised || undefined}
-      className={cn('pointer-events-none absolute top-1/2 -translate-y-1/2 rounded-full [--lift:0]',
+      className={cn('pointer-events-none absolute top-1/2 -translate-y-1/2 rounded-full [--lift:0] desktop:transform-none! desktop:[&>:not(:first-child)]:hidden',
         !tracking && 'transition-[inset-inline-start] duration-200 ease-sheet motion-reduce:transition-none',
         segmented ? 'h-[calc(100%-4px)] w-[calc(100%/var(--count)-4px)]' : 'h-6 w-9')}
       style={{ insetInlineStart: offset, transform: segmented
         ? 'scale(calc(1 + var(--lift) * .17),calc(1 + var(--lift) * .55))'
         : 'scale(calc(1 + var(--lift) * .6),calc(1 + var(--lift) * .58))' }}>
       <span className={cn('absolute inset-0 rounded-full bg-white shadow-[0_1px_6px_#0002] opacity-[calc(1-var(--lift)*.94)] contrast-more:opacity-100 [@media(prefers-reduced-transparency:reduce)]:opacity-100',
-        segmented && 'shadow-sm dark:bg-[rgb(234_234_244/30%)]')} />
+        'desktop:opacity-100', segmented && 'desktop:rounded-[6px] desktop:bg-primary desktop:dark:bg-primary desktop:-inset-0.5 shadow-sm dark:bg-[rgb(234_234_244/30%)]')} />
       <LensSurface />
     </span>
   )

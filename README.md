@@ -35,7 +35,7 @@ here: only `app/ios.css` is replaced, and the app's tint block in `globals.css` 
 `--yes` skips the confirmation prompt.
 
 Dark mode follows the system setting (`@media (prefers-color-scheme: dark)`), never a `.dark`
-class. The theme also adds `desktop:` and `touch:` variants for fine and coarse pointers.
+class. Mouse and trackpad users get compact [macOS 27 controls](https://www.figma.com/design/sj4BYM2NexgWLFrGfS2SJY/) with 24px regular sizing and a vertical stepper. Touch screens retain iOS controls regardless of viewport width. The theme also adds `desktop:` and `touch:` variants for fine and coarse pointers.
 
 To update the theme later, run `npx shadcn add @ios/theme --overwrite`. It replaces `app/ios.css`
 and leaves `globals.css` as it is, so don't edit `ios.css`: change things in `globals.css`.

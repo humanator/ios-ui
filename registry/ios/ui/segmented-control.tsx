@@ -36,18 +36,18 @@ export function SegmentedControl({ options, value, defaultValue, onValueChange, 
   const center = raised ? Math.min(count - 1, Math.max(0, position * count - 0.5)) : index
   return (
     <span ref={root} role="radiogroup" aria-label={label} data-slot="segmented-control" {...handlers}
-      className={cn('relative inline-flex min-h-11 w-full touch-pan-y select-none [-webkit-touch-callout:none] items-center align-middle', disabled && 'opacity-50', className)}>
-      <span className="relative flex min-h-8 w-full items-stretch rounded-full bg-[rgb(118_118_127/12%)] dark:bg-[rgb(117_117_129/24%)] contrast-more:outline"
+      className={cn('relative inline-flex min-h-11 desktop:min-h-6 w-full touch-pan-y select-none [-webkit-touch-callout:none] items-center align-middle', disabled && 'opacity-50', className)}>
+      <span className="relative flex min-h-8 desktop:min-h-6 desktop:rounded-[6px] w-full items-stretch rounded-full bg-[rgb(118_118_127/12%)] dark:bg-[rgb(117_117_129/24%)] contrast-more:outline"
         style={{ '--count': count } as CSSProperties}>
         {selected >= 0 && <ControlLens segmented raised={raised} offset={`calc(${center / count * 100}% + 2px)`} />}
         {options.map((option, i) => (
           <label key={option.value} data-disabled={disabled || option.disabled}
-            className={cn('relative flex min-w-0 flex-1 items-center justify-center rounded-full px-2 py-1 text-[0.8125rem] leading-tight has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
-              i === selected ? 'font-semibold' : 'font-medium', option.disabled && 'opacity-50',
+            className={cn('relative flex min-w-0 flex-1 items-center justify-center rounded-full desktop:rounded-[6px] desktop:font-normal desktop:py-0 px-2 py-1 text-[0.8125rem] leading-tight has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+              i === selected ? 'font-semibold desktop:text-primary-foreground' : 'font-medium', option.disabled && 'opacity-50',
               i > 0 && i !== selected && i - 1 !== selected && 'before:absolute before:start-0 before:h-4 before:w-px before:bg-foreground/15')}>
             <input type="radio" name={name ?? id} value={option.value} checked={index === i}
               disabled={disabled || option.disabled} onChange={() => update(option.value)}
-              className="absolute inset-x-0 top-1/2 h-full min-h-11 w-full -translate-y-1/2 cursor-pointer opacity-0 disabled:cursor-not-allowed" />
+              className="absolute inset-x-0 top-1/2 h-full min-h-11 desktop:min-h-6 w-full -translate-y-1/2 cursor-pointer opacity-0 disabled:cursor-not-allowed" />
             <span className="pointer-events-none truncate">{option.label}</span>
           </label>
         ))}

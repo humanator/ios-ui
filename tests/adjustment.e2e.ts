@@ -22,11 +22,11 @@ async function pauseClock(page: Page) {
   await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
 }
 
-test('a tap steps on release, and a hold repeats until it ends', async ({ page }) => {
+test('a tap steps on release, and a hold repeats until it ends', async ({ page, isMobile }) => {
   const copies = page.getByRole('spinbutton', { name: 'Copies' })
   const { x, y, box } = await middle(stepper(page, 'Copies'))
   await pauseClock(page)
-  await page.mouse.move(x + 23, y)
+  await page.mouse.move(isMobile ? x + 23 : x, isMobile ? y : y - 6)
   await page.mouse.down()
   await expect(copies).toHaveValue('2')
   await page.mouse.up()
@@ -42,7 +42,7 @@ test('a tap steps on release, and a hold repeats until it ends', async ({ page }
   await page.mouse.down()
   await page.clock.runFor(1100)
   await expect(copies).toHaveValue('7')
-  await page.mouse.move(x - 23, y)
+  await page.mouse.move(isMobile ? x - 23 : x, isMobile ? y : y + 6)
   await page.clock.runFor(500)
   await expect(copies).toHaveValue('6')
   await page.mouse.move(x - 23, box.y + box.height + 40)
@@ -52,11 +52,11 @@ test('a tap steps on release, and a hold repeats until it ends', async ({ page }
   await expect(copies).toHaveValue('6')
 })
 
-test('a hold stops at the bound and dims that button', async ({ page }) => {
+test('a hold stops at the bound and dims that button', async ({ page, isMobile }) => {
   const bags = page.getByRole('spinbutton', { name: 'Bags' })
   const { x, y } = await middle(stepper(page, 'Bags'))
   await pauseClock(page)
-  await page.mouse.move(x + 23, y)
+  await page.mouse.move(isMobile ? x + 23 : x, isMobile ? y : y - 6)
   await page.mouse.down()
   await page.clock.runFor(4000)
   await expect(bags).toHaveValue('5')
@@ -104,10 +104,10 @@ test('disabled controls ignore pointers', async ({ page }) => {
   }
 })
 
-test('right to left puts increment on the left and grows the slider leftwards', async ({ page, isMobile }) => {
+test('right to left mirrors the horizontal stepper and grows the slider leftwards', async ({ page, isMobile }) => {
   await page.locator('#glass-controls').evaluate(el => el.setAttribute('dir', 'rtl'))
   const { x, y } = await middle(stepper(page, 'Copies'))
-  await page.mouse.click(x - 23, y)
+  await page.mouse.click(isMobile ? x - 23 : x, isMobile ? y : y - 6)
   await expect(page.getByRole('spinbutton', { name: 'Copies' })).toHaveValue('3')
   const volume = page.getByRole('slider', { name: 'Volume' })
   const at = await middle(slider(page, 'Volume'))

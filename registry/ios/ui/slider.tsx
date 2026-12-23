@@ -132,22 +132,22 @@ export function Slider({ min = 0, max = 100, step = 1, value, defaultValue = (mi
   const snapped = step === 'any' || step <= 0 ? bounded :
     min + Math.min(Math.round((bounded - min) / step), steps) * step
   const fraction = max > min ? (snapped - min) / (max - min) : 0
-  const offset = `calc(${100 * fraction}% - ${THUMB * fraction - pull}px)`
+  const offset = `calc(${100 * fraction}% - ${fraction} * var(--thumb) + ${pull}px)`
   return (
     <span ref={root} dir={dir} data-slot="slider" {...handlers}
-      className={cn('relative inline-flex h-11 w-full touch-pan-y items-center align-middle select-none [-webkit-touch-callout:none]', disabled && 'opacity-50', className)}>
+      className={cn('relative inline-flex h-11 desktop:h-6 desktop:[&>[data-slot=glass-lens]]:w-6 desktop:[&>[data-slot=glass-lens]]:h-4 [--thumb:36px] desktop:[--thumb:24px] w-full touch-pan-y items-center align-middle select-none [-webkit-touch-callout:none]', disabled && 'opacity-50', className)}>
       <input {...props} type="range" min={min} max={max} step={step} value={snapped} disabled={disabled}
         onChange={event => update(event.target.valueAsNumber)}
         onKeyDown={event => { stop(); props.onKeyDown?.(event) }}
         onPointerDown={event => { if (event.isPrimary && !event.button) setPressed(true) }}
         onPointerUp={() => setPressed(false)} onLostPointerCapture={() => setPressed(false)}
         onPointerCancel={() => setPressed(false)} onBlur={() => setPressed(false)}
-        className="peer absolute inset-0 z-10 m-0 select-none size-full cursor-pointer touch-pan-y appearance-none opacity-0 touch:pointer-events-none disabled:cursor-not-allowed [&::-webkit-slider-thumb]:h-11 [&::-webkit-slider-thumb]:w-9 [&::-webkit-slider-thumb]:appearance-none [&::-moz-range-thumb]:w-9" />
+        className="peer absolute inset-0 z-10 m-0 select-none size-full cursor-pointer touch-pan-y appearance-none opacity-0 touch:pointer-events-none disabled:cursor-not-allowed [&::-webkit-slider-thumb]:h-11 [&::-webkit-slider-thumb]:w-(--thumb) desktop:[&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:appearance-none [&::-moz-range-thumb]:w-(--thumb)" />
       <span aria-hidden className="pointer-events-none h-1.5 w-full rounded-full bg-black/10 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-4 dark:bg-white/10 contrast-more:outline">
-        <span className="block h-full rounded-full bg-primary" style={{ width: `calc(${100 * fraction}% - ${THUMB * fraction}px + 18px)` }} />
+        <span className="block h-full rounded-full bg-primary" style={{ width: `calc(${100 * fraction}% - ${fraction} * var(--thumb) + var(--thumb) / 2)` }} />
       </span>
       {ticks && steps > 0 && (
-        <span aria-hidden data-slot="slider-ticks" className="pointer-events-none absolute inset-x-[18px] top-[calc(50%+6px)] h-[3px]">
+        <span aria-hidden data-slot="slider-ticks" className="pointer-events-none absolute inset-x-[calc(var(--thumb)/2)] top-[calc(50%+6px)] h-[3px]">
           {Array.from({ length: steps + 1 }, (_, i) => (
             <span key={i} className="absolute -ms-[1.5px] size-[3px] rounded-full bg-[rgb(60_60_67/30%)] dark:bg-[rgb(235_235_245/30%)]"
               style={{ insetInlineStart: `${100 * i * Number(step) / (max - min)}%` }} />

@@ -59,15 +59,20 @@ test('track dragging, reversal, cancellation and RTL isolate the active lens', a
   await expect(page.locator('#glass-controls canvas')).toHaveCount(0)
 })
 
-test('only the pressed thumb lifts and Reduce Motion restores its resting size', async ({ page }) => {
+test('only the pressed thumb lifts and Reduce Motion restores its resting size', async ({ page, isMobile }) => {
   const toggle = page.getByRole('switch', { name: 'Notifications' })
   const lens = page.locator('[data-slot=switch] [data-slot=glass-lens]').first()
   const down = { isPrimary: true, pointerId: 18, pointerType: 'touch', button: 0, clientX: 300 }
   await toggle.dispatchEvent('pointerdown', down)
-  await expect.poll(async () => (await lens.boundingBox())!.width).toBeGreaterThan(55)
-  expect((await page.locator('[data-slot=slider] [data-slot=glass-lens]').first().boundingBox())!.width).toBeCloseTo(36)
+  if (isMobile) await expect.poll(async () => (await lens.boundingBox())!.width).toBeGreaterThan(55)
+  else {
+    await expect(toggle).toHaveCSS('width', '54px')
+    await expect(lens).toHaveCSS('width', '32px')
+    await expect(page.locator('[data-slot=stepper]').first()).toHaveCSS('height', '24px')
+  }
+  expect((await page.locator('[data-slot=slider] [data-slot=glass-lens]').first().boundingBox())!.width).toBeCloseTo(isMobile ? 36 : 24)
   await page.emulateMedia({ reducedMotion: 'reduce', contrast: 'more' })
-  await expect.poll(async () => (await lens.boundingBox())!.width).toBeCloseTo(36)
+  await expect.poll(async () => (await lens.boundingBox())!.width).toBeCloseTo(isMobile ? 36 : 32)
   await toggle.dispatchEvent('pointercancel', down)
   await expect(toggle).toBeChecked()
 })

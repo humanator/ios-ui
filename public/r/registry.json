@@ -505,6 +505,7 @@
       "title": "Switch",
       "description": "Binary setting with a draggable glass thumb.",
       "registryDependencies": [
+        "@ios/use-fine-pointer",
         "@ios/glass-lens"
       ],
       "files": [
@@ -535,6 +536,7 @@
       "title": "Stepper",
       "description": "Decrement and increment buttons that repeat, and speed up, while held.",
       "registryDependencies": [
+        "@ios/use-fine-pointer",
         "@ios/glass-lens"
       ],
       "files": [
