@@ -18,3 +18,12 @@ swiftc reference/macos/Controls.swift -o "$out/Controls"
 rm "$out/Controls"
 node reference/macos/web.mjs "$out"
 python3 reference/macos/compare.py "$out"
+
+# Keep the original focused WebKit comparison. When AppKit stayed in the
+# background, also compare with the browser window out of focus.
+if grep -q 'native .* false false$' "$out/windows.txt"; then
+  mkdir "$out/inactive"
+  cp "$out"/*-native*.png "$out"/*-app-icon.png "$out/windows.txt" "$out/inactive/"
+  node reference/macos/web.mjs "$out/inactive" --inactive
+  python3 reference/macos/compare.py "$out/inactive"
+fi

@@ -30,6 +30,7 @@ function measure(
   return Object.entries(values).map(([label, [property, apple, known]]) => ({ id: `${name}: ${label}`, ...where, property, apple, known }))
 }
 
+const desktop = { on: 'desktop', path: './compare/mac/', source: 'macOS 27.3, SwiftUI / AppKit' } as const
 const forms = { on: 'iphone', path: './forms/' } as const
 const controls = { on: 'iphone', path: './' } as const
 const openSheet = (page: Page) => page.getByRole('button', { name: 'New trip' }).click()
@@ -222,12 +223,40 @@ export const CHECKS: readonly AppleCheck[] = [
     { height: ['height', '54px'], width: ['width', '97px'] }
   ),
   ...measure(
-    { name: 'Tab bar with a mouse', source: 'Tab Bars, iPad', on: 'desktop', path: './', target: '[data-slot=tab-bar]' },
-    { height: ['height', '44px'] }
+    { ...desktop, name: 'Mac button', target: '[data-case=primary] button' },
+    { height: ['height', '24px'], size: ['font-size', '13px'], background: ['background-color', '#007bff'] }
   ),
   ...measure(
-    { name: 'Tab with a mouse', source: 'Tab Bars, iPad', on: 'desktop', path: './', target: '[data-slot=tab-bar] a:not([aria-current])' },
-    { height: ['height', '36px'], 'label size': ['font-size', '15px'] }
+    { ...desktop, name: 'Mac text field', target: '[data-case=input] input' },
+    { height: ['height', '24px'], fill: ['background-color', { light: '#fff', dark: '#171717' }] }
+  ),
+  ...measure(
+    { ...desktop, name: 'Mac checkbox', target: '[data-slot=checkbox]' },
+    { height: ['height', '16px'], radius: ['border-radius', '5.5px'] }
+  ),
+  ...measure(
+    { ...desktop, name: 'Mac switch', target: '[data-slot=switch]' },
+    { width: ['width', '54px'], height: ['height', '24px'] }
+  ),
+  ...measure(
+    { ...desktop, name: 'Mac slider thumb', target: '[data-slot=slider] [data-slot=glass-lens]' },
+    { width: ['width', '20px'], height: ['height', '16px'] }
+  ),
+  ...measure(
+    { ...desktop, name: 'Mac stepper', target: '[data-slot=stepper]' },
+    { width: ['width', '20px'], height: ['height', '24px'] }
+  ),
+  ...measure(
+    { ...desktop, name: 'Mac segmented picker', target: '[data-slot=segmented-control]' },
+    { height: ['height', '24px'] }
+  ),
+  ...measure(
+    { name: 'Tab bar with a mouse', source: 'macOS 27.3, NSTabViewController', on: 'desktop', path: './', target: '[data-slot=tab-bar]' },
+    { height: ['height', '24px'] }
+  ),
+  ...measure(
+    { name: 'Tab with a mouse', source: 'macOS 27.3, NSTabViewController', on: 'desktop', path: './', target: '[data-slot=tab-bar] a:not([aria-current])' },
+    { height: ['height', '24px'], 'label size': ['font-size', '13px'] }
   ),
 
   ...measure(
@@ -398,7 +427,7 @@ ${rows.join('\n')}` : 'No known differences in the measured properties.'}
 - Extra badge styles, card accessories and validation messages are web extensions.
 - Sonner uses the reference app's glass status overlay. Its timing and stacking are specific to Sonner.
 - A context menu's hold times, movement limits and motion. The native reference records them.
-- Desktop sizes, apart from the tab bar's.
+- Static desktop pixels are compared separately in the [macOS capture suite](../reference/macos/README.md).
 
 ## What a web page can't copy
 

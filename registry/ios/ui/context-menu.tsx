@@ -493,7 +493,7 @@ export function ContextMenu({
                   'transition-[scale,opacity,translate] duration-350 ease-menu data-ending-style:scale-20 data-ending-style:opacity-0 data-starting-style:scale-20 data-starting-style:opacity-0',
                   // iOS slides and fades the menu instead of growing it.
                   'motion-reduce:transition-[opacity,translate] motion-reduce:duration-450 motion-reduce:ease-menu-fade motion-reduce:data-ending-style:translate-y-(--slide) motion-reduce:data-ending-style:scale-100 motion-reduce:data-starting-style:translate-y-(--slide) motion-reduce:data-starting-style:scale-100',
-                  'desktop:max-h-(--available-height) desktop:overflow-y-auto desktop:min-w-40 desktop:rounded-xl desktop:bg-popover desktop:p-1 desktop:shadow-md desktop:ring-1 desktop:ring-foreground/10 desktop:duration-100 desktop:data-ending-style:scale-95 desktop:data-starting-style:scale-95'
+                  'desktop:max-h-(--available-height) desktop:overflow-y-auto desktop:w-max desktop:max-w-[calc(100vw-16px)] desktop:rounded-[10px] desktop:bg-(--mac-panel) desktop:p-[5px] desktop:shadow-md desktop:ring-1 desktop:ring-foreground/10 desktop:duration-100 desktop:data-ending-style:scale-95 desktop:data-starting-style:scale-95'
                 )}
               >
                 <GlassSurface shape="alert" source={glassSource} />
@@ -512,7 +512,7 @@ export function ContextMenu({
                       className={cn(
                         'relative mx-[10px] flex min-h-[2.625rem] items-center gap-[0.875rem] rounded-[21px] py-2 pr-[18px] pl-[20px] text-[1.0625rem]/[1.375rem] outline-none',
                         'data-highlighted:bg-menu-highlight data-tracked:bg-menu-highlight data-disabled:bg-transparent data-disabled:text-placeholder',
-                        'desktop:mx-0 desktop:min-h-7 desktop:gap-2 desktop:rounded-lg desktop:px-2 desktop:py-1 desktop:text-[0.8125rem]/[1rem]',
+                        'desktop:mx-0 desktop:min-h-6 desktop:gap-2 desktop:rounded-[7px] desktop:px-[11px] desktop:py-1 desktop:text-[0.8125rem]/[1rem]',
                         action.destructive && !action.disabled && 'text-destructive'
                       )}
                     >

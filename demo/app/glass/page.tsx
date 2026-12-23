@@ -19,7 +19,7 @@ export default function GlassPage() {
   const [name, setName] = useState('')
   const striped = background === 1
   return (
-    <div className="mx-auto max-w-xl" data-items="glass-surface floating-button">
+    <div className="mx-auto w-full max-w-xl" data-items="glass-surface floating-button">
       <div id="itinerary" className="min-h-screen pb-32">
         <a href="../forms/" className="inline-block py-3 text-sm underline">Back to Forms</a>
         <h1 className="text-[2rem] font-bold tracking-tight">Floating buttons</h1>

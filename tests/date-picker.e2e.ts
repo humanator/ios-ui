@@ -35,3 +35,22 @@ test('keyboard focus and dismissal preserve an unchanged selection', async ({ pa
   await page.keyboard.press('Tab')
   await expect(time).toHaveValue('00:05')
 })
+
+test('desktop steppers respect civil values and range limits', async ({ page, isMobile }) => {
+  const date = page.getByLabel('Date', { exact: true })
+  const label = date.locator('xpath=ancestor::label')
+  const down = label.getByRole('button', { name: 'Decrement' })
+  if (isMobile) {
+    await expect(down).toHaveCount(0)
+    return
+  }
+  await down.click()
+  await expect(date).toHaveValue('2028-02-28')
+  const up = label.getByRole('button', { name: 'Increment' })
+  await up.click()
+  await up.click()
+  await expect(date).toHaveValue('2028-02-29')
+  const time = page.getByLabel('Time', { exact: true })
+  await time.locator('xpath=ancestor::label').getByRole('button', { name: 'Increment' }).click()
+  await expect(time).toHaveValue('17:31')
+})

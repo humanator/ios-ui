@@ -28,7 +28,9 @@ export function tintCss() {
       `:root[data-tint=${t.name}]{--tint:${t[mode]};--tint-foreground:#fff}` +
       `input[name=tint][value=${t.name}]{background-color:${t[mode]}}`
     ).join('')
-  return `${rules('light')}@media (prefers-color-scheme:dark){${rules('dark')}}`
+  // Let the registry supply its platform-specific blue when no custom tint is selected.
+  return `${rules('light')}@media (prefers-color-scheme:dark){${rules('dark')}}` +
+    '@media (hover:hover) and (pointer:fine){:root[data-tint=blue]{--tint:initial}}'
 }
 
 /** Runs before first paint, so the saved tint doesn't flash in. Storage can be blocked. */

@@ -6,6 +6,9 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Refined desktop control sizes, colours, field borders, menus and alerts against macOS 27.3. Desktop tabs use a segmented control and selections dim when the window loses focus.
+- Added desktop date and time steppers, a sidebar option for grouped lists and a configurable app icon for alerts.
+
 - Added paired macOS native and desktop WebKit captures with per-control difference reports for both appearances.
 
 - Adapted form controls to macOS 27 sizing and styling on mouse and trackpad devices.

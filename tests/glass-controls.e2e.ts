@@ -70,7 +70,7 @@ test('only the pressed thumb lifts and Reduce Motion restores its resting size',
     await expect(lens).toHaveCSS('width', '32px')
     await expect(page.locator('[data-slot=stepper]').first()).toHaveCSS('height', '24px')
   }
-  expect((await page.locator('[data-slot=slider] [data-slot=glass-lens]').first().boundingBox())!.width).toBeCloseTo(isMobile ? 36 : 24)
+  expect((await page.locator('[data-slot=slider] [data-slot=glass-lens]').first().boundingBox())!.width).toBeCloseTo(isMobile ? 36 : 20)
   await page.emulateMedia({ reducedMotion: 'reduce', contrast: 'more' })
   await expect.poll(async () => (await lens.boundingBox())!.width).toBeCloseTo(isMobile ? 36 : 32)
   await toggle.dispatchEvent('pointercancel', down)

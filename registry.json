@@ -162,6 +162,7 @@
         "@hugeicons/core-free-icons"
       ],
       "registryDependencies": [
+        "@ios/use-fine-pointer",
         "@ios/theme",
         "@ios/button",
         "@ios/glass-surface"
@@ -552,6 +553,7 @@
       "title": "Segmented control",
       "description": "Single-choice radio group with a sliding glass selection.",
       "registryDependencies": [
+        "@ios/use-fine-pointer",
         "@ios/glass-lens"
       ],
       "files": [
@@ -570,6 +572,7 @@
         "@hugeicons/react"
       ],
       "registryDependencies": [
+        "@ios/use-fine-pointer",
         "@ios/theme",
         "@ios/glass-lens",
         "@ios/glass-surface"

@@ -121,7 +121,7 @@ export function Stepper({ min = 0, max = 100, step = 1, value, defaultValue = mi
         onChange={event => update(event.target.valueAsNumber)} onKeyDown={onKeyDown}
         onBeforeInput={event => event.preventDefault()} onPaste={event => event.preventDefault()}
         className="peer pointer-events-none absolute inset-0 size-full appearance-none opacity-0" />
-      <span className="relative flex h-8 desktop:h-6 desktop:flex-col-reverse desktop:rounded-[6px] desktop:before:inset-y-auto desktop:before:top-1/2 desktop:before:start-[3px] desktop:before:w-3.5 desktop:before:h-px w-full overflow-hidden rounded-full bg-[rgb(60_60_67/9%)] text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 dark:bg-[rgb(235_235_245/8%)] contrast-more:bg-[rgb(60_60_67/40%)] dark:contrast-more:bg-[rgb(235_235_245/20%)] before:pointer-events-none before:absolute before:inset-y-1 before:start-[46px] before:w-px before:bg-(--quiet) [--quiet:rgb(60_60_67/30%)] dark:[--quiet:rgb(235_235_245/30%)] contrast-more:[--quiet:rgb(60_60_67/70%)] dark:contrast-more:[--quiet:rgb(235_235_245/55%)]">
+      <span className="relative flex h-8 desktop:h-6 desktop:bg-transparent desktop:dark:bg-transparent desktop:flex-col-reverse desktop:rounded-[6px] desktop:before:inset-y-auto desktop:before:top-[calc(50%-0.5px)] desktop:before:start-[3px] desktop:before:w-3.5 desktop:before:h-px desktop:before:bg-black/[0.14] desktop:dark:before:bg-white/[0.14] w-full overflow-hidden rounded-full bg-[rgb(60_60_67/9%)] text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 dark:bg-[rgb(235_235_245/8%)] contrast-more:bg-[rgb(60_60_67/40%)] dark:contrast-more:bg-[rgb(235_235_245/20%)] before:pointer-events-none before:absolute before:inset-y-1 before:start-[46px] before:w-px before:bg-(--quiet) [--quiet:rgb(60_60_67/30%)] dark:[--quiet:rgb(235_235_245/30%)] contrast-more:[--quiet:rgb(60_60_67/70%)] dark:contrast-more:[--quiet:rgb(235_235_245/55%)]">
         {([-1, 1] as const).map(direction => {
           const spent = disabled || (direction < 0 ? bounded <= min : bounded >= max)
           const label = direction < 0 ? decrementLabel : incrementLabel
@@ -132,9 +132,9 @@ export function Stepper({ min = 0, max = 100, step = 1, value, defaultValue = mi
                 // Pointers have already stepped. VoiceOver and Switch Control only click.
                 if (event.detail === 0 || event.timeStamp - released.current > 700) move.current(direction)
               }}
-              className={cn('relative grid h-full desktop:h-3 flex-1 cursor-default place-items-center outline-none', spent && 'text-(--quiet)',
+              className={cn('relative grid h-full desktop:h-3 flex-1 cursor-default place-items-center outline-none', 'desktop:text-black/50 desktop:dark:text-white/50', spent ? 'text-(--quiet) desktop:text-black/40 desktop:dark:text-white/40 desktop:bg-black/4 desktop:dark:bg-white/4' : 'desktop:bg-(--mac-button)',
                 pressed === direction && !spent && 'before:absolute before:inset-0 before:bg-black/8 before:[mix-blend-mode:plus-darker] dark:not-supports-[mix-blend-mode:plus-darker]:before:bg-black/45')}>
-              <svg aria-hidden className="desktop:size-2.5" width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <svg aria-hidden fill="none" className="desktop:size-[13px]" width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d={desktop ? (direction < 0 ? "M3 5l4 4 4-4" : "M3 9l4-4 4 4") : direction < 0 ? 'M1 7h12' : 'M1 7h12M7 1v12'} />
               </svg>
             </button>

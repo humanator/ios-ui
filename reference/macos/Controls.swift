@@ -134,6 +134,11 @@ func capture(_ dark: Bool) {
     DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
         snapshot(window, mode + "-native")
         let alert = NSAlert()
+        // Supply the same application artwork as input to both alert implementations.
+        // No alert pixels are included in this image or installed in the registry.
+        if let data = alert.icon?.tiffRepresentation, let icon = NSBitmapImageRep(data: data) {
+            try! icon.representation(using: .png, properties: [:])!.write(to: output.appendingPathComponent(mode + "-app-icon.png"))
+        }
         alert.messageText = "Save changes?"
         alert.informativeText = "Save this document."
         alert.addButton(withTitle: "Save")

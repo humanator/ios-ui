@@ -65,17 +65,17 @@ export function SearchBar({
         }
       }}
       className={cn(
-        'sticky z-30 flex items-center desktop:top-20 touch:mb-2.5',
+        'sticky z-30 flex items-center desktop:top-20 desktop:w-full touch:mb-2.5',
         active ? 'touch:top-[env(safe-area-inset-top,0px)]' : 'touch:mt-[5px] touch:top-[calc(env(safe-area-inset-top,0px)+54px)]',
         className
       )}>
-      <div className="glass desktop:min-h-6 desktop:gap-1 desktop:ps-2 desktop:bg-white desktop:dark:bg-white/7 desktop:shadow-[0_0_0_1px_#00000014] flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full ps-3 ring-ring desktop:has-[:focus-visible]:ring-2 touch:dark:[--glass:rgb(30_30_32/92%)]">
-        <svg aria-hidden="true" className="size-5 desktop:size-4 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <div className="touch:glass desktop:min-h-6 desktop:gap-1 desktop:ps-1.5 desktop:bg-(--mac-field) desktop:shadow-[0_0_0_1px_var(--mac-field-edge)] flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full ps-3 ring-ring desktop:has-[:focus-visible]:ring-2 touch:dark:[--glass:rgb(30_30_32/92%)]">
+        <svg aria-hidden="true" className="size-5 desktop:size-3.5 desktop:text-(--mac-placeholder) shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <circle cx="8.5" cy="8.5" r="6" /><path d="m13 13 5 5" />
         </svg>
         <input ref={input} type="search" enterKeyHint="search" aria-label={label} aria-controls={resultsId}
           placeholder={placeholder} value={value} autoComplete="off"
-          className="min-h-11 desktop:min-h-6 desktop:text-[0.8125rem]/4 min-w-0 flex-1 appearance-none bg-transparent text-[1.0625rem] outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+          className="min-h-11 desktop:min-h-6 desktop:placeholder:text-(--mac-placeholder) desktop:text-[0.8125rem]/4 min-w-0 flex-1 appearance-none bg-transparent text-[1.0625rem] outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
           onFocus={() => {
             if (active) return
             origin.current = window.scrollY

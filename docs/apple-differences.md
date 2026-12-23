@@ -2,7 +2,7 @@
 
 Generated from `tests/apple.ts` by `npx vitest run -u`. Don't edit it.
 
-The target is iOS 27. We check 143 measurements on a 402px wide iPhone unless noted.
+The target is iOS 27. We check 157 measurements on a 402px wide iPhone unless noted.
 The [native reference](../reference/README.md) takes precedence over [Apple’s iOS 27 Figma library](https://www.figma.com/design/lp0sMVyeP69IpVsYJQpM9f/iOS-and-iPadOS-27--Community-).
 See [tokens and component coverage](ios-27-figma.md) for kit differences and gaps.
 
@@ -21,7 +21,7 @@ See [tokens and component coverage](ios-27-figma.md) for kit differences and gap
 - Extra badge styles, card accessories and validation messages are web extensions.
 - Sonner uses the reference app's glass status overlay. Its timing and stacking are specific to Sonner.
 - A context menu's hold times, movement limits and motion. The native reference records them.
-- Desktop sizes, apart from the tab bar's.
+- Static desktop pixels are compared separately in the [macOS capture suite](../reference/macos/README.md).
 
 ## What a web page can't copy
 

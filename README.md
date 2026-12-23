@@ -58,9 +58,9 @@ The theme reads its accent colour from three variables that the app defines itse
 
 | Variable | Used for | When unset |
 | --- | --- | --- |
-| `--tint` | Buttons, links, focus rings (`--primary`) | `#0088ff` light, `#0091ff` dark |
+| `--tint` | Buttons, links, focus rings (`--primary`) | Desktop `#007bff`, touch `#0088ff` light and `#0091ff` dark |
 | `--tint-foreground` | Text and icons on the tint | `#fff` |
-| `--tint-text` | The tint as text on light grey, such as the selected tab | `--tint` |
+| `--tint-text` | The tint as text on light grey, such as the selected touch tab | `--tint` |
 
 Put them in `app/globals.css`, after the `@import` lines, in an ordinary `:root` block, with dark
 values in a `prefers-color-scheme` block:
@@ -211,6 +211,21 @@ collect the zone separately and resolve repeated or skipped times explicitly.
 For cancellable editing, keep a draft until the user saves. Dismissing a
 browser picker can retain edits. Only compact entry is supported. See the
 [native comparison](reference/README.md#date-and-time).
+
+With a mouse or trackpad the stepper uses the input’s `step`, `min` and `max`.
+The browser does not expose the selected date segment, so the buttons adjust
+the configured unit. Use `step="any"` to omit them. Set `incrementLabel` and
+`decrementLabel` to localize their accessible names.
+
+### Desktop lists and alerts
+
+Use `<GroupedList sidebar>` for a transparent sidebar with inset rows.
+For a count, place a `Badge` after the row label in a flex row with
+`justify-between`. The sidebar option leaves the touch layout unchanged.
+
+Desktop `DialogContent` uses the document’s `apple-touch-icon` when available.
+Pass a React element as `desktopIcon` to supply your own icon or `null` to
+omit it. `FormSheet` omits the app icon.
 
 ### Context menus
 

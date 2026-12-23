@@ -9,7 +9,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         // SwiftUI List.badge presents the value as trailing secondary text.
-        default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80 touch:rounded-none touch:border-0 touch:bg-transparent touch:px-0 touch:py-0 touch:text-[1.0625rem]/[1.375rem] touch:font-normal touch:text-muted-foreground",
+        default: "desktop:bg-transparent desktop:text-[light-dark(rgb(0_0_0/53%),rgb(255_255_255/58%))] desktop:font-semibold desktop:text-[0.625rem]/4 desktop:px-[3px] bg-primary text-primary-foreground [a]:hover:bg-primary/80 touch:rounded-none touch:border-0 touch:bg-transparent touch:px-0 touch:py-0 touch:text-[1.0625rem]/[1.375rem] touch:font-normal touch:text-muted-foreground",
         secondary:
           "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
         destructive:

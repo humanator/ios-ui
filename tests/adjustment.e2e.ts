@@ -88,14 +88,15 @@ test('keys, labels and typing treat the stepper as one spin button', async ({ pa
   await expect(page.getByRole('slider', { name: 'Temperature' })).toHaveAttribute('aria-valuetext', '20 degrees')
 })
 
-test('disabled controls ignore pointers', async ({ page }) => {
+test('disabled controls ignore pointers', async ({ page, isMobile }) => {
   for (const name of ['Disabled stepper', 'Disabled slider']) {
     const root = name.endsWith('slider') ? slider(page, name) : stepper(page, name)
     const { x, y, box } = await middle(root)
     const input = root.locator('input')
     const before = await input.inputValue()
     await expect(input).toBeDisabled()
-    await page.mouse.move(name.endsWith('slider') ? box.x + 18 + (box.width - 36) * 0.4 : x + 23, y)
+    const thumb = isMobile ? 36 : 20
+    await page.mouse.move(name.endsWith('slider') ? box.x + thumb / 2 + (box.width - thumb) * 0.4 : x + box.width / 4, y)
     await page.mouse.down()
     await page.waitForTimeout(600)
     await page.mouse.move(x + 60, y, { steps: 4 })
@@ -111,7 +112,8 @@ test('right to left mirrors the horizontal stepper and grows the slider leftward
   await expect(page.getByRole('spinbutton', { name: 'Copies' })).toHaveValue('3')
   const volume = page.getByRole('slider', { name: 'Volume' })
   const at = await middle(slider(page, 'Volume'))
-  await page.mouse.move(at.box.x + at.box.width - 18 - (at.box.width - 36) * 0.4, at.y)
+  const thumb = isMobile ? 36 : 20
+  await page.mouse.move(at.box.x + at.box.width - thumb / 2 - (at.box.width - thumb) * 0.4, at.y)
   await page.mouse.down()
   await page.mouse.move(at.box.x + 40, at.y, { steps: 10 })
   await page.mouse.up()
@@ -211,7 +213,7 @@ test('cancelling a slider drag keeps its value without a glide', async ({ page, 
 test('a mouse on the track jumps there, as the browser range does', async ({ page, isMobile }) => {
   test.skip(isMobile)
   const { y, box } = await middle(slider(page, 'Volume'))
-  await page.mouse.click(box.x + 18 + (box.width - 36) * 0.8, y)
+  await page.mouse.click(box.x + 10 + (box.width - 20) * 0.8, y)
   expect(Math.abs(Number(await page.getByRole('slider', { name: 'Volume' }).inputValue()) - 80)).toBeLessThan(2)
 })
 

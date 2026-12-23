@@ -8,7 +8,7 @@ function Collapsible({ className, ...props }: CollapsiblePrimitive.Root.Props) {
     <CollapsiblePrimitive.Root
       data-slot="collapsible"
       className={(state) => cn(
-        "overflow-hidden rounded-group bg-card text-[1.0625rem]/[1.375rem] desktop:rounded-lg desktop:text-sm",
+        "overflow-hidden rounded-group bg-card text-[1.0625rem]/[1.375rem] desktop:w-full desktop:rounded-none desktop:bg-transparent desktop:text-[0.8125rem]/4 desktop:text-(--mac-label)",
         typeof className === "function" ? className(state) : className
       )}
       {...props}
@@ -22,7 +22,7 @@ function CollapsibleTrigger({ className, ...props }: CollapsiblePrimitive.Trigge
     <CollapsiblePrimitive.Trigger
       data-slot="collapsible-trigger"
       className={(state) => cn(
-        "flex min-h-13 w-full items-center justify-between gap-3 px-5 py-2 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-muted disabled:opacity-50 desktop:min-h-9 desktop:px-3",
+        "flex min-h-13 w-full items-center justify-between gap-3 px-5 py-2 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-muted disabled:opacity-50 desktop:min-h-6 desktop:justify-start desktop:gap-[5.5px] desktop:p-0 desktop:after:order-first desktop:after:size-1.5 desktop:after:border-t-[1.5px] desktop:after:border-r-[1.5px] desktop:after:opacity-40",
         "after:size-2 after:shrink-0 after:rotate-45 after:border-t-2 after:border-r-2 after:transition-transform after:duration-350 after:ease-chevron data-panel-open:after:rotate-135 rtl:after:-rotate-135 rtl:data-panel-open:after:rotate-135 desktop:motion-reduce:after:duration-0",
         typeof className === "function" ? className(state) : className
       )}
@@ -41,7 +41,7 @@ function CollapsibleContent({ className, children, ...props }: CollapsiblePrimit
       )}
       {...props}
     >
-      <div className="mx-5 touch:min-h-13 shadow-[inset_0_1px_var(--border)] py-3.5 ps-5 desktop:mx-3 desktop:py-2 desktop:ps-3">{children}</div>
+      <div className="mx-5 touch:min-h-13 shadow-[inset_0_1px_var(--border)] py-3.5 ps-5 desktop:mx-0 desktop:py-1 desktop:ps-[18px] desktop:shadow-none">{children}</div>
     </CollapsiblePrimitive.Panel>
   )
 }

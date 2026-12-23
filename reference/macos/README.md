@@ -36,6 +36,17 @@ fidelity.
   reproduce the initial run. WebKit uses en-AU. Native controls inherit the
   Mac's locale and settings.
 
+When the native grid reports an inactive app and a non-key window, the
+runner also writes `inactive/`. The main report keeps WebKit focused for
+comparison with earlier runs. The second moves focus outside the fixture
+frame for the grid, alert and sheet. Menus dismiss on blur, so the menu
+stays focused in both reports. Run the same strict command with
+`/tmp/mac-controls/inactive` to check this second report.
+
+The native runner exports the application icon separately for each
+appearance. The browser loads it as the document’s Apple touch icon so
+both alerts use the same artwork. The browser renders the alert itself.
+
 ## Coverage and limits
 
 The grid exercises button sizes and styles, checkboxes, switches, sliders,
@@ -63,14 +74,23 @@ on macOS 27.3 (26C62), Xcode 27.3 and Playwright WebKit 27.2 reproduced
 across two runs. The native app was inactive. The unchecked light checkbox
 and both separators were within tolerance. The other 87 pairs differed.
 
-- Web date and time fields lack the adjacent native up/down buttons.
-  The web popup stretches across the container while the native picker
-  fits its content.
-- The web disclosure uses a trailing chevron in a card. The native disclosure
-  has a leading triangle. The large native button has a more rounded border.
-- Dark text fields are lighter than the native fields. The web alert uses a
-  wider, left-aligned layout. The native alert centers its icon and message.
-- Web tabs use the iPad-style floating bar. The native reference uses an
-  NSTabViewController with its segmented control on top.
-- The switch and segmented picker had inactive native fills. Recheck their
-  accent colors in a foreground window before changing the registry.
+The first run showed missing date steppers, a stretched popup, a trailing
+disclosure chevron, light borders in dark fields, a wide alert and floating
+iPad-style tabs. The revised fixture pairs the native sidebar badge with
+a sidebar row and uses the same app icon for both alerts.
+
+## Desktop revisions
+
+On the same Mac, the [focused WebKit report](desktop-comparison.csv)
+counted 107,608 changed pixels across 90 pairs, down from 1,435,094.
+The [inactive report](inactive-comparison.csv) counted 34,364. Both runs
+had 23 pairs within tolerance. In the inactive comparison, 65 pairs had
+less than 5% of visible pixels changed. These totals include fixture
+changes and give large surfaces more weight. The strict check still fails.
+
+The browser formats and spaces date segments differently and does not
+expose the selected segment to the stepper. The sheet retains a close
+button and WebKit hides the inactive text selection. Alert icon sampling,
+menu text, control glyphs and antialiased edges still differ. The native
+app remained inactive, so the focused report cannot establish foreground
+accent fidelity. These reports describe this run and are not pass criteria.

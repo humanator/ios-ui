@@ -73,7 +73,7 @@ export default function MacControls() {
     card: <Card className="w-full text-center">Details</Card>,
     outline: <Button variant="outline">Cancel</Button>,
     field: <Field><FieldLabel>Name</FieldLabel><Input defaultValue="Alex" /></Field>,
-    badge: <div className="flex w-full items-center justify-between px-4">Inbox<Badge>4</Badge></div>,
+    badge: <GroupedList sidebar className="w-full"><GroupedRow className="flex items-center justify-between px-4">Inbox<Badge>4</Badge></GroupedRow></GroupedList>,
     icon: <Button size="icon" aria-label="Add">+</Button>,
     list: <GroupedList className="w-full"><GroupedRow className="px-4">Inbox</GroupedRow><GroupedRow className="px-4">Drafts</GroupedRow></GroupedList>,
     swipe: <GroupedList className="w-full"><GroupedRow><SwipeRow><span className="px-4">Inbox</span></SwipeRow></GroupedRow></GroupedList>,

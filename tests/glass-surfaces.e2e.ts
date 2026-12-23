@@ -1,15 +1,20 @@
 import { expect, test } from '@playwright/test'
 
-test('floating actions track the background, cancel outside and support keyboard use', async ({ page }) => {
+test('floating actions track the background, cancel outside and support keyboard use', async ({ page, isMobile }) => {
   await page.goto('./glass/')
   const buttons = page.locator('[data-shape=button]:visible')
   await expect(buttons).toHaveCount(3)
   const palette = page.getByRole('button', { name: 'Change background' })
   const box = (await palette.boundingBox())!
-  expect(box.width).toBe(58)
+  const diameter = isMobile ? 58 : 22
+  expect(box.width).toBe(diameter)
   await palette.hover()
   await page.mouse.down()
-  await expect.poll(async () => (await palette.boundingBox())!.width).toBeGreaterThan(72)
+  if (isMobile) await expect.poll(async () => (await palette.boundingBox())!.width).toBeGreaterThan(72)
+  else {
+    await expect(palette).toHaveCSS('filter', 'brightness(0.9)')
+    expect((await palette.boundingBox())!.width).toBe(diameter)
+  }
   await page.mouse.move(5, 5)
   await page.mouse.up()
   await expect(page.getByText('Cards · 6 stops')).toBeVisible()
@@ -17,7 +22,7 @@ test('floating actions track the background, cancel outside and support keyboard
   await page.keyboard.press('Enter')
   await expect(page.getByText('Stripes · 6 stops')).toBeVisible()
   const pixels = () => buttons.first().evaluate((c: HTMLCanvasElement) => c.toDataURL())
-  await expect.poll(async () => (await palette.boundingBox())!.width).toBe(58)
+  await expect.poll(async () => (await palette.boundingBox())!.width).toBe(diameter)
   const before = await pixels()
   await page.evaluate(() => window.scrollBy(0, 21))
   await expect.poll(pixels).not.toBe(before)
@@ -67,7 +72,7 @@ test('CSS fallback keeps actions usable and disables deletion of an empty list',
   await expect(remove).toBeDisabled()
 })
 
-test('visible actions share a renderer and reduced motion keeps the hit target still', async ({ page }) => {
+test('visible actions share a renderer and reduced motion keeps the hit target still', async ({ page, isMobile }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext
     const contexts = new Set<HTMLCanvasElement>()
@@ -88,7 +93,7 @@ test('visible actions share a renderer and reduced motion keeps the hit target s
   const add = page.getByRole('button', { name: 'Add stop' })
   await add.hover()
   await page.mouse.down()
-  expect((await add.boundingBox())!.width).toBe(58)
+  expect((await add.boundingBox())!.width).toBe(isMobile ? 58 : 22)
   await page.mouse.move(1, 1)
   await page.mouse.up()
   await add.evaluate(el => { el.style.transform = 'translateX(200vw)' })

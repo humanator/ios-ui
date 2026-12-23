@@ -14,3 +14,19 @@ function subscribe(onChange: () => void) {
 export function useFinePointer() {
   return useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => false)
 }
+
+function subscribeToFocus(onChange: () => void) {
+  window.addEventListener('blur', onChange)
+  window.addEventListener('focus', onChange)
+  return () => {
+    window.removeEventListener('blur', onChange)
+    window.removeEventListener('focus', onChange)
+  }
+}
+
+/** AppKit dims selections when the window resigns key status, even if the page stays visible. */
+export function useInactiveWindow() {
+  const desktop = useFinePointer()
+  const inactive = useSyncExternalStore(subscribeToFocus, () => !document.hasFocus(), () => false)
+  return desktop && inactive
+}
