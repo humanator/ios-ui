@@ -66,13 +66,14 @@ action usable. There is no vibration in the installed registry components.
 
 [Physical action logs](measurements/2026-12-24-iphone-14-pro/README.md#haptic-feedback)
 confirm selection and save worked with System Haptics on in both appearances
-and launch contexts. No physical pulse was verified. For hardware
+and launch contexts. In a same-phone comparison by feel, the native fixture's
+haptics worked as expected and the web page produced none. For further hardware
 review, repeat on the same phone in Safari and after Add to Home Screen
 with Open as Web App enabled. Compare to the native fixture. Note device,
 OS version, system haptics settings, selection, commit and any duplicate
 or absent pulses. Export the last 20 actions on each run. The JSON stays
 local and records API results, user activation, launch context, appearance
-and notes. Keep this opt-in until the hardware comparison is available.
+and notes. Keep this opt-in, since the web page produced no haptics on iPhone.
 
 ## Interactive navigation
 
