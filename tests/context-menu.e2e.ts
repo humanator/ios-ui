@@ -90,10 +90,17 @@ test.describe('with a finger', () => {
   }
 
   test('a scroll cancels the hold, and lifting over an action row runs nothing', async ({ page }) => {
-    const finger = await hold(row(page), 300)
+    // The scroll has to land before the hold commits, however slow the runner is.
+    await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+    await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+    const finger = await hold(row(page), 0)
+    await page.clock.runFor(300)
     await expect(page.locator('[data-slot=context-menu-preview]')).toBeAttached()
-    await page.evaluate(() => window.scrollBy(0, 40))
-    await page.waitForTimeout(700)
+    await page.evaluate(() => new Promise((done) => {
+      window.addEventListener('scroll', done, { once: true })
+      window.scrollBy(0, 40)
+    }))
+    await page.clock.runFor(700)
     await finger.cancel()
     await expect(page.locator('[data-slot=context-menu-preview]')).toHaveCount(0)
     await expect(page.getByRole('menu')).toHaveCount(0)
