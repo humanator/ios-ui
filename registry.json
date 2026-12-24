@@ -301,6 +301,7 @@
       "title": "Date picker",
       "description": "Compact native date, time and local date-time inputs.",
       "registryDependencies": [
+        "@ios/use-fine-pointer",
         "@ios/theme"
       ],
       "files": [
@@ -522,6 +523,7 @@
       "title": "Slider",
       "description": "Native range input with a raised glass thumb that follows and outlasts a drag.",
       "registryDependencies": [
+        "@ios/use-fine-pointer",
         "@ios/glass-lens"
       ],
       "files": [

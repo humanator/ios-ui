@@ -493,7 +493,7 @@ export function ContextMenu({
                   'transition-[scale,opacity,translate] duration-350 ease-menu data-ending-style:scale-20 data-ending-style:opacity-0 data-starting-style:scale-20 data-starting-style:opacity-0',
                   // iOS slides and fades the menu instead of growing it.
                   'motion-reduce:transition-[opacity,translate] motion-reduce:duration-450 motion-reduce:ease-menu-fade motion-reduce:data-ending-style:translate-y-(--slide) motion-reduce:data-ending-style:scale-100 motion-reduce:data-starting-style:translate-y-(--slide) motion-reduce:data-starting-style:scale-100',
-                  'desktop:max-h-(--available-height) desktop:overflow-y-auto desktop:w-max desktop:max-w-[calc(100vw-16px)] desktop:rounded-[10px] desktop:bg-(--mac-panel) desktop:p-[5px] desktop:shadow-md desktop:ring-1 desktop:ring-foreground/10 desktop:duration-100 desktop:data-ending-style:scale-95 desktop:data-starting-style:scale-95'
+                  'desktop:max-h-(--available-height) desktop:overflow-y-auto desktop:w-max desktop:max-w-[calc(100vw-16px)] desktop:rounded-[10px] desktop:bg-(--mac-panel) desktop:p-[5px] desktop:shadow-md desktop:ring-1 desktop:ring-foreground/10 desktop:transition-opacity desktop:duration-170 desktop:ease-linear desktop:data-starting-style:scale-100 desktop:data-starting-style:opacity-100 desktop:data-ending-style:scale-100 desktop:motion-reduce:data-starting-style:translate-y-0 desktop:motion-reduce:data-ending-style:translate-y-0'
                 )}
               >
                 <GlassSurface shape="alert" source={glassSource} />

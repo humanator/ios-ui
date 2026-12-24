@@ -34,7 +34,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 touch:bg-[rgb(0_0_0/20%)] desktop:bg-black/20 transition-opacity duration-250 ease-out desktop:duration-100 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none",
+        "fixed inset-0 isolate z-50 touch:bg-[rgb(0_0_0/20%)] desktop:bg-black/17 desktop:dark:bg-black/34 transition-opacity duration-250 ease-out desktop:duration-230 desktop:ease-in-out data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none",
         className
       )}
       {...props}
@@ -71,7 +71,7 @@ function DialogContent({
         data-slot="dialog-content"
         data-inactive={inactive || undefined}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-[320px] max-w-[calc(100%_-_2rem)] max-h-[calc(100dvh_-_2rem)] overflow-y-auto desktop:w-[260px] desktop:text-center -translate-x-1/2 -translate-y-1/2 gap-[20px] rounded-[34px] desktop:bg-(--mac-panel) touch:alert-glass p-[16px] text-sm desktop:gap-2 desktop:rounded-[18px] desktop:content-center desktop:p-4 desktop:text-[0.8125rem]/4 text-popover-foreground desktop:ring-1 desktop:ring-foreground/10 outline-none desktop:shadow-2xl transition-[scale,opacity] duration-250 ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 touch:data-starting-style:scale-[1.16] desktop:duration-100 desktop:data-starting-style:scale-95 desktop:data-ending-style:scale-95 motion-reduce:transition-none",
+          "fixed top-1/2 left-1/2 z-50 grid w-[320px] max-w-[calc(100%_-_2rem)] max-h-[calc(100dvh_-_2rem)] overflow-y-auto desktop:w-[260px] desktop:text-center -translate-x-1/2 -translate-y-1/2 gap-[20px] rounded-[34px] desktop:bg-(--mac-panel) touch:alert-glass p-[16px] text-sm desktop:gap-2 desktop:rounded-[18px] desktop:content-center desktop:p-4 desktop:text-[0.8125rem]/4 text-popover-foreground desktop:ring-1 desktop:ring-foreground/10 outline-none desktop:shadow-2xl transition-[scale,translate,opacity] duration-250 ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 touch:data-starting-style:scale-[1.16] desktop:[transition-duration:230ms,230ms,120ms] desktop:data-ending-style:duration-230 desktop:ease-in-out desktop:data-starting-style:-translate-y-[calc(50%+30px)] desktop:data-ending-style:-translate-y-[calc(50%+30px)] motion-reduce:transition-none",
           icon && "desktop:[&>[data-slot=dialog-description]]:mt-0.5",
           inactive && "desktop:[&_[data-slot=dialog-footer]_[data-variant=default]]:bg-(--mac-button) desktop:[&_[data-slot=dialog-footer]_[data-variant=default]]:text-(--mac-label)",
           showCloseButton && "touch:[&_[data-slot=dialog-title]]:pr-8",

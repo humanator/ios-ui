@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import { Collapsible, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { FloatingButton } from '@/components/ui/floating-button'
 import { Card } from '@/components/ui/card'
 
@@ -62,7 +62,7 @@ export default function MacControls() {
     datetime: <DatePicker type="datetime-local" defaultValue="2026-06-12T10:30" />,
     label: <Label>Name</Label>,
     separator: <Separator />,
-    disclosure: <Collapsible><CollapsibleTrigger>Details</CollapsibleTrigger></Collapsible>,
+    disclosure: <Collapsible><CollapsibleTrigger>Details</CollapsibleTrigger><CollapsibleContent>Content</CollapsibleContent></Collapsible>,
     small: <Button size="sm">Save</Button>,
     large: <Button size="lg">Save</Button>,
     mini: <Button size="xs">Save</Button>,
@@ -91,7 +91,7 @@ export default function MacControls() {
     <Dialog open={overlay === 'dialog'} onOpenChange={close}>
       <DialogContent showCloseButton={false}>
         <DialogTitle>Save changes?</DialogTitle><DialogDescription>Save this document.</DialogDescription>
-        <DialogFooter><Button variant="secondary">Cancel</Button><Button>Save</Button></DialogFooter>
+        <DialogFooter><Button variant="secondary" onClick={close}>Cancel</Button><Button onClick={close}>Save</Button></DialogFooter>
       </DialogContent>
     </Dialog>
     <FormSheet open={overlay === 'sheet'} onOpenChange={close}>

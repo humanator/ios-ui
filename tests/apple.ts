@@ -427,11 +427,13 @@ ${rows.join('\n')}` : 'No known differences in the measured properties.'}
 - Extra badge styles, card accessories and validation messages are web extensions.
 - Sonner uses the reference app's glass status overlay. Its timing and stacking are specific to Sonner.
 - A context menu's hold times, movement limits and motion. The native reference records them.
-- Static desktop pixels are compared separately in the [macOS capture suite](../reference/macos/README.md).
+- Desktop pixels, gestures and motion are compared separately in the [macOS capture suite](../reference/macos/README.md).
 
 ## What a web page can't copy
 
 - Liquid Glass bends the light behind it. Ours blurs and tints it instead.
+- The pressed lens of a desktop switch or slider doesn't bend the track beneath it. AppKit's narrows the track and adds coloured fringes.
+- A date field doesn't tell the page which segment is selected, so its desktop stepper always moves the day, or the hour for a time.
 - A context menu's dimming stops at the page. Safari's own bars stay bright, and there's no haptic tap.
 - The selected tab uses a translucent neutral pill and limits tint lightness to keep small text readable over moving colours. The shader bends a reconstruction of nearby HTML at the rim or samples an explicit canvas. Safari supplies the live blur underneath.
 `

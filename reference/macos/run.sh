@@ -13,17 +13,21 @@ xcodebuild -version >> "$out/system.txt"
 git rev-parse HEAD >> "$out/system.txt"
 git status --short >> "$out/system.txt"
 npm run demo:build
-swiftc reference/macos/Controls.swift -o "$out/Controls"
-"$out/Controls" "$out" | tee "$out/windows.txt"
-rm "$out/Controls"
-node reference/macos/web.mjs "$out"
-python3 reference/macos/compare.py "$out"
-
-# Keep the original focused WebKit comparison. When AppKit stayed in the
-# background, also compare with the browser window out of focus.
-if grep -q 'native .* false false$' "$out/windows.txt"; then
-  mkdir "$out/inactive"
-  cp "$out"/*-native*.png "$out"/*-app-icon.png "$out/windows.txt" "$out/inactive/"
-  node reference/macos/web.mjs "$out/inactive" --inactive
-  python3 reference/macos/compare.py "$out/inactive"
+# The main report draws the native window as active, beside a focused browser.
+# The second leaves both windows inactive.
+mkdir "$out/inactive"
+swiftc -D ACTIVE reference/macos/Controls.swift -o "$out/Controls" &
+swiftc reference/macos/Controls.swift -o "$out/inactive/Controls" &
+wait
+capture() {
+  local folder=$1
+  shift
+  "$folder/Controls" "$folder" | tee "$folder/windows.txt"
+  rm "$folder/Controls"
+  node reference/macos/web.mjs "$folder" "$@"
+  python3 reference/macos/compare.py "$folder"
+}
+capture "$out"
+if capture "$out/inactive" --inactive && ! grep -q 'native .* false false$' "$out/inactive/windows.txt"; then
+  echo "The native window was active, so ignore the inactive report" >&2
 fi

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ComponentPropsWithoutRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { editInput, useControlValue, useHeldTouch } from '@/components/glass-lens'
-import { useFinePointer } from '@/hooks/use-fine-pointer'
+import { useFinePointer, useInactiveWindow } from '@/hooks/use-fine-pointer'
 import { cn } from '@/lib/utils'
 
 type StepperProps = Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'value' | 'defaultValue' | 'min' | 'max' | 'step' | 'onChange'> & {
@@ -31,6 +31,7 @@ const decimals = (value: number) => {
 export function Stepper({ min = 0, max = 100, step = 1, value, defaultValue = min, onValueChange,
   decrementLabel = 'Decrement', incrementLabel = 'Increment', className, disabled = false, dir, ...props }: StepperProps) {
   const desktop = useFinePointer()
+  const inactive = useInactiveWindow()
   const { root, current, update } = useControlValue(value, defaultValue, onValueChange)
   const bounded = Math.max(min, Math.min(max, current))
   const [pressed, setPressed] = useState<Direction | null>(null)
@@ -140,9 +141,9 @@ export function Stepper({ min = 0, max = 100, step = 1, value, defaultValue = mi
                 // Pointers have already stepped. VoiceOver and Switch Control only click.
                 if (event.detail === 0 || event.timeStamp - released.current > 700) move.current(direction)
               }}
-              className={cn('relative grid h-full desktop:h-3 flex-1 cursor-default place-items-center outline-none', 'desktop:text-black/50 desktop:dark:text-white/50', spent ? 'text-(--quiet) desktop:text-black/40 desktop:dark:text-white/40 desktop:bg-black/4 desktop:dark:bg-white/4' : 'desktop:bg-(--mac-button)',
-                pressed === direction && !spent && 'before:absolute before:inset-0 before:bg-black/8 before:[mix-blend-mode:plus-darker] dark:not-supports-[mix-blend-mode:plus-darker]:before:bg-black/45')}>
-              <svg aria-hidden fill="none" className="desktop:size-[13px]" width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              className={cn('relative grid h-full desktop:h-3 flex-1 cursor-default place-items-center outline-none', inactive ? 'desktop:text-black/50 desktop:dark:text-white/55' : 'desktop:text-(--mac-label)', spent ? 'text-(--quiet) desktop:bg-black/4 desktop:dark:bg-white/4' : 'desktop:bg-(--mac-button)', spent && !inactive && 'desktop:text-black/25 desktop:dark:text-white/25',
+                pressed === direction && !spent && 'before:absolute before:inset-0 before:bg-black/8 before:[mix-blend-mode:plus-darker] dark:not-supports-[mix-blend-mode:plus-darker]:before:bg-black/45 desktop:before:bg-black/10 desktop:dark:before:bg-white/10 desktop:before:[mix-blend-mode:normal]')}>
+              <svg aria-hidden fill="none" className="desktop:size-[13px]" width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth={desktop ? 1.6 : 2} strokeLinecap="round">
                 <path d={desktop ? (direction < 0 ? "M3 5l4 4 4-4" : "M3 9l4-4 4 4") : direction < 0 ? 'M1 7h12' : 'M1 7h12M7 1v12'} />
               </svg>
             </button>

@@ -212,7 +212,9 @@ For cancellable editing, keep a draft until the user saves. Dismissing a
 browser picker can retain edits. Only compact entry is supported. See the
 [native comparison](reference/README.md#date-and-time).
 
-With a mouse or trackpad the stepper uses the input’s `step`, `min` and `max`.
+With a mouse or trackpad the stepper respects `step`, `min` and `max`. Without a
+`step` it moves dates by a day, times by an hour and combined fields by a day,
+as AppKit does. It repeats while held.
 The browser does not expose the selected date segment, so the buttons adjust
 the configured unit. Use `step="any"` to omit them. Set `incrementLabel` and
 `decrementLabel` to localize their accessible names.

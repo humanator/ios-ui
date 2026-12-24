@@ -1,20 +1,40 @@
 import AppKit
 import SwiftUI
 
+// The interaction runner observes target actions and binding writes.
+var recordAction: (String) -> Void = { _ in }
+func activate() { recordAction("activate") }
+
+struct Editable<Value, Content: View>: View {
+    @State private var value: Value
+    let content: (Binding<Value>) -> Content
+
+    init(_ initial: Value, @ViewBuilder content: @escaping (Binding<Value>) -> Content) {
+        _value = State(initialValue: initial)
+        self.content = content
+    }
+    var body: some View {
+        content(Binding(get: { value }, set: { newValue in
+            value = newValue
+            recordAction(String(describing: newValue))
+        }))
+    }
+}
+
 // Row-major order matches demo/app/compare/mac. Fixed cells, intrinsic control heights.
 struct Controls: View {
     let date = Calendar.current.date(from: DateComponents(year: 2026, month: 6, day: 12, hour: 10, minute: 30))!
     var body: some View {
         Grid(horizontalSpacing: 0, verticalSpacing: 0) {
             GridRow {
-                cell { Button("Save") {}.buttonStyle(.borderedProminent) }
-                cell { Button("Cancel") {} }
-                cell { Button("Save") {}.buttonStyle(.borderedProminent).disabled(true) }
+                cell { Button("Save") { activate() }.buttonStyle(.borderedProminent) }
+                cell { Button("Cancel") { activate() } }
+                cell { Button("Save") { activate() }.buttonStyle(.borderedProminent).disabled(true) }
             }
             GridRow {
-                cell { Toggle("Off", isOn: .constant(false)).toggleStyle(.checkbox).labelsHidden() }
-                cell { Toggle("On", isOn: .constant(true)).toggleStyle(.checkbox).labelsHidden() }
-                cell { Toggle("On", isOn: .constant(true)).toggleStyle(.checkbox).labelsHidden().disabled(true) }
+                cell { Editable(false) { value in Toggle("Off", isOn: value).toggleStyle(.checkbox).labelsHidden() } }
+                cell { Editable(true) { value in Toggle("On", isOn: value).toggleStyle(.checkbox).labelsHidden() } }
+                cell { Editable(true) { value in Toggle("On", isOn: value).toggleStyle(.checkbox).labelsHidden().disabled(true) } }
             }
             GridRow {
                 cell { toggle(false) }
@@ -22,14 +42,14 @@ struct Controls: View {
                 cell { toggle(true).disabled(true) }
             }
             GridRow {
-                cell { Slider(value: .constant(0.4)) }
-                cell { Slider(value: .constant(2), in: 0...6, step: 1) }
-                cell { Slider(value: .constant(0.4)).disabled(true) }
+                cell { Editable(0.4) { value in Slider(value: value) } }
+                cell { Editable(2.0) { value in Slider(value: value, in: 0...6, step: 1) } }
+                cell { Editable(0.4) { value in Slider(value: value).disabled(true) } }
             }
             GridRow {
-                cell { Stepper("Count", value: .constant(2), in: 0...5).labelsHidden().fixedSize() }
-                cell { Stepper("Count", value: .constant(0), in: 0...5).labelsHidden().fixedSize() }
-                cell { Stepper("Count", value: .constant(2), in: 0...5).labelsHidden().fixedSize().disabled(true) }
+                cell { Editable(2) { value in Stepper("Count", value: value, in: 0...5).labelsHidden().fixedSize() } }
+                cell { Editable(0) { value in Stepper("Count", value: value, in: 0...5).labelsHidden().fixedSize() } }
+                cell { Editable(2) { value in Stepper("Count", value: value, in: 0...5).labelsHidden().fixedSize().disabled(true) } }
             }
             GridRow {
                 cell { picker.pickerStyle(.segmented) }
@@ -37,43 +57,43 @@ struct Controls: View {
                 cell { Search() }
             }
             GridRow {
-                cell { TextField("Name", text: .constant("Alex")).textFieldStyle(.roundedBorder) }
-                cell { TextField("Name", text: .constant("")).textFieldStyle(.roundedBorder) }
-                cell { TextEditor(text: .constant("Notes")).frame(height: 64) }
+                cell { Editable("Alex") { value in TextField("Name", text: value).textFieldStyle(.roundedBorder) } }
+                cell { Editable("") { value in TextField("Name", text: value).textFieldStyle(.roundedBorder) } }
+                cell { Editable("Notes") { value in TextEditor(text: value).frame(height: 64) } }
             }
             GridRow {
-                cell { DatePicker("Date", selection: .constant(date), displayedComponents: .date).labelsHidden() }
-                cell { DatePicker("Time", selection: .constant(date), displayedComponents: .hourAndMinute).labelsHidden() }
-                cell { DatePicker("Date", selection: .constant(date)).labelsHidden() }
+                cell { Editable(date) { value in DatePicker("Date", selection: value, displayedComponents: .date).labelsHidden() } }
+                cell { Editable(date) { value in DatePicker("Time", selection: value, displayedComponents: .hourAndMinute).labelsHidden() } }
+                cell { Editable(date) { value in DatePicker("Date", selection: value).labelsHidden() } }
             }
             GridRow {
                 cell { Text("Name") }
                 cell { Divider() }
-                cell { DisclosureGroup("Details", isExpanded: .constant(false)) { Text("Content") } }
+                cell { Editable(false) { value in DisclosureGroup("Details", isExpanded: value) { Text("Content") } } }
             }
             GridRow {
-                cell { Button("Save") {}.controlSize(.small).buttonStyle(.borderedProminent) }
-                cell { Button("Save") {}.controlSize(.large).buttonStyle(.borderedProminent) }
-                cell { Button("Save") {}.controlSize(.mini).buttonStyle(.borderedProminent) }
+                cell { Button("Save") { activate() }.controlSize(.small).buttonStyle(.borderedProminent) }
+                cell { Button("Save") { activate() }.controlSize(.large).buttonStyle(.borderedProminent) }
+                cell { Button("Save") { activate() }.controlSize(.mini).buttonStyle(.borderedProminent) }
             }
             GridRow {
-                cell { Button("Delete", role: .destructive) {} }
-                cell { Button("Edit") {}.buttonStyle(.borderless) }
-                cell { Button("Help") {}.buttonStyle(.link) }
+                cell { Button("Delete", role: .destructive) { activate() } }
+                cell { Button("Edit") { activate() }.buttonStyle(.borderless) }
+                cell { Button("Help") { activate() }.buttonStyle(.link) }
             }
             GridRow {
-                cell { Button {} label: { Image(systemName: "plus") }.buttonStyle(.glass).buttonBorderShape(.circle) }
+                cell { Button { activate() } label: { Image(systemName: "plus") }.buttonStyle(.glass).buttonBorderShape(.circle) }
                 cell { GroupBox { Text("Details").frame(maxWidth: .infinity) } }
-                cell { Button("Cancel") {}.keyboardShortcut(.cancelAction) }
+                cell { Button("Cancel") { activate() }.keyboardShortcut(.cancelAction) }
             }
             GridRow {
-                cell { VStack(alignment: .leading) { Text("Name"); TextField("Name", text: .constant("Alex")).textFieldStyle(.roundedBorder) } }
+                cell { Editable("Alex") { value in VStack(alignment: .leading) { Text("Name"); TextField("Name", text: value).textFieldStyle(.roundedBorder) } } }
                 cell { List { Text("Inbox").badge(4) }.listStyle(.sidebar).frame(height: 56) }
-                cell { Button("+") {}.buttonStyle(.borderedProminent) }
+                cell { Button("+") { activate() }.buttonStyle(.borderedProminent) }
             }
             GridRow {
                 cell { List { Text("Inbox"); Text("Drafts") }.frame(height: 76) }
-                cell { List { Text("Inbox").swipeActions { Button("Delete") {} } }.frame(height: 56) }
+                cell { List { Text("Inbox").swipeActions { Button("Delete") { activate() } } }.frame(height: 56) }
                 cell { Tabs().frame(height: 64) }
             }
         }
@@ -82,12 +102,12 @@ struct Controls: View {
         content().frame(width: 200).frame(width: 240, height: 80).clipped()
     }
     func toggle(_ value: Bool) -> some View {
-        Toggle("Value", isOn: .constant(value)).toggleStyle(.switch).labelsHidden()
+        Editable(value) { Toggle("Value", isOn: $0).toggleStyle(.switch).labelsHidden() }
     }
     var picker: some View {
-        Picker("View", selection: .constant("Week")) {
+        Editable("Week") { value in Picker("View", selection: value) {
             ForEach(["Day", "Week", "Month"], id: \.self) { Text($0) }
-        }.labelsHidden()
+        }.labelsHidden() }
     }
 }
 
@@ -119,7 +139,23 @@ struct Search: NSViewRepresentable {
 
 let app = NSApplication.shared
 app.setActivationPolicy(.regular)
+#if ACTIVE
+// macOS denies focus to a command line process. Report the window as key so
+// controls draw their active appearance without taking focus from the user.
+final class ActiveWindow: NSWindow {
+    override var isKeyWindow: Bool { true }
+    override var isMainWindow: Bool { true }
+    override var canBecomeKey: Bool { true }
+    // Let the grid slide past the menu bar to show its lower rows.
+    override func constrainFrameRect(_ frame: NSRect, to screen: NSScreen?) -> NSRect { frame }
+    @objc(hasKeyAppearance) var keyAppearance: Bool { true }
+    @objc(_hasActiveAppearance) var activeAppearance: Bool { true }
+    @objc(_hasKeyAppearance) var privateKeyAppearance: Bool { true }
+}
+let window: NSWindow = ActiveWindow(contentRect: NSMakeRect(0, 0, 720, 960), styleMask: [.titled], backing: .buffered, defer: false)
+#else
 let window = NSWindow(contentRect: NSMakeRect(0, 0, 720, 960), styleMask: [.titled], backing: .buffered, defer: false)
+#endif
 window.center()
 func capture(_ dark: Bool) {
     let mode = dark ? "dark" : "light"
@@ -155,7 +191,7 @@ func capture(_ dark: Bool) {
             panel.contentView = NSHostingView(rootView: VStack(alignment: .leading, spacing: 12) {
                 Text("Edit").font(.headline)
                 TextField("Name", text: .constant("Alex")).textFieldStyle(.roundedBorder)
-                HStack { Spacer(); Button("Save") {}.keyboardShortcut(.defaultAction) }
+                HStack { Spacer(); Button("Save") { activate() }.keyboardShortcut(.defaultAction) }
             }.padding().frame(width: 320, height: 140))
             window.beginSheet(panel)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
@@ -197,5 +233,13 @@ func menuCapture(_ view: NSView, _ mode: String) {
     RunLoop.main.add(timer, forMode: .eventTracking)
     menu.popUp(positioning: nil, at: NSPoint(x: 100, y: 500), in: view)
 }
+#if INTERACTIONS
+runInteractions()
+#elseif MOTION
+runMotion()
+#elseif MOTION
+runMotion()
+#else
 DispatchQueue.main.async { app.activate(); capture(false) }
 app.run()
+#endif

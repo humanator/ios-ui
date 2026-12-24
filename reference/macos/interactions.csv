@@ -1,0 +1,91 @@
+appearance,case,native,webkit,outcome,native_press_pixels,native_settling_pixels,webkit_press_pixels,webkit_settling_pixels
+light,primary,activate,activate,match,4569,0,4586,0
+light,secondary,activate,activate,match,5710,0,5721,0
+light,disabled,no action,no action,match,0,0,0,0
+light,checkbox,true,true,match,908,0,916,0
+light,checked,false,false,match,796,0,916,0
+light,checkedDisabled,true,true,match,0,0,0,0
+light,switchOff,true,true,match,2985,4741,5301,6248
+light,switchOn,false,false,match,3346,4737,6083,6229
+light,switchDisabled,true,true,match,0,0,0,0
+light,slider,75,75,match,3284,682,4896,987
+light,ticks,5,5,match,3401,752,5088,1152
+light,sliderDisabled,40,40,match,0,0,0,0
+light,stepper,3,3,match,823,0,830,0
+light,minimum,0,0,match,0,0,0,0
+light,stepperDisabled,2,2,match,0,0,0,0
+light,segments,Month,Month,match,5534,0,5517,0
+light,select,Month,Month,match,7604,7914,1768,0
+light,search,Test,Test,match,128,1661,4771,1548
+light,input,Test,Test,match,156,661,3592,601
+light,placeholder,Test,Test,match,128,1012,3592,806
+light,textarea,Test,Test,match,0,857,4288,578
+light,date,2026-06-13,2026-06-13,match,0,124,1009,0
+light,time,11:30,11:30,match,0,204,1136,0
+light,datetime,2026-06-13T10:30,2026-06-13T10:30,match,0,124,987,0
+light,label,no action,no action,passive,0,0,0,0
+light,separator,no action,no action,passive,0,0,0,0
+light,disclosure,true,true,match,75,0,72,0
+light,small,activate,activate,match,3224,0,3279,0
+light,large,activate,activate,match,5293,0,5354,0
+light,mini,activate,activate,match,1671,0,1655,0
+light,destructive,no action,activate,AppKit only,0,0,5500,0
+light,ghost,activate,activate,match,400,0,400,0
+light,link,activate,activate,match,459,0,455,0
+light,floating,activate,activate,match,1164,0,504,97
+light,card,no action,no action,passive,0,0,0,0
+light,outline,activate,activate,match,5710,0,5721,0
+light,field,Test,Test,match,156,661,3592,601
+light,badge,no action,no action,passive,0,0,0,0
+light,icon,activate,activate,match,2918,0,2929,0
+light,list,no action,no action,passive,0,0,0,0
+light,swipe,no action,no action,passive,0,0,0,0
+light,tabs,Lists,Lists,match,4666,,4509,
+light,dialog,activate,activate,match,,,,
+light,sheet,activate,activate,match,,,,
+light,menu,activate,activate,match,,,,
+dark,primary,activate,activate,match,4537,0,4578,0
+dark,secondary,activate,activate,match,5581,0,5599,0
+dark,disabled,no action,no action,match,0,0,0,0
+dark,checkbox,true,true,match,908,0,916,0
+dark,checked,false,false,match,778,0,801,0
+dark,checkedDisabled,true,true,match,0,0,0,0
+dark,switchOff,true,true,match,3219,5539,6501,5693
+dark,switchOn,false,false,match,3679,5564,6281,6139
+dark,switchDisabled,true,true,match,0,0,0,0
+dark,slider,75,75,match,2876,1382,4324,1572
+dark,ticks,5,5,match,3267,1422,4511,1627
+dark,sliderDisabled,40,40,match,0,0,0,0
+dark,stepper,3,3,match,845,0,830,0
+dark,minimum,0,0,match,0,0,0,0
+dark,stepperDisabled,2,2,match,0,0,0,0
+dark,segments,Month,Month,match,5425,0,5404,0
+dark,select,Month,Month,match,7494,7823,1764,0
+dark,search,Test,Test,match,128,1751,5776,1565
+dark,input,Test,Test,match,156,0,3588,633
+dark,placeholder,Test,Test,match,128,1071,3588,827
+dark,textarea,Test,Test,match,0,891,4288,645
+dark,date,2026-06-13,2026-06-13,match,0,126,1035,0
+dark,time,11:30,11:30,match,0,204,1164,0
+dark,datetime,2026-06-13T10:30,2026-06-13T10:30,match,0,126,995,0
+dark,label,no action,no action,passive,0,0,0,0
+dark,separator,no action,no action,passive,0,0,0,0
+dark,disclosure,true,true,match,0,0,0,0
+dark,small,activate,activate,match,3196,0,3263,0
+dark,large,activate,activate,match,5257,0,5337,0
+dark,mini,activate,activate,match,1642,0,1647,0
+dark,destructive,no action,activate,AppKit only,0,0,5374,0
+dark,ghost,activate,activate,match,419,0,419,0
+dark,link,activate,activate,match,541,0,464,0
+dark,floating,activate,activate,match,1330,0,1952,153
+dark,card,no action,no action,passive,0,0,0,0
+dark,outline,activate,activate,match,5581,0,5599,0
+dark,field,Test,Test,match,156,696,3588,633
+dark,badge,no action,no action,passive,0,0,0,0
+dark,icon,activate,activate,match,2908,0,2919,0
+dark,list,no action,no action,passive,0,0,0,0
+dark,swipe,no action,no action,passive,0,0,0,0
+dark,tabs,Lists,Lists,match,4594,,4546,
+dark,dialog,activate,activate,match,,,,
+dark,sheet,activate,activate,match,,,,
+dark,menu,activate,activate,match,,,,

@@ -75,7 +75,7 @@ export function SearchBar({
         </svg>
         <input ref={input} type="search" enterKeyHint="search" aria-label={label} aria-controls={resultsId}
           placeholder={placeholder} value={value} autoComplete="off"
-          className="min-h-11 desktop:min-h-6 desktop:placeholder:text-(--mac-placeholder) desktop:text-[0.8125rem]/4 min-w-0 flex-1 appearance-none bg-transparent text-[1.0625rem] outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+          className="min-h-11 desktop:min-h-6 desktop:placeholder:text-(--mac-placeholder) desktop:text-[0.8125rem]/4 min-w-0 flex-1 appearance-none bg-transparent text-[1.0625rem] outline-none placeholder:text-muted-foreground caret-primary [&::-webkit-search-cancel-button]:hidden"
           onFocus={() => {
             if (active) return
             origin.current = window.scrollY

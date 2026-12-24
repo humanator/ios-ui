@@ -1,3 +1,4 @@
+import { serveExport } from './fixture.mjs'
 import { webkit } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -10,16 +11,7 @@ try {
     const host = await browser.newPage({
       viewport: { width: 720, height: 1120 }, deviceScaleFactor: 2, colorScheme, locale: 'en-AU',
     })
-    // Serve only the local static export, without starting a dev server.
-    await host.route('**/*', route => {
-      const url = new URL(route.request().url())
-      if (url.origin !== 'http://localhost' || !url.pathname.startsWith('/ios-ui/')) return route.abort()
-      const file = decodeURIComponent(url.pathname.slice(8)) + (url.pathname.endsWith('/') ? 'index.html' : '')
-      const root = path.resolve('demo/out')
-      const target = path.resolve(root, file)
-      if (!target.startsWith(root + path.sep)) return route.abort()
-      return route.fulfill({ path: target }).catch(() => route.abort())
-    })
+    await serveExport(host)
     const icon = await readFile(path.join(out, colorScheme + '-app-icon.png'))
     await host.addInitScript(src => {
       const link = document.createElement('link')

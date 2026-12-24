@@ -36,12 +36,12 @@ fidelity.
   reproduce the initial run. WebKit uses en-AU. Native controls inherit the
   Mac's locale and settings.
 
-When the native grid reports an inactive app and a non-key window, the
-runner also writes `inactive/`. The main report keeps WebKit focused for
-comparison with earlier runs. The second moves focus outside the fixture
-frame for the grid, alert and sheet. Menus dismiss on blur, so the menu
-stays focused in both reports. Run the same strict command with
-`/tmp/mac-controls/inactive` to check this second report.
+The runner writes two reports. The main one draws the native window with its
+active appearance beside a focused browser. macOS won't give focus to a command
+line process, so `ACTIVE` builds report the window as key. This covers accent
+and label colours. It is not a foreground app. `inactive/` leaves both windows
+out of focus. Menus dismiss on blur, so the menu stays focused in both. Run the
+strict command with `/tmp/mac-controls/inactive` to check the second report.
 
 The native runner exports the application icon separately for each
 appearance. The browser loads it as the document’s Apple touch icon so
@@ -58,8 +58,7 @@ button, list badge and tab controller are analogues of app-level patterns.
 Their layouts depend on composition. A toast has no direct standard macOS
 control equivalent. Pull to refresh is a touch gesture. Neither is scored.
 
-This compares static states. It does not verify animation, tracking, keyboard
-navigation or native Safari. NSView.cacheDisplay captures view contents and
+This compares static states. See below for gestures and motion. NSView.cacheDisplay captures view contents and
 can omit composited glass, vibrancy, shadows and window chrome. Transparent
 pixels are composited on the fixture background. SwiftUI requests the key
 control state, but AppKit controls may still use inactive colors when the app
@@ -81,19 +80,21 @@ a sidebar row and uses the same app icon for both alerts.
 
 ## Desktop revisions
 
-On the same Mac, the [focused WebKit report](desktop-comparison.csv)
-counted 107,608 changed pixels across 90 pairs, down from 1,435,094.
-The [inactive report](inactive-comparison.csv) counted 34,364. Both runs
-had 23 pairs within tolerance. In the inactive comparison, 65 pairs had
-less than 5% of visible pixels changed. These totals include fixture
-changes and give large surfaces more weight. The strict check still fails.
+On the same Mac, the [inactive report](inactive-comparison.csv) counts
+36,352 changed pixels across 90 pairs, down from 1,435,094 originally.
+The [active report](desktop-comparison.csv) counts 124,584. Of those, 44,261
+are the dark sidebar, where AppKit paints a material the registry leaves
+transparent, and most of the rest are unfocused native alerts and sheets
+beside focused web ones. Both runs have 23 pairs within tolerance. These totals
+give large surfaces more weight. The strict check still fails.
 
+cacheDisplay leaves the fill out of the glass button, so its static pair now
+looks worse. Its registry fill follows the composited frames instead.
 The browser formats and spaces date segments differently and does not
 expose the selected segment to the stepper. The sheet retains a close
 button and WebKit hides the inactive text selection. Alert icon sampling,
-menu text, control glyphs and antialiased edges still differ. The native
-app remained inactive, so the focused report cannot establish foreground
-accent fidelity. These reports describe this run and are not pass criteria.
+menu text, control glyphs and antialiased edges still differ. These reports
+describe this run and are not pass criteria.
 
 ## Native interaction probe
 
@@ -125,3 +126,54 @@ cannot be isolated. The thumb expanded during the 200 ms hold and approached
 its new resting bounds about 300 ms after release. CSS approximates this
 with scale and position transitions. The probe cannot measure compositor
 presentation times, the full glass effect or hardware input latency.
+
+## Gestures and motion
+
+```sh
+npm run reference:macos:interactions -- /tmp/mac-interactions
+python3 -B reference/macos/gestures.py /tmp/mac-interactions --strict
+```
+
+This takes about three minutes. Leave the pointer alone until it finishes. The
+terminal needs Screen Recording permission. The filter admits only the reference
+app's own windows.
+
+The first stage clicks all 42 grid cases and confirms three overlays, natively
+and in WebKit, and writes `interactions.csv`. The outcome columns compare the
+resulting value or action. The pixel columns count what changed on press and
+after release. Compare those by eye, since cacheDisplay leaves out glass.
+
+The second stage records composited frames into `motion/`, one folder per
+control. File names are milliseconds from mouse-down, with release at 500, or
+from opening an overlay, with closing at 600. Frames arrive about 35 ms after
+the change they show.
+
+### Measured on macOS 27.3
+
+[Outcomes](interactions.csv) match in 88 of 90 pairs. Twelve of those are
+passive controls that do nothing on either side. SwiftUI's destructive button
+is the other two. It sometimes ignores this probe's synthetic click, for a
+reason not yet found. It did activate in both appearances in an earlier run,
+and an equivalent AppKit button activates every time.
+
+| Control | Native | Registry |
+| --- | --- | --- |
+| Buttons, checkbox | 10% black or white overlay, instant | Same |
+| Borderless and link buttons | Only the text changes, instant | Same |
+| Glass button | 21.5 to 24.5 pt in about 100 ms | Same size, spring approximated in CSS |
+| Switch | Thumb becomes a 51.5 × 33 pt lens, crosses in about 300 ms on release | Same size and timing, without refraction |
+| Slider | 26 × 23 pt lens. A click glides with a 72 ms time constant | Same, without refraction |
+| Stepper, date stepper | Steps on press, 500 ms, then every 100 ms | Same |
+| Segments, tabs | Shade on press, select on release, instant | Same |
+| Disclosure | Instant | Same |
+| Alert and sheet on a window | Drop 30 pt and fade in about 230 ms, reversed on close | Same distance and duration |
+| Menu | Appears at once, fades out in about 170 ms | Same |
+
+A standalone NSAlert pops up from the centre instead. The registry follows the
+attached form because a dialog belongs to its page. The date stepper's repeat
+was not timed directly. It is an NSStepper with autorepeat on, the class timed
+above.
+
+Not verified: native Safari, hardware input latency, text field focus rings
+(the forced key window draws none), sidebar vibrancy, and system Reduce Motion
+in the native app. The system draws a select's open menu, so it isn't compared.

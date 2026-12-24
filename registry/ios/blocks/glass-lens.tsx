@@ -17,7 +17,7 @@ export function spring(x: number, v: number, target: number, dt: number, damping
 }
 
 export function LensSurface() {
-  return <span className="absolute inset-0 rounded-full opacity-[var(--lift,1)] shadow-[0_5px_9px_-2px_#0003,inset_0_1px_0_#fffe,inset_0_-1px_0_#fff9,inset_0_3px_7px_#0002] ring-[0.5px] ring-black/15 dark:ring-white/30 contrast-more:ring-0 contrast-more:shadow-none" />
+  return <span className="absolute inset-0 rounded-full opacity-[var(--lift,1)] shadow-[0_5px_9px_-2px_#0003,inset_0_1px_0_#fffe,inset_0_-1px_0_#fff9,inset_0_3px_7px_#0002] desktop:dark:shadow-[0_5px_9px_-2px_#0006,inset_0_1px_1px_#fff2,inset_0_-1px_1px_#fff2] ring-[0.5px] ring-black/15 dark:ring-white/30 desktop:ring-black/40 desktop:dark:ring-black/70 contrast-more:ring-0 contrast-more:shadow-none" />
 }
 
 // A lens over a known track only needs the edge, shadow and transmitted
@@ -59,15 +59,14 @@ export function ControlLens({ offset, raised, segmented = false, tracking = rais
   }, [raised, damping, frequency])
   return (
     <span ref={ref} aria-hidden data-slot="glass-lens" data-pressed={raised || undefined}
-      className={cn('pointer-events-none absolute top-1/2 -translate-y-1/2 rounded-full [--lift:0] desktop:transform-none! desktop:[&>:not(:first-child)]:hidden',
+      className={cn('pointer-events-none absolute top-1/2 -translate-y-1/2 rounded-full [--lift:0]',
         !tracking && 'transition-[inset-inline-start] duration-200 ease-sheet motion-reduce:transition-none',
-        segmented ? 'h-[calc(100%-4px)] w-[calc(100%/var(--count)-4px)]' : 'h-6 w-9')}
+        segmented ? 'h-[calc(100%-4px)] w-[calc(100%/var(--count)-4px)] desktop:transform-none! desktop:[&>:not(:first-child)]:hidden' : 'h-6 w-9')}
       style={{ insetInlineStart: offset, transform: segmented
         ? 'scale(calc(1 + var(--lift) * .17),calc(1 + var(--lift) * .55))'
-        : 'scale(calc(1 + var(--lift) * .6),calc(1 + var(--lift) * .58))' }}>
+        : 'scale(calc(1 + var(--lift) * var(--lift-x,.6)),calc(1 + var(--lift) * var(--lift-y,.58)))' }}>
       <span className={cn('absolute inset-0 rounded-full bg-white shadow-[0_1px_6px_#0002] opacity-[calc(1-var(--lift)*.94)] contrast-more:opacity-100 [@media(prefers-reduced-transparency:reduce)]:opacity-100',
-        'desktop:opacity-100',
-        segmented ? 'desktop:shadow-none desktop:rounded-[6px] desktop:bg-(--segment-fill) desktop:dark:bg-(--segment-fill) desktop:-inset-0.5 shadow-sm dark:bg-[rgb(234_234_244/30%)]'
+        segmented ? 'desktop:opacity-100 desktop:shadow-none desktop:rounded-[6px] desktop:bg-(--segment-fill) desktop:dark:bg-(--segment-fill) desktop:-inset-0.5 shadow-sm dark:bg-[rgb(234_234_244/30%)]'
           : 'desktop:shadow-[0_1px_5px_#0001]')} />
       <LensSurface />
     </span>

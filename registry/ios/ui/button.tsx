@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
   [
-    "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 desktop:border-0 desktop:rounded-[6px] desktop:font-normal desktop:text-[0.8125rem]/4 desktop:active:brightness-90 desktop:active:duration-0 touch:active:opacity-60 touch:active:duration-0 motion-reduce:transition-none disabled:pointer-events-none desktop:disabled:opacity-50",
+    "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 desktop:border-0 desktop:rounded-[6px] desktop:font-normal desktop:text-[0.8125rem]/4 desktop:active:shadow-[inset_0_0_0_100px_light-dark(#0000001a,#ffffff1a)] desktop:transition-none touch:active:opacity-60 touch:active:duration-0 motion-reduce:transition-none disabled:pointer-events-none desktop:disabled:opacity-50",
     "touch:rounded-full touch:max-w-full touch:whitespace-normal touch:font-normal",
     "touch:disabled:bg-[rgb(118_118_128/16%)] touch:disabled:text-[rgb(60_60_67/22%)] touch:dark:disabled:bg-[rgb(118_118_128/32%)] touch:dark:disabled:text-[rgb(235_235_245/22%)]",
     "aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -12,16 +12,16 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "desktop:indent-[0.375px] desktop:disabled:opacity-100 desktop:disabled:bg-primary/70 desktop:disabled:text-primary-foreground/50 bg-primary text-primary-foreground hover:bg-primary/80",
+        default: "desktop:indent-[0.375px] desktop:disabled:opacity-100 desktop:disabled:bg-primary/70 desktop:disabled:text-primary-foreground/50 bg-primary text-primary-foreground touch:hover:bg-primary/80",
         outline:
-          "desktop:bg-(--mac-button) desktop:text-(--mac-label) border-border hover:bg-input/50 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-input/30",
+          "desktop:bg-(--mac-button) desktop:text-(--mac-label) border-border touch:hover:bg-input/50 touch:hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-input/30",
         secondary:
-          "desktop:bg-(--mac-button) desktop:text-(--mac-label) bg-secondary touch:bg-[rgb(118_118_128/16%)] touch:dark:bg-[rgb(118_118_128/32%)] text-secondary-foreground touch:text-primary hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "desktop:bg-(--mac-button) desktop:text-(--mac-label) bg-secondary touch:bg-[rgb(118_118_128/16%)] touch:dark:bg-[rgb(118_118_128/32%)] text-secondary-foreground touch:text-primary touch:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
-          "desktop:indent-[0.5px] desktop:text-black/50 desktop:dark:text-white/55 hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "desktop:active:shadow-none desktop:active:text-(--mac-label) desktop:indent-[0.5px] desktop:text-black/50 desktop:dark:text-white/55 touch:hover:bg-muted touch:hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground touch:dark:hover:bg-muted/50",
         destructive:
-          "desktop:indent-[0.5px] desktop:bg-(--mac-button) desktop:text-(--mac-label) border-border text-destructive hover:bg-destructive/5 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:hover:bg-destructive/10 dark:focus-visible:ring-destructive/40",
-        link: "desktop:text-[color:var(--tint,light-dark(#0068da,#419cff))] text-primary underline-offset-4 hover:underline",
+          "desktop:indent-[0.5px] desktop:bg-(--mac-button) desktop:text-(--mac-label) border-border text-destructive touch:hover:bg-destructive/5 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 touch:dark:hover:bg-destructive/10 dark:focus-visible:ring-destructive/40",
+        link: "desktop:active:shadow-none desktop:active:brightness-80 desktop:dark:active:brightness-125 desktop:text-[color:var(--tint,light-dark(#0068da,#419cff))] text-primary underline-offset-4 touch:hover:underline",
       },
       size: {
         default:

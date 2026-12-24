@@ -13,6 +13,7 @@
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "reference:macos": "bash reference/macos/run.sh",
+    "reference:macos:interactions": "bash reference/macos/interactions.sh",
     "test:install": "./scripts/install-test.sh",
     "typecheck": "tsc --noEmit && next typegen demo && tsc --noEmit -p demo",
     "test": "npm run check && npm run test:e2e && npm run test:install"
