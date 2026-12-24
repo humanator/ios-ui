@@ -59,15 +59,20 @@ test('track dragging, reversal, cancellation and RTL isolate the active lens', a
   await expect(page.locator('#glass-controls canvas')).toHaveCount(0)
 })
 
-test('only the pressed thumb lifts and Reduce Motion restores its resting size', async ({ page }) => {
+test('only the pressed thumb lifts and Reduce Motion restores its resting size', async ({ page, isMobile }) => {
   const toggle = page.getByRole('switch', { name: 'Notifications' })
   const lens = page.locator('[data-slot=switch] [data-slot=glass-lens]').first()
   const down = { isPrimary: true, pointerId: 18, pointerType: 'touch', button: 0, clientX: 300 }
   await toggle.dispatchEvent('pointerdown', down)
-  await expect.poll(async () => (await lens.boundingBox())!.width).toBeGreaterThan(55)
-  expect((await page.locator('[data-slot=slider] [data-slot=glass-lens]').first().boundingBox())!.width).toBeCloseTo(36)
+  if (isMobile) await expect.poll(async () => (await lens.boundingBox())!.width).toBeGreaterThan(55)
+  else {
+    await expect(toggle).toHaveCSS('width', '54px')
+    await expect(lens).toHaveCSS('width', '32px')
+    await expect(page.locator('[data-slot=stepper]').first()).toHaveCSS('height', '24px')
+  }
+  expect((await page.locator('[data-slot=slider] [data-slot=glass-lens]').first().boundingBox())!.width).toBeCloseTo(isMobile ? 36 : 20)
   await page.emulateMedia({ reducedMotion: 'reduce', contrast: 'more' })
-  await expect.poll(async () => (await lens.boundingBox())!.width).toBeCloseTo(36)
+  await expect.poll(async () => (await lens.boundingBox())!.width).toBeCloseTo(isMobile ? 36 : 32)
   await toggle.dispatchEvent('pointercancel', down)
   await expect(toggle).toBeChecked()
 })
@@ -87,4 +92,74 @@ test('a slow slider drag cannot select the neighbouring disabled label', async (
   expect(Number(await volume.inputValue())).toBeGreaterThan(70)
   expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('')
   await expect(page.locator('body')).not.toHaveCSS('-webkit-user-select', 'none')
+})
+
+test('desktop segments track the pointer without moving the selection until release', async ({ page, isMobile }) => {
+  test.skip(isMobile)
+  const group = page.getByRole('radiogroup', { name: 'View' })
+  await group.scrollIntoViewIfNeeded()
+  const week = group.getByRole('radio', { name: 'Week' })
+  const month = group.getByRole('radio', { name: 'Month' })
+  const lens = group.locator('[data-slot=glass-lens]')
+  const start = (await lens.boundingBox())!
+  const target = (await month.boundingBox())!
+  const x = target.x + target.width / 2
+  const y = target.y + target.height / 2
+  await page.mouse.move(start.x + start.width / 2, y)
+  await page.mouse.down()
+  await page.mouse.move(x, y)
+  await expect(week).toBeChecked()
+  expect((await lens.boundingBox())!.x).toEqual(start.x)
+  await page.mouse.move(x, y - 60)
+  await page.mouse.up()
+  await expect(week).toBeChecked()
+  await page.mouse.move(start.x + start.width / 2, y)
+  await page.mouse.down()
+  await page.mouse.move(x, y)
+  await page.mouse.up()
+  await expect(month).toBeChecked()
+  expect((await lens.boundingBox())!.x).toBeGreaterThan(start.x)
+})
+
+test('desktop switch lifts, cancels outside and respects reduced motion', async ({ page, isMobile }) => {
+  test.skip(isMobile)
+  const toggle = page.getByRole('switch', { name: 'Silent mode' })
+  await toggle.scrollIntoViewIfNeeded()
+  const lens = toggle.locator('..').locator('[data-slot=glass-lens]')
+  const box = (await toggle.boundingBox())!
+  await page.mouse.move(box.x + 10, box.y + 12)
+  await page.mouse.down()
+  await expect.poll(async () => (await lens.boundingBox())!.width).toBeGreaterThan(40)
+  await page.mouse.move(box.x + 10, box.y - 50)
+  await page.mouse.up()
+  await expect(toggle).not.toBeChecked()
+  await expect.poll(async () => (await lens.boundingBox())!.width).toBeCloseTo(32)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.mouse.move(box.x + 10, box.y + 12)
+  await page.mouse.down()
+  await expect(lens).toHaveCSS('transition-duration', '0s')
+  await page.mouse.up()
+  await expect(toggle).toBeChecked()
+})
+
+test('mouse switch clicks tolerate small movements and a reversed drag cancels', async ({ page, isMobile }) => {
+  test.skip(isMobile)
+  const toggle = page.getByRole('switch', { name: 'Silent mode' })
+  await toggle.scrollIntoViewIfNeeded()
+  const { x, y } = (await toggle.boundingBox())!
+  await page.mouse.move(x + 10, y + 12)
+  await page.mouse.down()
+  await page.mouse.move(x + 19, y + 12)
+  await page.mouse.up()
+  await expect(toggle).toBeChecked()
+  await page.mouse.move(x + 44, y + 12)
+  await page.mouse.down()
+  await page.mouse.move(x + 10, y + 12, { steps: 4 })
+  await page.mouse.move(x + 44, y + 12, { steps: 4 })
+  await page.mouse.up()
+  await expect(toggle).toBeChecked()
+  await page.mouse.down()
+  await page.mouse.move(x + 10, y + 12, { steps: 4 })
+  await page.mouse.up()
+  await expect(toggle).not.toBeChecked()
 })

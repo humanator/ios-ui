@@ -2,7 +2,7 @@
  * ios-ui theme. Installed by `shadcn add @ios/theme` and overwritten by every theme update:
  * don't edit it. Set your tint in your own stylesheet instead (see the README):
  *
- *   --tint             the accent: buttons, links, focus rings (default #0088ff in light mode, #0091ff in dark mode)
+ *   --tint             the accent: buttons, links, focus rings (desktop #007bff, touch #0088ff light and #0091ff dark)
  *   --tint-foreground  text and icons on the tint (default #fff)
  *   --tint-text        the tint as text on light grey, e.g. the selected tab (default --tint)
  */
@@ -145,6 +145,34 @@
     --warning: #ffa056;
     --primary: var(--tint, #5cb8ff);
     --swipe-green: #4ad968;
+  }
+}
+
+/* macOS 27 content controls. Keep custom application accents and increased contrast. */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --mac-button: light-dark(rgb(0 0 0 / 7.5%), rgb(255 255 255 / 7.5%));
+    --mac-selection: light-dark(#c2c2c2, #525252);
+    --mac-label: light-dark(rgb(0 0 0 / 85%), rgb(255 255 255 / 85%));
+    --mac-field: light-dark(white, #171717);
+    --mac-field-edge: light-dark(#ccc, #3d3d3d);
+    --mac-placeholder: light-dark(#767676, #9f9f9f);
+    --mac-panel: light-dark(#f0f0f0, #292929);
+    --mac-disabled: light-dark(#dfdfdf, #393939);
+    --mac-editor: light-dark(white, #1e1e1e);
+  }
+
+  @media not (prefers-contrast: more) {
+    :root {
+      --primary: var(--tint, #007bff);
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --mac-field-edge: currentColor;
+      --mac-placeholder: var(--muted-foreground);
+    }
   }
 }
 

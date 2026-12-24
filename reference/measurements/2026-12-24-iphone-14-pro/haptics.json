@@ -1,0 +1,166 @@
+{
+  "standalone-light": {
+    "device": {
+      "context": "standalone",
+      "navigatorStandalone": true,
+      "displayModeStandalone": false,
+      "browser": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Mobile/15E148 Safari/604.1",
+      "appearance": "light",
+      "vibrationAPI": false,
+      "reducedMotion": false
+    },
+    "samples": [
+      {
+        "action": "Save trip",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:40:21.352Z"
+      },
+      {
+        "action": "Select Train",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:40:20.546Z"
+      },
+      {
+        "action": "Select Bus",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:40:18.978Z"
+      }
+    ],
+    "notes": ""
+  },
+  "standalone-dark": {
+    "device": {
+      "context": "standalone",
+      "navigatorStandalone": true,
+      "displayModeStandalone": false,
+      "browser": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Mobile/15E148 Safari/604.1",
+      "appearance": "dark",
+      "vibrationAPI": false,
+      "reducedMotion": false
+    },
+    "samples": [
+      {
+        "action": "Save trip",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:40:34.403Z"
+      },
+      {
+        "action": "Select Train",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:40:33.605Z"
+      },
+      {
+        "action": "Select Bus",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:40:31.435Z"
+      },
+      {
+        "action": "Save trip",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:40:21.352Z"
+      },
+      {
+        "action": "Select Train",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:40:20.546Z"
+      },
+      {
+        "action": "Select Bus",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:40:18.978Z"
+      }
+    ],
+    "notes": ""
+  },
+  "browser-dark": {
+    "device": {
+      "context": "browser",
+      "navigatorStandalone": false,
+      "displayModeStandalone": false,
+      "browser": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Mobile/15E148 Safari/604.1",
+      "appearance": "dark",
+      "vibrationAPI": false,
+      "reducedMotion": false
+    },
+    "samples": [
+      {
+        "action": "Save trip",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:40:45.805Z"
+      },
+      {
+        "action": "Select Train",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:40:44.999Z"
+      },
+      {
+        "action": "Select Bus",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:40:43.413Z"
+      }
+    ],
+    "notes": ""
+  },
+  "browser-light": {
+    "device": {
+      "context": "browser",
+      "navigatorStandalone": false,
+      "displayModeStandalone": false,
+      "browser": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Mobile/15E148 Safari/604.1",
+      "appearance": "light",
+      "vibrationAPI": false,
+      "reducedMotion": false
+    },
+    "samples": [
+      {
+        "action": "Save trip",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:41:01.020Z"
+      },
+      {
+        "action": "Select Train",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:41:00.219Z"
+      },
+      {
+        "action": "Select Bus",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:40:58.652Z"
+      },
+      {
+        "action": "Save trip",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:40:45.805Z"
+      },
+      {
+        "action": "Select Train",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:40:44.999Z"
+      },
+      {
+        "action": "Select Bus",
+        "active": true,
+        "result": "Unavailable",
+        "time": "2026-12-23T21:40:43.413Z"
+      }
+    ],
+    "notes": ""
+  }
+}

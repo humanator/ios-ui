@@ -14,7 +14,11 @@ async function expectTint(page: Page, color: string) {
     probe.remove()
     return value
   }, color)
-  await expect(tab(page)).toHaveCSS('color', expected)
+  if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
+    const blue = ['rgb(0, 136, 255)', 'rgb(0, 145, 255)'].includes(color)
+    await expect(tab(page)).toHaveCSS('background-color', blue ? 'rgb(0, 123, 255)' : expected)
+    await expect(tab(page)).toHaveCSS('color', 'rgb(255, 255, 255)')
+  } else await expect(tab(page)).toHaveCSS('color', expected)
 }
 
 test('blue is the default', async ({ page, colorScheme }) => {

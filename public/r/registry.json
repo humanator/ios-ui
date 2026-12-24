@@ -162,6 +162,7 @@
         "@hugeicons/core-free-icons"
       ],
       "registryDependencies": [
+        "@ios/use-fine-pointer",
         "@ios/theme",
         "@ios/button",
         "@ios/glass-surface"
@@ -300,6 +301,7 @@
       "title": "Date picker",
       "description": "Compact native date, time and local date-time inputs.",
       "registryDependencies": [
+        "@ios/use-fine-pointer",
         "@ios/theme"
       ],
       "files": [
@@ -505,6 +507,7 @@
       "title": "Switch",
       "description": "Binary setting with a draggable glass thumb.",
       "registryDependencies": [
+        "@ios/use-fine-pointer",
         "@ios/glass-lens"
       ],
       "files": [
@@ -520,6 +523,7 @@
       "title": "Slider",
       "description": "Native range input with a raised glass thumb that follows and outlasts a drag.",
       "registryDependencies": [
+        "@ios/use-fine-pointer",
         "@ios/glass-lens"
       ],
       "files": [
@@ -535,6 +539,7 @@
       "title": "Stepper",
       "description": "Decrement and increment buttons that repeat, and speed up, while held.",
       "registryDependencies": [
+        "@ios/use-fine-pointer",
         "@ios/glass-lens"
       ],
       "files": [
@@ -550,6 +555,7 @@
       "title": "Segmented control",
       "description": "Single-choice radio group with a sliding glass selection.",
       "registryDependencies": [
+        "@ios/use-fine-pointer",
         "@ios/glass-lens"
       ],
       "files": [
@@ -568,6 +574,7 @@
         "@hugeicons/react"
       ],
       "registryDependencies": [
+        "@ios/use-fine-pointer",
         "@ios/theme",
         "@ios/glass-lens",
         "@ios/glass-surface"

@@ -65,17 +65,17 @@ export function SearchBar({
         }
       }}
       className={cn(
-        'sticky z-30 flex items-center desktop:top-20 touch:mb-2.5',
+        'sticky z-30 flex items-center desktop:top-20 desktop:w-full touch:mb-2.5',
         active ? 'touch:top-[env(safe-area-inset-top,0px)]' : 'touch:mt-[5px] touch:top-[calc(env(safe-area-inset-top,0px)+54px)]',
         className
       )}>
-      <div className="glass flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full ps-3 ring-ring desktop:has-[:focus-visible]:ring-2 touch:dark:[--glass:rgb(30_30_32/92%)]">
-        <svg aria-hidden="true" className="size-5 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <div className="touch:glass desktop:min-h-6 desktop:gap-1 desktop:ps-1.5 desktop:bg-(--mac-field) desktop:shadow-[0_0_0_1px_var(--mac-field-edge)] flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full ps-3 ring-ring desktop:has-[:focus-visible]:ring-2 touch:dark:[--glass:rgb(30_30_32/92%)]">
+        <svg aria-hidden="true" className="size-5 desktop:size-3.5 desktop:text-(--mac-placeholder) shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <circle cx="8.5" cy="8.5" r="6" /><path d="m13 13 5 5" />
         </svg>
         <input ref={input} type="search" enterKeyHint="search" aria-label={label} aria-controls={resultsId}
           placeholder={placeholder} value={value} autoComplete="off"
-          className="min-h-11 min-w-0 flex-1 appearance-none bg-transparent text-[1.0625rem] outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+          className="min-h-11 desktop:min-h-6 desktop:placeholder:text-(--mac-placeholder) desktop:text-[0.8125rem]/4 min-w-0 flex-1 appearance-none bg-transparent text-[1.0625rem] outline-none placeholder:text-muted-foreground caret-primary [&::-webkit-search-cancel-button]:hidden"
           onFocus={() => {
             if (active) return
             origin.current = window.scrollY
@@ -92,18 +92,18 @@ export function SearchBar({
             setValue(event.target.value)
             if (!composing.current) commit(event.target.value)
           }} />
-        {value && <button type="button" aria-label={clearLabel} className="me-1 grid size-11 place-items-center rounded-full"
+        {value && <button type="button" aria-label={clearLabel} className="me-1 grid size-11 desktop:size-6 place-items-center rounded-full"
           onMouseDown={event => event.preventDefault()} onClick={() => reset(false)}>
-          <svg aria-hidden="true" viewBox="0 0 18 18" className="size-[18px]">
+          <svg aria-hidden="true" viewBox="0 0 18 18" className="size-[18px] desktop:size-3.5">
             <circle cx="9" cy="9" r="9" fill="currentColor" />
             <path d="m6 6 6 6m0-6-6 6" stroke="var(--card)" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
         </button>}
       </div>
-      <div className={cn('overflow-clip transition-[width,opacity] duration-200 motion-reduce:transition-none', active ? 'w-[54px]' : 'w-0 opacity-0')} aria-hidden={!active} inert={!active}>
+      <div className={cn('overflow-clip transition-[width,opacity] duration-200 motion-reduce:transition-none', active ? 'w-[54px] desktop:w-[34px]' : 'w-0 opacity-0')} aria-hidden={!active} inert={!active}>
         <button type="button" aria-label={closeLabel} onClick={() => reset(true)}
-          className="glass ms-2.5 grid size-11 place-items-center rounded-full focus-visible:outline-offset-[-3px]">
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          className="glass ms-2.5 grid size-11 desktop:size-6 place-items-center rounded-full focus-visible:outline-offset-[-3px]">
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 desktop:size-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="m4 4 16 16m0-16L4 20" />
           </svg>
         </button>

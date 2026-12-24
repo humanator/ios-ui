@@ -6,6 +6,23 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Matched desktop press and motion feedback to composited macOS 27.3 frames.
+  Switches and sliders raise a clear lens, slider clicks glide into place,
+  dialogs and sheets drop in, menus fade out, and disclosures open instantly.
+- Fixed desktop buttons that ignored a press in light mode, text buttons that
+  drew a box in dark mode, and a focused slider that lost its pressed state.
+- Desktop date and time steppers now step on press and repeat while held. Without
+  a `step`, times move by an hour and combined fields by a day, as in AppKit.
+
+- Updated desktop stepper repeats, switch motion and segmented picker tracking using a native AppKit interaction probe.
+
+- Refined desktop control sizes, colours, field borders, menus and alerts against macOS 27.3. Desktop tabs use a segmented control and selections dim when the window loses focus.
+- Added desktop date and time steppers, a sidebar option for grouped lists and a configurable app icon for alerts.
+
+- Added paired macOS native and desktop WebKit captures with per-control difference reports for both appearances.
+
+- Adapted form controls to macOS 27 sizing and styling on mouse and trackpad devices.
+
 - Matched compact date and time fields and the segmented picker to native iOS 27.3 fills, including the translucent dark selection.
 
 - Updated the Figma reference to iOS 27 and expanded light and dark regression checks for controls and colours.

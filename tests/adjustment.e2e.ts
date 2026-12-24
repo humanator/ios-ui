@@ -22,11 +22,12 @@ async function pauseClock(page: Page) {
   await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
 }
 
-test('a tap steps on release, and a hold repeats until it ends', async ({ page }) => {
+test('a tap steps on release, and a hold repeats until it ends', async ({ page, isMobile }) => {
+  test.skip(!isMobile)
   const copies = page.getByRole('spinbutton', { name: 'Copies' })
   const { x, y, box } = await middle(stepper(page, 'Copies'))
   await pauseClock(page)
-  await page.mouse.move(x + 23, y)
+  await page.mouse.move(isMobile ? x + 23 : x, isMobile ? y : y - 6)
   await page.mouse.down()
   await expect(copies).toHaveValue('2')
   await page.mouse.up()
@@ -42,7 +43,7 @@ test('a tap steps on release, and a hold repeats until it ends', async ({ page }
   await page.mouse.down()
   await page.clock.runFor(1100)
   await expect(copies).toHaveValue('7')
-  await page.mouse.move(x - 23, y)
+  await page.mouse.move(isMobile ? x - 23 : x, isMobile ? y : y + 6)
   await page.clock.runFor(500)
   await expect(copies).toHaveValue('6')
   await page.mouse.move(x - 23, box.y + box.height + 40)
@@ -52,11 +53,11 @@ test('a tap steps on release, and a hold repeats until it ends', async ({ page }
   await expect(copies).toHaveValue('6')
 })
 
-test('a hold stops at the bound and dims that button', async ({ page }) => {
+test('a hold stops at the bound and dims that button', async ({ page, isMobile }) => {
   const bags = page.getByRole('spinbutton', { name: 'Bags' })
   const { x, y } = await middle(stepper(page, 'Bags'))
   await pauseClock(page)
-  await page.mouse.move(x + 23, y)
+  await page.mouse.move(isMobile ? x + 23 : x, isMobile ? y : y - 6)
   await page.mouse.down()
   await page.clock.runFor(4000)
   await expect(bags).toHaveValue('5')
@@ -88,14 +89,15 @@ test('keys, labels and typing treat the stepper as one spin button', async ({ pa
   await expect(page.getByRole('slider', { name: 'Temperature' })).toHaveAttribute('aria-valuetext', '20 degrees')
 })
 
-test('disabled controls ignore pointers', async ({ page }) => {
+test('disabled controls ignore pointers', async ({ page, isMobile }) => {
   for (const name of ['Disabled stepper', 'Disabled slider']) {
     const root = name.endsWith('slider') ? slider(page, name) : stepper(page, name)
     const { x, y, box } = await middle(root)
     const input = root.locator('input')
     const before = await input.inputValue()
     await expect(input).toBeDisabled()
-    await page.mouse.move(name.endsWith('slider') ? box.x + 18 + (box.width - 36) * 0.4 : x + 23, y)
+    const thumb = isMobile ? 36 : 20
+    await page.mouse.move(name.endsWith('slider') ? box.x + thumb / 2 + (box.width - thumb) * 0.4 : x + box.width / 4, y)
     await page.mouse.down()
     await page.waitForTimeout(600)
     await page.mouse.move(x + 60, y, { steps: 4 })
@@ -104,14 +106,15 @@ test('disabled controls ignore pointers', async ({ page }) => {
   }
 })
 
-test('right to left puts increment on the left and grows the slider leftwards', async ({ page, isMobile }) => {
+test('right to left mirrors the horizontal stepper and grows the slider leftwards', async ({ page, isMobile }) => {
   await page.locator('#glass-controls').evaluate(el => el.setAttribute('dir', 'rtl'))
   const { x, y } = await middle(stepper(page, 'Copies'))
-  await page.mouse.click(x - 23, y)
+  await page.mouse.click(isMobile ? x - 23 : x, isMobile ? y : y - 6)
   await expect(page.getByRole('spinbutton', { name: 'Copies' })).toHaveValue('3')
   const volume = page.getByRole('slider', { name: 'Volume' })
   const at = await middle(slider(page, 'Volume'))
-  await page.mouse.move(at.box.x + at.box.width - 18 - (at.box.width - 36) * 0.4, at.y)
+  const thumb = isMobile ? 36 : 20
+  await page.mouse.move(at.box.x + at.box.width - thumb / 2 - (at.box.width - thumb) * 0.4, at.y)
   await page.mouse.down()
   await page.mouse.move(at.box.x + 40, at.y, { steps: 10 })
   await page.mouse.up()
@@ -211,7 +214,7 @@ test('cancelling a slider drag keeps its value without a glide', async ({ page, 
 test('a mouse on the track jumps there, as the browser range does', async ({ page, isMobile }) => {
   test.skip(isMobile)
   const { y, box } = await middle(slider(page, 'Volume'))
-  await page.mouse.click(box.x + 18 + (box.width - 36) * 0.8, y)
+  await page.mouse.click(box.x + 10 + (box.width - 20) * 0.8, y)
   expect(Math.abs(Number(await page.getByRole('slider', { name: 'Volume' }).inputValue()) - 80)).toBeLessThan(2)
 })
 
@@ -231,4 +234,31 @@ test('ticks sit where the thumb stops', async ({ page }) => {
       await temperature.press('ArrowUp')
     }
   }
+})
+
+test('desktop repeats from mouse-down, reverses, pauses outside and stops on blur', async ({ page, isMobile }) => {
+  test.skip(isMobile)
+  const copies = page.getByRole('spinbutton', { name: 'Copies' })
+  const { x, y } = await middle(stepper(page, 'Copies'))
+  await pauseClock(page)
+  await page.mouse.move(x, y - 6)
+  await page.mouse.down()
+  await expect(copies).toHaveValue('3')
+  await page.clock.runFor(499)
+  await expect(copies).toHaveValue('3')
+  await page.clock.runFor(102)
+  await expect(copies).toHaveValue('5')
+  await page.mouse.move(x, y + 6)
+  await page.clock.runFor(100)
+  await expect(copies).toHaveValue('4')
+  await page.mouse.move(x + 50, y)
+  await page.clock.runFor(500)
+  await expect(copies).toHaveValue('4')
+  await page.mouse.move(x, y - 6)
+  await page.clock.runFor(100)
+  await expect(copies).toHaveValue('5')
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await page.clock.runFor(1000)
+  await page.mouse.up()
+  await expect(copies).toHaveValue('5')
 })

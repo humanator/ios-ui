@@ -23,7 +23,7 @@ export function FormSheet({ open, onOpenChange, children, glassSource }: { glass
     return (
       <DesktopContext value={true}>
         <Dialog open={open} onOpenChange={onOpenChange}>
-          <DialogContent>{children}</DialogContent>
+          <DialogContent desktopIcon={null} className="desktop:w-[320px] desktop:min-h-[140px] desktop:gap-3 desktop:p-4 desktop:text-start">{children}</DialogContent>
         </Dialog>
       </DesktopContext>
     )
@@ -82,9 +82,9 @@ export function FormSheetBody({
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        <form {...form('flex flex-col gap-4')}>
+        <form {...form('flex flex-col gap-3')}>
           {children}
-          <DialogFooter>
+          <DialogFooter className="desktop:mt-0 desktop:*:flex-none desktop:*:h-6 desktop:*:rounded-[6px]">
             {footer}
             <Button type="submit" disabled={submitDisabled}>
               {submitLabel}
@@ -148,7 +148,7 @@ export function FieldRow({ label, htmlFor, stacked, children }: { label: string;
             'flex-wrap items-center touch:py-1 touch:**:data-[slot=input]:flex-[1_1_9rem] touch:**:data-[slot=input]:text-right touch:@min-[14rem]/sheet-fields:**:data-[slot=select-container]:ml-auto touch:@max-[14rem]/sheet-fields:[&>label]:w-full desktop:flex-nowrap desktop:items-stretch'
       )}
     >
-      <label htmlFor={htmlFor} className="shrink-0 desktop:text-xs/relaxed desktop:font-medium">
+      <label htmlFor={htmlFor} className="shrink-0 desktop:text-[0.8125rem]/[1rem] desktop:font-medium">
         {label}
       </label>
       {children}

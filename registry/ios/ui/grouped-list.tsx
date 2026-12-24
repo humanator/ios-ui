@@ -1,8 +1,16 @@
 import { cn } from '@/lib/utils'
 
 /** iOS grouped list: rows share one rounded card, with a hairline between them. */
-export function GroupedList({ className, ...props }: React.ComponentProps<'ul'>) {
-  return <ul data-slot="grouped-list" className={cn('flex flex-col overflow-hidden rounded-group bg-card', className)} {...props} />
+export function GroupedList({ className, sidebar, ...props }: React.ComponentProps<'ul'> & { sidebar?: boolean }) {
+  return (
+    <ul data-slot="grouped-list" className={cn(
+      'flex flex-col overflow-hidden rounded-group bg-card desktop:rounded-none desktop:text-[0.8125rem]/5',
+      sidebar
+        ? 'desktop:bg-transparent desktop:pt-3.5 desktop:pb-[18px] desktop:text-[light-dark(rgb(0_0_0/70%),rgb(255_255_255/90%))]'
+        : 'desktop:bg-(--mac-editor) desktop:pt-2.5 desktop:pb-[18px] desktop:has-[>li:only-child]:pb-[22px] desktop:text-(--mac-label)',
+      className
+    )} {...props} />
+  )
 }
 
 /**
@@ -15,7 +23,7 @@ export function GroupedRow({ inset, className, ...props }: React.ComponentProps<
       data-slot="grouped-row"
       className={cn(
         // A swiped row is a pill, so the lines above and below it go.
-        'relative has-data-swiped:before:opacity-0 [:has([data-swiped])+&]:before:opacity-0 not-first:before:absolute not-first:before:top-0 not-first:before:right-4 not-first:before:h-px not-first:before:bg-border',
+        'relative desktop:min-h-6 desktop:py-0.5 desktop:not-first:before:-top-px has-data-swiped:before:opacity-0 [:has([data-swiped])+&]:before:opacity-0 not-first:before:absolute not-first:before:top-0 not-first:before:right-4 not-first:before:h-px not-first:before:bg-border',
         inset ? 'not-first:before:left-[calc(var(--row-lead,min(2.875rem,58px))+30px)]' : 'not-first:before:left-4',
         className
       )}

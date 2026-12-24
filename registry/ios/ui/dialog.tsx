@@ -3,6 +3,7 @@
 import { GlassSurface } from "@/components/glass-surface"
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
+import { useInactiveWindow } from "@/hooks/use-fine-pointer"
 import { cn } from "@/lib/utils"
 
 import { Button } from "@/components/ui/button"
@@ -33,7 +34,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 touch:bg-[rgb(0_0_0/20%)] desktop:bg-black/80 desktop:supports-backdrop-filter:backdrop-blur-xs transition-opacity duration-250 ease-out desktop:duration-100 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none",
+        "fixed inset-0 isolate z-50 touch:bg-[rgb(0_0_0/20%)] desktop:bg-black/17 desktop:dark:bg-black/34 transition-opacity duration-250 ease-out desktop:duration-230 desktop:ease-in-out data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none",
         className
       )}
       {...props}
@@ -45,25 +46,41 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  desktopIcon,
   glassSource,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
+  /** The host application icon for macOS alerts. */
+  desktopIcon?: React.ReactNode
   glassSource?: string | false
 }) {
+  const inactive = useInactiveWindow()
+  const [appIcon, setAppIcon] = React.useState<string>()
+  React.useEffect(() => {
+    if (desktopIcon !== undefined) return
+    setAppIcon(document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]')?.href)
+  }, [desktopIcon])
+  const icon = desktopIcon === undefined && appIcon
+    ? <img src={appIcon} width={64} height={64} className="-translate-y-0.5" alt="" />
+    : desktopIcon
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        data-inactive={inactive || undefined}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-[320px] max-w-[calc(100%_-_2rem)] max-h-[calc(100dvh_-_2rem)] overflow-y-auto desktop:w-full -translate-x-1/2 -translate-y-1/2 gap-[20px] rounded-[34px] desktop:bg-popover touch:alert-glass p-[16px] text-sm desktop:gap-4 desktop:rounded-xl desktop:p-4 desktop:text-xs/relaxed text-popover-foreground desktop:ring-1 desktop:ring-foreground/10 outline-none desktop:sm:max-w-sm transition-[scale,opacity] duration-250 ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 touch:data-starting-style:scale-[1.16] desktop:duration-100 desktop:data-starting-style:scale-95 desktop:data-ending-style:scale-95 motion-reduce:transition-none",
+          "fixed top-1/2 left-1/2 z-50 grid w-[320px] max-w-[calc(100%_-_2rem)] max-h-[calc(100dvh_-_2rem)] overflow-y-auto desktop:w-[260px] desktop:text-center -translate-x-1/2 -translate-y-1/2 gap-[20px] rounded-[34px] desktop:bg-(--mac-panel) touch:alert-glass p-[16px] text-sm desktop:gap-2 desktop:rounded-[18px] desktop:content-center desktop:p-4 desktop:text-[0.8125rem]/4 text-popover-foreground desktop:ring-1 desktop:ring-foreground/10 outline-none desktop:shadow-2xl transition-[scale,translate,opacity] duration-250 ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 touch:data-starting-style:scale-[1.16] desktop:[transition-duration:230ms,230ms,120ms] desktop:data-ending-style:duration-230 desktop:ease-in-out desktop:data-starting-style:-translate-y-[calc(50%+30px)] desktop:data-ending-style:-translate-y-[calc(50%+30px)] motion-reduce:transition-none",
+          icon && "desktop:[&>[data-slot=dialog-description]]:mt-0.5",
+          inactive && "desktop:[&_[data-slot=dialog-footer]_[data-variant=default]]:bg-(--mac-button) desktop:[&_[data-slot=dialog-footer]_[data-variant=default]]:text-(--mac-label)",
           showCloseButton && "touch:[&_[data-slot=dialog-title]]:pr-8",
           className
         )}
         {...props}
       >
         <GlassSurface shape="alert" source={glassSource} />
+        {icon && <div aria-hidden className="touch:hidden mx-auto grid h-[76px] place-items-center">{icon}</div>}
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
@@ -107,7 +124,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-wrap gap-2 touch:*:h-auto touch:*:min-h-12 touch:*:flex-[1_1_7rem] touch:*:text-[1.0625rem]/[1.375rem] touch:*:font-medium desktop:flex-col-reverse desktop:gap-2 desktop:sm:flex-row desktop:sm:justify-end",
+        "flex flex-wrap gap-2 touch:*:h-auto touch:*:min-h-12 touch:*:flex-[1_1_7rem] touch:*:text-[1.0625rem]/[1.375rem] touch:*:font-medium desktop:mt-2 desktop:gap-2 desktop:justify-end desktop:*:flex-1 desktop:*:rounded-full desktop:*:h-7 desktop:*:text-[0.8125rem]",
         className
       )}
       {...props}
@@ -126,7 +143,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("font-heading text-[1.0625rem]/[1.375rem] font-semibold desktop:text-sm desktop:font-medium", className)}
+      className={cn("font-heading text-[1.0625rem]/[1.375rem] font-semibold desktop:text-[0.8125rem]/4 desktop:font-bold", className)}
       {...props}
     />
   )
@@ -140,7 +157,7 @@ function DialogDescription({
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        "text-[0.9375rem]/[1.25rem] text-muted-foreground desktop:text-xs/relaxed *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "text-[0.9375rem]/[1.25rem] text-muted-foreground desktop:text-[0.8125rem]/4 desktop:text-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
         className
       )}
       {...props}

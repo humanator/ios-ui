@@ -17,7 +17,7 @@ export function spring(x: number, v: number, target: number, dt: number, damping
 }
 
 export function LensSurface() {
-  return <span className="absolute inset-0 rounded-full opacity-[var(--lift,1)] shadow-[0_5px_9px_-2px_#0003,inset_0_1px_0_#fffe,inset_0_-1px_0_#fff9,inset_0_3px_7px_#0002] ring-[0.5px] ring-black/15 dark:ring-white/30 contrast-more:ring-0 contrast-more:shadow-none" />
+  return <span className="absolute inset-0 rounded-full opacity-[var(--lift,1)] shadow-[0_5px_9px_-2px_#0003,inset_0_1px_0_#fffe,inset_0_-1px_0_#fff9,inset_0_3px_7px_#0002] desktop:dark:shadow-[0_5px_9px_-2px_#0006,inset_0_1px_1px_#fff2,inset_0_-1px_1px_#fff2] ring-[0.5px] ring-black/15 dark:ring-white/30 desktop:ring-black/40 desktop:dark:ring-black/70 contrast-more:ring-0 contrast-more:shadow-none" />
 }
 
 // A lens over a known track only needs the edge, shadow and transmitted
@@ -61,12 +61,13 @@ export function ControlLens({ offset, raised, segmented = false, tracking = rais
     <span ref={ref} aria-hidden data-slot="glass-lens" data-pressed={raised || undefined}
       className={cn('pointer-events-none absolute top-1/2 -translate-y-1/2 rounded-full [--lift:0]',
         !tracking && 'transition-[inset-inline-start] duration-200 ease-sheet motion-reduce:transition-none',
-        segmented ? 'h-[calc(100%-4px)] w-[calc(100%/var(--count)-4px)]' : 'h-6 w-9')}
+        segmented ? 'h-[calc(100%-4px)] w-[calc(100%/var(--count)-4px)] desktop:transform-none! desktop:[&>:not(:first-child)]:hidden' : 'h-6 w-9')}
       style={{ insetInlineStart: offset, transform: segmented
         ? 'scale(calc(1 + var(--lift) * .17),calc(1 + var(--lift) * .55))'
-        : 'scale(calc(1 + var(--lift) * .6),calc(1 + var(--lift) * .58))' }}>
+        : 'scale(calc(1 + var(--lift) * var(--lift-x,.6)),calc(1 + var(--lift) * var(--lift-y,.58)))' }}>
       <span className={cn('absolute inset-0 rounded-full bg-white shadow-[0_1px_6px_#0002] opacity-[calc(1-var(--lift)*.94)] contrast-more:opacity-100 [@media(prefers-reduced-transparency:reduce)]:opacity-100',
-        segmented && 'shadow-sm dark:bg-[rgb(234_234_244/30%)]')} />
+        segmented ? 'desktop:opacity-100 desktop:shadow-none desktop:rounded-[6px] desktop:bg-(--segment-fill) desktop:dark:bg-(--segment-fill) desktop:-inset-0.5 shadow-sm dark:bg-[rgb(234_234_244/30%)]'
+          : 'desktop:shadow-[0_1px_5px_#0001]')} />
       <LensSurface />
     </span>
   )
@@ -74,8 +75,8 @@ export function ControlLens({ offset, raised, segmented = false, tracking = rais
 
 // Prevent a synthetic click after a drag, leaving ordinary label, keyboard
 // and assistive technology activation to the native input.
-export function useLensDrag(disabled: boolean, commit: (fraction: number) => void) {
-  const active = useRef<{ id: number; x: number; rtl: boolean; moved: boolean } | null>(null)
+export function useLensDrag(disabled: boolean, commit: (fraction: number) => void, segmented = false) {
+  const active = useRef<{ id: number; x: number; rtl: boolean; moved: boolean; mouse: boolean } | null>(null)
   const suppress = useRef(false)
   const [position, setPosition] = useState<number | null>(null)
   const [dragging, setDragging] = useState(false)
@@ -85,6 +86,18 @@ export function useLensDrag(disabled: boolean, commit: (fraction: number) => voi
     setDragging(false)
   }
   useEffect(() => { if (disabled) cancel() }, [disabled])
+  useEffect(() => {
+    function blur() {
+      if (active.current) suppress.current = true
+      cancel()
+    }
+    window.addEventListener('blur', blur)
+    return () => window.removeEventListener('blur', blur)
+  }, [])
+  function outside(event: PointerEvent<HTMLElement>) {
+    const box = event.currentTarget.getBoundingClientRect()
+    return event.clientX < box.left || event.clientX >= box.right || event.clientY < box.top || event.clientY >= box.bottom
+  }
   function fraction(event: PointerEvent<HTMLElement>, rtl: boolean) {
     const box = event.currentTarget.getBoundingClientRect()
     const t = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width))
@@ -96,16 +109,27 @@ export function useLensDrag(disabled: boolean, commit: (fraction: number) => voi
       suppress.current = false
       if ((event.target as Element).closest(':disabled,[data-disabled=true]')) return
       const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
-      active.current = { id: event.pointerId, x: event.clientX, rtl, moved: false }
+      const mouse = event.pointerType === 'mouse'
+      active.current = { id: event.pointerId, x: event.clientX, rtl, moved: false, mouse }
+      // Capture on the input so a stationary click still gets native activation.
+      if (mouse && event.isTrusted) (event.target as Element).setPointerCapture(event.pointerId)
       setPosition(fraction(event, rtl))
     },
     onPointerMove(event: PointerEvent<HTMLElement>) {
       const drag = active.current
       if (!drag || event.pointerId !== drag.id || disabled) return
+      if (segmented && drag.mouse) {
+        setPosition(outside(event) ? null : fraction(event, drag.rtl))
+        drag.moved = true
+        return
+      }
       if (!drag.moved && Math.abs(event.clientX - drag.x) < 3) return
+      // NSSwitch still treats motion within the starting state as a click.
+      // After crossing, a reversal can return the thumb to its original side.
+      if (drag.mouse && !drag.moved && (fraction(event, drag.rtl) >= 0.5) === event.currentTarget.querySelector('input')?.checked) return
       if (!drag.moved) setDragging(true)
       drag.moved = true
-      if (event.isTrusted && !event.currentTarget.hasPointerCapture(event.pointerId)) {
+      if (!drag.mouse && event.isTrusted && !event.currentTarget.hasPointerCapture(event.pointerId)) {
         event.currentTarget.setPointerCapture(event.pointerId)
       }
       setPosition(fraction(event, drag.rtl))
@@ -114,16 +138,20 @@ export function useLensDrag(disabled: boolean, commit: (fraction: number) => voi
       const drag = active.current
       if (!drag || drag.id !== event.pointerId) return
       cancel()
+      if (drag.mouse && !drag.moved && outside(event)) {
+        suppress.current = true
+        return
+      }
       if (drag.moved && !disabled) {
         suppress.current = true
-        commit(fraction(event, drag.rtl))
+        if (!segmented || !drag.mouse || !outside(event)) commit(fraction(event, drag.rtl))
       }
     },
     onPointerCancel(event: PointerEvent<HTMLElement>) {
       if (active.current?.id === event.pointerId) cancel()
     },
     onLostPointerCapture(event: PointerEvent<HTMLElement>) {
-      if (event.target === event.currentTarget && active.current?.id === event.pointerId) cancel()
+      if (active.current?.id === event.pointerId && !event.currentTarget.hasPointerCapture?.(event.pointerId)) cancel()
     },
     onClickCapture(event: MouseEvent<HTMLElement>) {
       if (suppress.current && event.detail) {

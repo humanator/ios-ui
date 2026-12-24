@@ -6,6 +6,7 @@ import { createTabLens } from '@/components/tab-lens'
 import { mountTabGlass } from '@/components/tab-glass'
 import Link from 'next/link'
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
+import { useInactiveWindow } from '@/hooks/use-fine-pointer'
 import { cn } from '@/lib/utils'
 
 export type Tab = { href: string; label: string; icon: IconSvgElement }
@@ -14,10 +15,11 @@ export type Tab = { href: string; label: string; icon: IconSvgElement }
 export const tabBarWidth = (n: number) => 94 * n + 20
 
 /**
- * Floating tab bar: iPhone-style at the bottom on touch screens, iPad-style (words only) at the top with a mouse.
+ * Floating tab bar: iPhone-style at the bottom on touch screens, macOS segmented tabs at the top with a mouse.
  * Tabs shrink equally to leave 21px on each side. Label growth is capped to fit the fixed height.
  */
 export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; current: string; glassSource?: string | false }) {
+  const inactive = useInactiveWindow()
   const bar = useRef<HTMLElement>(null)
   const glass = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
@@ -120,7 +122,7 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
       data-slot="tab-bar"
       aria-label="Main"
       style={{ width: tabBarWidth(tabs.length) }}
-      className="touch:touch-none touch:[-webkit-touch-callout:none] select-none fixed bottom-[21px] left-1/2 z-40 h-[62px] touch:max-w-[calc(100%_-_42px)] -translate-x-1/2 rounded-full p-[4px] glass touch:[--glass:rgb(250_250_250/52%)] touch:dark:[--glass:rgb(75_75_75/40%)] desktop:top-[16px] desktop:bottom-auto desktop:h-[44px] desktop:!w-max"
+      className="touch:touch-none touch:[-webkit-touch-callout:none] select-none fixed bottom-[21px] left-1/2 z-40 h-[62px] touch:max-w-[calc(100%_-_42px)] -translate-x-1/2 rounded-full p-[4px] touch:glass touch:[--glass:rgb(250_250_250/52%)] touch:dark:[--glass:rgb(75_75_75/40%)] desktop:top-[11px] desktop:bottom-auto desktop:h-6 desktop:p-0 desktop:rounded-[6px] desktop:bg-(--mac-button) desktop:shadow-none desktop:!w-max"
     >
       <canvas ref={glass} hidden aria-hidden="true" data-slot="tab-glass" className="pointer-events-none absolute inset-0 size-full rounded-full desktop:hidden" />
       <ul className="relative flex">
@@ -157,8 +159,10 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex h-[54px] flex-col items-center justify-center gap-[3px] rounded-full pt-[2px] text-[min(0.625rem,13px)]/[1.2] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  'desktop:h-[36px] desktop:w-auto desktop:px-[18px] desktop:pt-0 desktop:text-[min(0.9375rem,18px)] desktop:font-medium',
-                  highlighted ? 'desktop:bg-tab-selected desktop:text-tab-text touch:tab-ink desktop:font-bold' : 'touch:text-[#1a1a1a] touch:dark:text-foreground desktop:hover:bg-muted'
+                  'desktop:h-6 desktop:w-auto desktop:rounded-[6px] desktop:px-[12.125px] desktop:pt-0 desktop:text-[0.8125rem]/4 desktop:font-normal',
+                  highlighted ? 'touch:tab-ink' : 'touch:text-[#1a1a1a] touch:dark:text-foreground desktop:hover:bg-muted',
+                  highlighted && !inactive ? 'desktop:bg-primary desktop:text-primary-foreground' : 'desktop:text-(--mac-label)',
+                  highlighted && inactive && 'desktop:bg-(--mac-selection)'
                 )}
               >
                 <span data-slot="tab-content" className="pointer-events-none flex flex-col items-center gap-[3px]">

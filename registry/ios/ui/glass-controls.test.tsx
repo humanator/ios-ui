@@ -6,6 +6,9 @@ import { Slider } from './slider'
 import { SegmentedControl } from './segmented-control'
 import { Stepper } from './stepper'
 
+// These gesture fixtures model the iOS layout, including the horizontal stepper.
+vi.mock('@/hooks/use-fine-pointer', () => ({ useFinePointer: () => false, useInactiveWindow: () => false }))
+
 afterEach(() => {
   cleanup()
   vi.useRealTimers()

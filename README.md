@@ -35,7 +35,7 @@ here: only `app/ios.css` is replaced, and the app's tint block in `globals.css` 
 `--yes` skips the confirmation prompt.
 
 Dark mode follows the system setting (`@media (prefers-color-scheme: dark)`), never a `.dark`
-class. The theme also adds `desktop:` and `touch:` variants for fine and coarse pointers.
+class. Mouse and trackpad users get compact [macOS 27 controls](https://www.figma.com/design/sj4BYM2NexgWLFrGfS2SJY/) with 24px regular sizing and a vertical stepper. Touch screens retain iOS controls regardless of viewport width. The theme also adds `desktop:` and `touch:` variants for fine and coarse pointers.
 
 To update the theme later, run `npx shadcn add @ios/theme --overwrite`. It replaces `app/ios.css`
 and leaves `globals.css` as it is, so don't edit `ios.css`: change things in `globals.css`.
@@ -58,9 +58,9 @@ The theme reads its accent colour from three variables that the app defines itse
 
 | Variable | Used for | When unset |
 | --- | --- | --- |
-| `--tint` | Buttons, links, focus rings (`--primary`) | `#0088ff` light, `#0091ff` dark |
+| `--tint` | Buttons, links, focus rings (`--primary`) | Desktop `#007bff`, touch `#0088ff` light and `#0091ff` dark |
 | `--tint-foreground` | Text and icons on the tint | `#fff` |
-| `--tint-text` | The tint as text on light grey, such as the selected tab | `--tint` |
+| `--tint-text` | The tint as text on light grey, such as the selected touch tab | `--tint` |
 
 Put them in `app/globals.css`, after the `@import` lines, in an ordinary `:root` block, with dark
 values in a `prefers-color-scheme` block:
@@ -212,6 +212,23 @@ For cancellable editing, keep a draft until the user saves. Dismissing a
 browser picker can retain edits. Only compact entry is supported. See the
 [native comparison](reference/README.md#date-and-time).
 
+With a mouse or trackpad the stepper respects `step`, `min` and `max`. Without a
+`step` it moves dates by a day, times by an hour and combined fields by a day,
+as AppKit does. It repeats while held.
+The browser does not expose the selected date segment, so the buttons adjust
+the configured unit. Use `step="any"` to omit them. Set `incrementLabel` and
+`decrementLabel` to localize their accessible names.
+
+### Desktop lists and alerts
+
+Use `<GroupedList sidebar>` for a transparent sidebar with inset rows.
+For a count, place a `Badge` after the row label in a flex row with
+`justify-between`. The sidebar option leaves the touch layout unchanged.
+
+Desktop `DialogContent` uses the document’s `apple-touch-icon` when available.
+Pass a React element as `desktopIcon` to supply your own icon or `null` to
+omit it. `FormSheet` omits the app icon.
+
 ### Context menus
 
 Try the Context menus section of `/ios-ui/lists/`. Wrap a row's contents or a control:
@@ -281,6 +298,11 @@ and End, plus two buttons for touch and assistive technology. Label it with
 `htmlFor` or `aria-label`. Use `decrementLabel` and `incrementLabel` to translate
 the buttons, or to tell several steppers apart. A step that would pass `min` or
 `max` stops on it, even when the range isn't a whole number of steps.
+
+On desktop the stepper changes on press and repeats after half a second,
+then every 100 ms. Drag across the divider to reverse direction or outside
+to pause. Desktop segmented controls preview the pressed option and commit
+on release inside the group. See the [AppKit probe](reference/macos/README.md#native-interaction-probe).
 
 ### Tabs
 
@@ -389,6 +411,10 @@ Without WebGL2, with increased contrast, or when the browser reports reduced tra
 the bar uses its CSS material alone. Reduce Motion keeps the selection change immediate.
 
 #### Reference comparisons
+
+Run `npm run reference:macos` on a Mac to compare desktop WebKit with SwiftUI
+and AppKit in light and dark mode. See the [desktop capture guide](reference/macos/README.md)
+for coverage, output files and strict comparison checks.
 
 The [comparison playground](https://humanator.github.io/ios-ui/compare/) pairs native
 and Safari crops with interactive controls. Switch appearances or scrub the
