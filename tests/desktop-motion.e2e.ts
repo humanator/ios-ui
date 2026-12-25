@@ -131,3 +131,93 @@ test('menus appear at once, then fade without shrinking', async ({ page }) => {
   for (const at of close) expect(at.width).toBe(rest.width)
   await expect(page.locator(popup)).toHaveCount(0)
 })
+
+test.describe('desktop reference controls', () => {
+  test.use({ locale: 'en-AU' })
+  test.beforeEach(async ({ page }) => {
+    await page.goto('./compare/mac/')
+    await page.locator('#mac-controls[data-ready]').waitFor()
+  })
+
+  test('civil date presentation yields to the native editor and follows stepping', async ({ page }) => {
+    const cell = page.locator('[data-case=date]')
+    const display = cell.locator('[data-slot=date-display]')
+    const input = cell.locator('input')
+    await expect(display).toHaveText('12/ 6/2026')
+    await input.focus()
+    await expect(display).toBeHidden()
+    await input.fill('2028-02-28')
+    await input.blur()
+    await cell.getByRole('button', { name: 'Increment' }).click()
+    await expect(input).toHaveValue('2028-02-29')
+    await expect(display).toHaveText('29/ 2/2028')
+  })
+
+  test('a pointer-selected segment controls the stepper across leap dates and minutes', async ({ page }) => {
+    const cell = page.locator('[data-case=datetime]')
+    const input = cell.locator('input')
+    await input.fill('2028-01-31T10:30')
+    await input.blur()
+    for (const [segment, value] of [['month', '2028-02-29T10:30'], ['year', '2029-02-28T10:30'], ['minute', '2029-02-28T10:31']]) {
+      await expect(cell.locator(`[data-segment=${segment}]`)).toBeVisible()
+      const box = (await cell.locator(`[data-segment=${segment}]`).boundingBox())!
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+      await cell.getByRole('button', { name: 'Increment' }).click()
+      await expect(input).toHaveValue(value)
+      await input.blur()
+    }
+  })
+
+  test('Return activates the default alert action and sheet text starts selected', async ({ page }) => {
+    await page.getByRole('button', { name: 'Alert', exact: true }).click()
+    const panel = page.getByRole('dialog')
+    await expect(panel.getByRole('button', { name: 'Save' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(panel).toBeHidden()
+    await page.getByRole('button', { name: 'Sheet', exact: true }).click()
+    await expect(panel.getByRole('textbox')).toBeFocused()
+    await page.keyboard.type('Amy')
+    await expect(panel.getByRole('textbox')).toHaveValue('Amy')
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+  })
+
+  test('track magnification follows the lift and respects increased contrast', async ({ page }) => {
+    for (const name of ['switchOn', 'slider']) {
+      const cell = page.locator(`[data-case="${name}"]`)
+      const track = cell.locator('[data-slot=lens-track]')
+      await expect(track).toHaveCSS('opacity', '0')
+      await cell.locator('input').hover()
+      await page.mouse.down()
+      await expect(track).toHaveCSS('opacity', '1')
+      await page.mouse.up()
+      await expect(track).toHaveCSS('opacity', '0')
+    }
+    await page.emulateMedia({ contrast: 'more' })
+    await expect(page.locator('[data-slot=lens-track]').first()).toBeHidden()
+  })
+
+  test('the sidebar material follows window focus without tinting ordinary lists', async ({ page }) => {
+    const url = page.url()
+    await page.setContent(`<button>Outside</button><iframe src="${url}"></iframe>`)
+    const frame = page.frameLocator('iframe')
+    const sidebar = frame.locator('[data-case=badge] ul')
+    const list = frame.locator('[data-case=list] ul')
+    await frame.locator('#mac-controls[data-ready]').waitFor()
+    await frame.locator('[data-case=primary] button').focus()
+    await expect(sidebar).not.toHaveCSS('backdrop-filter', 'none')
+    await expect(list).toHaveCSS('backdrop-filter', 'none')
+    await page.getByText('Outside').focus()
+    await expect(sidebar).toHaveCSS('backdrop-filter', 'none')
+  })
+
+  test('desktop menu highlights the keyboard target', async ({ page }) => {
+    await page.locator('[data-slot=context-menu]').click({ button: 'right' })
+    await page.keyboard.press('Home')
+    const copy = page.getByRole('menuitem', { name: 'Copy' })
+    await expect(copy).toHaveAttribute('data-highlighted', '')
+    await expect(copy).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await page.keyboard.press('Escape')
+    await expect(copy).toBeHidden()
+  })
+})

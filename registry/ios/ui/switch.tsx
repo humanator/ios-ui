@@ -30,10 +30,10 @@ export function Switch({ checked, defaultChecked = false, disabled = false, clas
         desktop && (position !== null
           ? 'shadow-[inset_0_0_0_100px_light-dark(#0000001a,#ffffff1a)]'
           : 'motion-safe:[&>[data-slot=glass-lens]]:transition-[inset-inline-start] motion-safe:[&>[data-slot=glass-lens]]:duration-300 motion-safe:[&>[data-slot=glass-lens]]:ease-in-out'),
-        progress >= 0.5 ? 'bg-[var(--swipe-green)] desktop:bg-primary' : 'bg-[#c5c5c7] dark:bg-[#454548] desktop:bg-black/10 desktop:dark:bg-white/10',
+        progress >= 0.5 ? 'bg-[var(--swipe-green)] desktop:bg-primary desktop:[--track-color:var(--primary)]' : 'desktop:[--track-color:light-dark(#0002,#fff2)] bg-[#c5c5c7] dark:bg-[#454548] desktop:bg-black/10 desktop:dark:bg-white/10',
         progress >= 0.5 && inactive && 'desktop:bg-[#cecece] desktop:dark:bg-[#474747]',
         disabled && (progress >= 0.5 && !inactive ? 'desktop:bg-primary/70' : 'desktop:bg-(--mac-disabled) desktop:dark:bg-(--mac-disabled)'))}>
-        <ControlLens raised={position !== null} response={desktop && position === null ? [8, 8] : undefined} tracking={desktop || position !== null} offset={`${2 + progress * travel}px`} />
+        <ControlLens track={desktop ? 'switch' : undefined} raised={position !== null} response={desktop && position === null ? [8, 8] : undefined} tracking={desktop || position !== null} offset={`${2 + progress * travel}px`} />
       </span>
     </span>
   )

@@ -6,6 +6,10 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Improved desktop date and time fields for Australian English, including
+  pointer-selected stepper units. Updated alert focus, sheet text selection,
+  sidebar material, switch and slider lenses, and context menu highlighting.
+
 - Matched desktop press and motion feedback to composited macOS 27.3 frames.
   Switches and sliders raise a clear lens, slider clicks glide into place,
   dialogs and sheets drop in, menus fade out, and disclosures open instantly.

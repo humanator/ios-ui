@@ -56,6 +56,7 @@ function DialogContent({
   glassSource?: string | false
 }) {
   const inactive = useInactiveWindow()
+  const popup = React.useRef<HTMLDivElement>(null)
   const [appIcon, setAppIcon] = React.useState<string>()
   React.useEffect(() => {
     if (desktopIcon !== undefined) return
@@ -68,6 +69,14 @@ function DialogContent({
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
+        ref={popup}
+        initialFocus={() => {
+          if (desktopIcon === null || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return true
+          // Let Return invoke the default alert action rather than the first (often Cancel).
+          const panel = popup.current
+          if (panel?.querySelector('input, textarea, select, [contenteditable=true]')) return true
+          return panel?.querySelector<HTMLButtonElement>('[data-slot=dialog-footer] button[data-variant=default]:enabled') ?? true
+        }}
         data-slot="dialog-content"
         data-inactive={inactive || undefined}
         className={cn(

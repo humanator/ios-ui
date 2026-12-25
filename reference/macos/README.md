@@ -80,21 +80,29 @@ a sidebar row and uses the same app icon for both alerts.
 
 ## Desktop revisions
 
-On the same Mac, the [inactive report](inactive-comparison.csv) counts
-36,352 changed pixels across 90 pairs, down from 1,435,094 originally.
-The [active report](desktop-comparison.csv) counts 124,584. Of those, 44,261
-are the dark sidebar, where AppKit paints a material the registry leaves
-transparent, and most of the rest are unfocused native alerts and sheets
-beside focused web ones. Both runs have 23 pairs within tolerance. These totals
-give large surfaces more weight. The strict check still fails.
+On 25 December 2026, the [active report](desktop-comparison.csv) went
+from 124,584 to 74,774 changed pixels. The [inactive report](inactive-comparison.csv)
+went from 36,352 to 28,050. Both still have 23 of 90 pairs within tolerance.
+The active dark sidebar accounts for most of the reduction, from 44,261
+changed pixels to 76. The list now blurs and tints its page background
+while active and uses the panel fill when inactive. CSS cannot sample the
+desktop behind the browser.
 
-cacheDisplay leaves the fill out of the glass button, so its static pair now
-looks worse. Its registry fill follows the composited frames instead.
-The browser formats and spaces date segments differently and does not
-expose the selected segment to the stepper. The sheet retains a close
-button and WebKit hides the inactive text selection. Alert icon sampling,
-menu text, control glyphs and antialiased edges still differ. These reports
-describe this run and are not pass criteria.
+- The en-AU date editor uses figure spaces at rest. Pressing a visible segment
+  selects the unit for the adjacent stepper. Month and year changes clamp to
+  the last valid day. The browser owns editing, other locales and sub-minute
+  precision. Its internal keyboard selection is private, so after keyboard
+  input the stepper returns to the initial unit. An explicit HTML step wins.
+- The default alert action receives initial focus in desktop alerts without
+  editors. Sheets select the first focused text field and reveal the close
+  button on hover or keyboard focus. Most remaining active-window differences
+  are inactive native panels compared with focused web panels. The inactive
+  captures also differ in selection painting and icon sampling.
+- The context menu uses a slightly heavier system font and a tinted keyboard
+  highlight. Glyphs and the composited menu edge still differ.
+- The glass button's fill is absent from cacheDisplay. Its registry fill
+  follows the earlier composited frames. ScreenCaptureKit reported no
+  displays for this run, so no new composited motion timings were recorded.
 
 ## Native interaction probe
 
@@ -161,8 +169,8 @@ and an equivalent AppKit button activates every time.
 | Buttons, checkbox | 10% black or white overlay, instant | Same |
 | Borderless and link buttons | Only the text changes, instant | Same |
 | Glass button | 21.5 to 24.5 pt in about 100 ms | Same size, spring approximated in CSS |
-| Switch | Thumb becomes a 51.5 × 33 pt lens, crosses in about 300 ms on release | Same size and timing, without refraction |
-| Slider | 26 × 23 pt lens. A click glides with a 72 ms time constant | Same, without refraction |
+| Switch | Thumb becomes a 51.5 × 33 pt lens, crosses in about 300 ms on release | Same size and timing, magnified track approximation |
+| Slider | 26 × 23 pt lens. A click glides with a 72 ms time constant | Same, with a magnified track approximation |
 | Stepper, date stepper | Steps on press, 500 ms, then every 100 ms | Same |
 | Segments, tabs | Shade on press, select on release, instant | Same |
 | Disclosure | Instant | Same |

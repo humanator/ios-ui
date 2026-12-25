@@ -1,12 +1,17 @@
+'use client'
+
+import { useInactiveWindow } from '@/hooks/use-fine-pointer'
 import { cn } from '@/lib/utils'
 
 /** iOS grouped list: rows share one rounded card, with a hairline between them. */
 export function GroupedList({ className, sidebar, ...props }: React.ComponentProps<'ul'> & { sidebar?: boolean }) {
+  const inactive = useInactiveWindow()
   return (
     <ul data-slot="grouped-list" className={cn(
       'flex flex-col overflow-hidden rounded-group bg-card desktop:rounded-none desktop:text-[0.8125rem]/5',
       sidebar
-        ? 'desktop:bg-transparent desktop:pt-3.5 desktop:pb-[18px] desktop:text-[light-dark(rgb(0_0_0/70%),rgb(255_255_255/90%))]'
+        ? cn(inactive ? 'desktop:bg-(--mac-panel)' : 'desktop:bg-[light-dark(rgb(0_0_0/5%),rgb(255_255_255/8%))] desktop:backdrop-blur-xl desktop:contrast-more:bg-(--mac-panel) desktop:[@media(prefers-reduced-transparency:reduce)]:bg-[light-dark(#e4e4e4,#3a3a3a)]',
+          'desktop:pt-3.5 desktop:pb-[18px] desktop:text-[light-dark(rgb(0_0_0/70%),rgb(255_255_255/90%))]')
         : 'desktop:bg-(--mac-editor) desktop:pt-2.5 desktop:pb-[18px] desktop:has-[>li:only-child]:pb-[22px] desktop:text-(--mac-label)',
       className
     )} {...props} />

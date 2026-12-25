@@ -347,6 +347,7 @@
       "title": "Grouped list",
       "description": "Inset grouped list.",
       "registryDependencies": [
+        "@ios/use-fine-pointer",
         "@ios/theme"
       ],
       "files": [

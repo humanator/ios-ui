@@ -22,8 +22,10 @@ export function LensSurface() {
 
 // A lens over a known track only needs the edge, shadow and transmitted
 // track colour. No extra WebGL contexts or background sampling per control.
-export function ControlLens({ offset, raised, segmented = false, tracking = raised, response }: {
+export function ControlLens({ offset, raised, segmented = false, tracking = raised, response, track }: {
   offset: string; raised: boolean; segmented?: boolean
+  /** Reconstruct the known track inside the raised desktop lens. */
+  track?: 'switch' | 'slider'
   /** The offset already moves every frame, so don't ease it. */
   tracking?: boolean
   /** Damping and frequency of the lift spring, per second. */
@@ -68,6 +70,19 @@ export function ControlLens({ offset, raised, segmented = false, tracking = rais
       <span className={cn('absolute inset-0 rounded-full bg-white shadow-[0_1px_6px_#0002] opacity-[calc(1-var(--lift)*.94)] contrast-more:opacity-100 [@media(prefers-reduced-transparency:reduce)]:opacity-100',
         segmented ? 'desktop:opacity-100 desktop:shadow-none desktop:rounded-[6px] desktop:bg-(--segment-fill) desktop:dark:bg-(--segment-fill) desktop:-inset-0.5 shadow-sm dark:bg-[rgb(234_234_244/30%)]'
           : 'desktop:shadow-[0_1px_5px_#0001]')} />
+      {track && (
+        <span data-slot="lens-track" className="absolute inset-0 overflow-hidden rounded-full opacity-(--lift) contrast-more:hidden [@media(prefers-reduced-transparency:reduce)]:hidden">
+          {/* The parent scale magnifies this slice. Curve the track edges at the rim. */}
+          {track === 'switch' ? (
+            <span className="absolute top-1/2 h-6 w-[54px] -translate-y-1/2 rounded-full bg-(--track-color) blur-[1px]"
+              style={{ insetInlineStart: `calc(0px - ${offset})` }} />
+          ) : (
+            <span className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-[50%] bg-black/10 blur-[0.5px] dark:bg-white/10">
+              <span className="absolute inset-y-0 start-0 w-1/2 rounded-s-full bg-primary" />
+            </span>
+          )}
+        </span>
+      )}
       <LensSurface />
     </span>
   )

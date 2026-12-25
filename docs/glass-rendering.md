@@ -19,6 +19,13 @@ grabber in HTML above the effect so they stay sharp and interactive.
   [slider and stepper](../reference/README.md#slider-and-stepper) comparisons before
   changing their gesture handling or spring motion.
 
+The raised desktop switch and slider reconstruct a clipped section of their
+own track inside the scaled thumb. The switch offsets a rounded track by
+the thumb travel. The slider enlarges the junction between its filled and
+unfilled track. This approximation uses no texture or additional WebGL
+context. It cannot refract unrelated content behind the control. Increased
+contrast and reduced transparency hide the track copy.
+
 ### How HTML becomes a texture
 
 Safari does not expose the composited page as a texture.

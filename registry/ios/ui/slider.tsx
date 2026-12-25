@@ -203,7 +203,7 @@ export function Slider({ min = 0, max = 100, step = 1, value, defaultValue = (mi
           ))}
         </span>
       )}
-      <ControlLens raised={pressed && !disabled} tracking={pressed || gliding || approach.gap !== 0} offset={offset}
+      <ControlLens track={desktop ? 'slider' : undefined} raised={pressed && !disabled} tracking={pressed || gliding || approach.gap !== 0} offset={offset}
         response={pressed ? [18.5, 27] : desktop ? undefined : [9.5, 10]} />
     </span>
   )
