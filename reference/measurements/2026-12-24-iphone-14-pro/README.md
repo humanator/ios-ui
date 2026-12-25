@@ -73,7 +73,9 @@ and an unavailable Vibration API. The repeated Bus tap added no action.
 The second appearance in each context retains the first three samples.
 Read the newest three for that appearance.
 
-These exports cannot establish what a person felt. Xcode could not sign
-the SwiftUI fixture because the development team reached its registered
-iPhone limit. Native selection and light impact feedback still need a
-same-device comparison.
+These exports cannot establish what a person felt. In a later session the
+same day, the SwiftUI fixture was signed with a different team and launched
+with `-haptics` on the same phone. The device owner reported that the native
+haptics worked as expected and that the [published web page](https://humanator.github.io/ios-ui/stress/haptics/)
+produced none. This was a single report by feel, without per-action notes
+or a new export.
