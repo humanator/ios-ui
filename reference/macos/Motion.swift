@@ -14,9 +14,13 @@ final class Recorder: NSObject, SCStreamOutput {
 
     func start(_ screen: NSScreen) async throws {
         let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
-        let me = content.applications.first { $0.processID == getpid() }!
-        let id = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as! CGDirectDisplayID
-        let display = content.displays.first { $0.displayID == id }!
+        guard let me = content.applications.first(where: { $0.processID == getpid() }),
+              let id = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID,
+              let display = content.displays.first(where: { $0.displayID == id }) else {
+            throw NSError(domain: "Motion", code: 1, userInfo: [
+                NSLocalizedDescriptionKey: "ScreenCaptureKit could not find the reference app or its display. Check Screen Recording access and the logged-in display session."
+            ])
+        }
         let config = SCStreamConfiguration()
         config.width = display.width * 2
         config.height = display.height * 2
@@ -79,7 +83,7 @@ func runMotion() {
     wait(0.3)
     // Moving the tall grid can put most of it on another display.
     let screen = NSScreen.main!
-    Task { do { try await recorder.start(screen); ready = true } catch { print("capture failed", error); exit(1) } }
+    Task { do { try await recorder.start(screen); ready = true } catch { fputs("Capture failed: \(error.localizedDescription)\n", stderr); exit(1) } }
     while !ready { wait(0.05) }
     for mode in [CommandLine.arguments[2]] {
         let dark = mode == "dark"

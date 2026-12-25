@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useId, type ReactNode } from 'react'
+import { createContext, useContext, useId, useRef, type ReactNode } from 'react'
 import { GlassSurface } from '@/components/glass-surface'
 import { Drawer } from '@base-ui/react/drawer'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -23,7 +23,7 @@ export function FormSheet({ open, onOpenChange, children, glassSource }: { glass
     return (
       <DesktopContext value={true}>
         <Dialog open={open} onOpenChange={onOpenChange}>
-          <DialogContent desktopIcon={null} className="desktop:w-[320px] desktop:min-h-[140px] desktop:gap-3 desktop:p-4 desktop:text-start">{children}</DialogContent>
+          <DialogContent desktopIcon={null} className="desktop:[&_[data-slot=dialog-close]:not(:focus-visible)]:opacity-0 desktop:hover:[&_[data-slot=dialog-close]:not(:focus-visible)]:opacity-100 desktop:w-[320px] desktop:min-h-[140px] desktop:gap-3 desktop:p-4 desktop:text-start">{children}</DialogContent>
         </Dialog>
       </DesktopContext>
     )
@@ -66,6 +66,7 @@ export function FormSheetBody({
 }) {
   const desktop = useContext(DesktopContext)
   const formId = useId()
+  const initialFocus = useRef(true)
   const form = (className: string) => ({
     id: formId,
     className,
@@ -82,7 +83,13 @@ export function FormSheetBody({
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        <form {...form('flex flex-col gap-3')}>
+        <form {...form('flex flex-col gap-3')} onFocus={event => {
+          // AppKit selects the initial editor's contents when a sheet opens.
+          const input = event.target
+          if (!initialFocus.current) return
+          initialFocus.current = false
+          if (input instanceof HTMLInputElement && input.type === 'text' && !input.readOnly) input.select()
+        }}>
           {children}
           <DialogFooter className="desktop:mt-0 desktop:*:flex-none desktop:*:h-6 desktop:*:rounded-[6px]">
             {footer}
