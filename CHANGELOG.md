@@ -6,6 +6,8 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+## 0.5.0
+
 - Improved desktop date and time fields for Australian English, including
   pointer-selected stepper units. Updated alert focus, sheet text selection,
   sidebar material, switch and slider lenses, and context menu highlighting.
@@ -33,8 +35,6 @@ Each release uses a matching package version and annotated Git tag.
 
 - Quick taps between tabs keep the lens raised as it travels, then settle
   into the selected tab even when navigation delays the first frame.
-
-## 0.5.0
 
 - Added an opt-in vibration test to the demo device tools. It records browser
   support and activation results without changing registry controls.
