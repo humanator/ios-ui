@@ -101,6 +101,8 @@ If the light `--tint-text` differs from `--tint`, set it again in the dark block
 | `navigation-stack` | List and detail navigation with interactive swipe back |
 | `pull-to-refresh` | Refresh a bounded touch scroller or use a keyboard-accessible button |
 | `search-bar` | Search a scrolling list with clear and close actions |
+| `action-sheet`, `menu`, `popup-button`, `popover` | Confirmation, nested commands, single choice and anchored content |
+| `progress-view`, `empty-state`, `page-control`, `toolbar` | Activity, unavailable content, page scrubbing and grouped actions |
 | `date-picker` | Compact native date, time and local date-time fields |
 | `button`, `badge`, `card`, `checkbox`, `collapsible`, `dialog`, `input`, `label`, `separator`, `sonner`, `textarea`, `native-select` | The base UI pieces, restyled |
 | `switch`, `slider`, `segmented-control` | Native form inputs with a shared glass thumb or selection |
@@ -126,6 +128,7 @@ npx shadcn add --yes @ios/theme @ios/button @ios/badge @ios/card @ios/checkbox @
   @ios/dialog @ios/field @ios/input @ios/label @ios/separator @ios/sonner @ios/textarea \
   @ios/native-select @ios/pull-to-refresh @ios/search-bar @ios/date-picker @ios/grouped-list @ios/form-sheet @ios/swipe-row @ios/swipe @ios/context-menu \
   @ios/floating-button @ios/glass-surface @ios/glass-lens @ios/switch @ios/slider @ios/stepper @ios/segmented-control \
+  @ios/action-sheet @ios/menu @ios/popup-button @ios/popover @ios/progress-view @ios/empty-state @ios/page-control @ios/toolbar \
   @ios/use-fine-pointer @ios/navigation-stack @ios/app-header @ios/tab-bar @ios/page-shell
 ```
 
@@ -134,6 +137,48 @@ Without `--overwrite`, shadcn skips any component file that already exists, so s
 Apple-look versions.
 
 Or add only what you use: each item installs the ones it depends on.
+
+### Menus and actions
+
+Open Controls → Sample apps or see the [Mail, Files and Photos examples](demo/app/examples/page.tsx).
+The examples use local state. Imported photos remain in the current browser tab.
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { Menu } from "@/components/ui/menu"
+import { PopupButton } from "@/components/ui/popup-button"
+
+export function SortControls() {
+  const options = ["Name", "Size"]
+  const [sort, setSort] = useState("Name")
+
+  return <>
+    <Menu label="Actions" actions={[
+      { label: "Sort by", children: options.map(label => ({ label, run: () => setSort(label) })) },
+      "separator",
+      { label: "Reset", run: () => setSort("Name") },
+    ]}>Actions</Menu>
+    <PopupButton label="Sort by" options={options} value={sort} onValueChange={setSort} />
+  </>
+}
+```
+
+Menu and ContextMenu share the same action tree. Supply either a leaf's
+`run` callback or a submenu's `children`. ActionSheet takes a trigger, title,
+optional message and actions. By default it anchors to the trigger, as in the
+[iOS 27.3 comparison](reference/measurements/actions/README.md). Pass
+`presentation="bottom"` for a separate cancel group. FormSheet accepts
+`detents` for half and full height on touch screens.
+
+ProgressView takes a label and a fraction from 0 to 1. Omit the value to
+show a spinner. PageControl uses a zero-based page. ToolbarGroup wraps related
+actions, and a flexible spacer separates groups. Reserve space above persistent
+tabs with the toolbar's `className`.
+
+SearchBar accepts controlled `scopes` and removable `tokens`. SectionIndex
+in grouped-list links each letter to a section ID.
 
 ### List and detail navigation
 

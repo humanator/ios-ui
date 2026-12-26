@@ -4,6 +4,8 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 
 type SearchBarProps = {
+  scopes?: { options: string[]; value: string; onChange: (scope: string) => void }
+  tokens?: { label: string; remove: () => void }[]
   label: string
   placeholder?: string
   clearLabel?: string
@@ -17,7 +19,7 @@ type SearchBarProps = {
 /** Place after the large title in a window-scrolling list. */
 export function SearchBar({
   label, placeholder = 'Search', clearLabel = 'Clear text', closeLabel = 'Close search',
-  resultsId, onQueryChange, onActiveChange, className,
+  resultsId, scopes, tokens, onQueryChange, onActiveChange, className,
 }: SearchBarProps) {
   const input = useRef<HTMLInputElement>(null)
   const origin = useRef<number | null>(null)
@@ -59,13 +61,14 @@ export function SearchBar({
       }}
       onKeyDown={event => {
         if (event.nativeEvent.isComposing || composing.current) return
+        if (event.key === 'Backspace' && !value && event.target === input.current) tokens?.at(-1)?.remove()
         if (event.key === 'Escape' && active) {
           event.preventDefault()
           reset(true)
         }
       }}
       className={cn(
-        'sticky z-30 flex items-center desktop:top-20 desktop:w-full touch:mb-2.5',
+        'sticky z-30 flex flex-wrap items-center desktop:top-20 desktop:w-full touch:mb-2.5',
         active ? 'touch:top-[env(safe-area-inset-top,0px)]' : 'touch:mt-[5px] touch:top-[calc(env(safe-area-inset-top,0px)+54px)]',
         className
       )}>
@@ -73,6 +76,10 @@ export function SearchBar({
         <svg aria-hidden="true" className="size-5 desktop:size-3.5 desktop:text-(--mac-placeholder) shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <circle cx="8.5" cy="8.5" r="6" /><path d="m13 13 5 5" />
         </svg>
+        {!!tokens?.length && <div className="flex max-w-[45%] gap-1 overflow-x-auto">
+          {tokens.map(token => <button key={token.label} type="button" onClick={token.remove} aria-label={'Remove ' + token.label}
+            className="rounded-lg bg-primary/15 px-2 text-sm whitespace-nowrap text-primary">{token.label} ×</button>)}
+        </div>}
         <input ref={input} type="search" enterKeyHint="search" aria-label={label} aria-controls={resultsId}
           placeholder={placeholder} value={value} autoComplete="off"
           className="min-h-11 desktop:min-h-6 desktop:placeholder:text-(--mac-placeholder) desktop:text-[0.8125rem]/4 min-w-0 flex-1 appearance-none bg-transparent text-[1.0625rem] outline-none placeholder:text-muted-foreground caret-primary [&::-webkit-search-cancel-button]:hidden"
@@ -108,6 +115,10 @@ export function SearchBar({
           </svg>
         </button>
       </div>
+      {scopes && <div role="group" aria-label={label} className="mt-2 flex w-full rounded-full bg-muted p-0.5">
+        {scopes.options.map(option => <button key={option} type="button" aria-pressed={option === scopes.value}
+          className="min-h-8 flex-1 rounded-full text-sm aria-pressed:bg-card aria-pressed:shadow-sm" onClick={() => scopes.onChange(option)}>{option}</button>)}
+      </div>}
     </form>
   )
 }

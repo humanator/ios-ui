@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "popup-button",
+  "title": "Popup button",
+  "description": "Single choice with a checked menu item.",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "@ios/theme",
+    "@ios/menu"
+  ],
+  "files": [
+    {
+      "path": "registry/ios/ui/popup-button.tsx",
+      "content": "'use client'\n\nimport { Menu } from '@base-ui/react/menu'\nimport { MenuPanel, menuRow } from '@/components/ui/menu'\n\nexport function PopupButton({ label, options, value, onValueChange }: {\n  label: string\n  options: readonly string[]\n  value: string\n  onValueChange: (value: string) => void\n}) {\n  return <Menu.Root>\n    <Menu.Trigger data-slot=\"popup-button\" aria-label={label + ', ' + value}\n      className=\"inline-flex min-h-11 items-center gap-2 text-primary active:opacity-50 desktop:min-h-6 desktop:rounded-lg desktop:bg-card desktop:px-2 desktop:shadow-sm\">\n      {value}<svg aria-hidden width=\"12\" height=\"16\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\"><path d=\"m2 6 4-4 4 4M2 10l4 4 4-4\" /></svg>\n    </Menu.Trigger>\n    <MenuPanel>\n      <Menu.RadioGroup value={value} onValueChange={onValueChange}>\n        {options.map(option => <Menu.RadioItem closeOnClick key={option} value={option} className={menuRow}>\n          <span aria-hidden className=\"w-4\">{value === option && '✓'}</span>{option}\n        </Menu.RadioItem>)}\n      </Menu.RadioGroup>\n    </MenuPanel>\n  </Menu.Root>\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

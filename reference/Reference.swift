@@ -5,7 +5,9 @@ import UIKit
 struct Reference: App {
     var body: some Scene {
         WindowGroup {
-            if CommandLine.arguments.contains("-haptics") {
+            if CommandLine.arguments.contains("-actions") {
+                ActionsReference()
+            } else if CommandLine.arguments.contains("-haptics") {
                 NavigationStack { FeedbackReference() }
             } else if CommandLine.arguments.contains("-stack") {
                 StackReference()
@@ -485,5 +487,56 @@ struct FeedbackReference: View {
             Text("Saved \(saved)")
         }
         .navigationTitle("Haptic feedback")
+    }
+}
+
+struct ActionsReference: View {
+    @State private var sheet = false
+    @State private var confirm = false
+    @State private var info = false
+    @State private var sort = "Name"
+    @State private var page = 0
+    let options = ["Name", "Date", "Size"]
+
+    var body: some View {
+        NavigationStack {
+            List {
+                NavigationLink("Files") { examples }
+            }.navigationTitle("Browse")
+        }
+    }
+
+    var examples: some View {
+        List {
+            Menu("Actions") {
+                Menu("Sort by") {
+                    ForEach(options, id: \.self) { item in Button(item) { sort = item } }
+                }
+                Button("Delete", role: .destructive) {}
+            }
+            Picker("Sort by", selection: $sort) {
+                ForEach(options, id: \.self) { Text($0) }
+            }.pickerStyle(.menu)
+            Button("Info") { info = true }.popover(isPresented: $info) {
+                Text("File details").padding().presentationCompactAdaptation(.popover)
+            }
+            Button("Delete") { confirm = true }
+                .confirmationDialog("Delete photo?", isPresented: $confirm, titleVisibility: .visible) {
+                    Button("Delete Photo", role: .destructive) {}
+                } message: { Text("This removes the photo from the album.") }
+            ProgressView(value: 0.5)
+            ProgressView()
+            TabView(selection: $page) {
+                ForEach(0..<3) { index in Color.blue.opacity(Double(index + 1) / 3).tag(index) }
+            }.tabViewStyle(.page).frame(height: 140)
+            ContentUnavailableView("No Files", systemImage: "folder", description: Text("Add a file to get started."))
+        }.navigationTitle("Files")
+        .toolbar {
+            ToolbarItem(placement: .bottomBar) {
+                Button("Edit") { sheet = true }
+            }
+        }.sheet(isPresented: $sheet) {
+            List(0..<40) { Text("Row \($0)") }.presentationDetents([.medium, .large])
+        }
     }
 }

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "page-control",
+  "title": "Page control",
+  "description": "Scrubbable, zero-based page indicator.",
+  "registryDependencies": [
+    "@ios/theme"
+  ],
+  "files": [
+    {
+      "path": "registry/ios/ui/page-control.tsx",
+      "content": "'use client'\n\nimport { useRef } from 'react'\n\nexport function PageControl({ count, page, onPageChange, label = 'Page' }: {\n  count: number; page: number; onPageChange: (page: number) => void; label?: string\n}) {\n  const start = useRef<number | null>(null)\n  if (count < 2) return null\n  const visible = Math.min(count, 9)\n  const first = Math.min(Math.max(0, page - 4), count - visible)\n  return <div data-slot=\"page-control\" className=\"relative mx-auto flex h-11 max-w-full items-center justify-center gap-[9px] rounded-full px-1 has-[:focus-visible]:ring-2 active:bg-current/10\"\n    style={{ width: visible * 17 + 8 }}>\n    {Array.from({ length: visible }, (_, i) => <span key={first + i} aria-hidden\n      style={{ scale: (i === 0 && first > 0) || (i === visible - 1 && first + visible < count) ? 0.6 : 1 }}\n      className={'aspect-square w-2 rounded-full ' + (page === first + i ? 'bg-current' : 'bg-current/40 contrast-more:bg-current/60')} />)}\n    <input type=\"range\" min={0} max={count - 1} value={page} aria-label={label} aria-valuetext={(page + 1) + ' / ' + count}\n      className=\"absolute inset-0 size-full cursor-pointer touch-none opacity-0\"\n      onPointerDown={() => { start.current = page }}\n      onPointerUp={() => { start.current = null }}\n      onPointerCancel={() => { if (start.current !== null) onPageChange(start.current); start.current = null }}\n      onChange={event => onPageChange(event.target.valueAsNumber)} />\n  </div>\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 
+const sheetHeights = [0.5, 1]
 const DesktopContext = createContext(false)
 
 /**
@@ -17,7 +18,7 @@ const DesktopContext = createContext(false)
  * mouse. Put a FormSheetBody inside: it stays mounted until the sheet has finished closing, then
  * its state goes, so the form starts fresh next time.
  */
-export function FormSheet({ open, onOpenChange, children, glassSource }: { glassSource?: string | false; open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode }) {
+export function FormSheet({ open, onOpenChange, children, glassSource, detents = false }: { detents?: boolean; glassSource?: string | false; open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode }) {
   const desktop = useFinePointer()
   if (desktop) {
     return (
@@ -29,13 +30,13 @@ export function FormSheet({ open, onOpenChange, children, glassSource }: { glass
     )
   }
   return (
-    <Drawer.Root open={open} onOpenChange={onOpenChange}>
+    <Drawer.Root snapPoints={detents ? sheetHeights : undefined} defaultSnapPoint={detents ? 0.5 : undefined} open={open} onOpenChange={onOpenChange}>
       <Drawer.VirtualKeyboardProvider>
         <Drawer.Portal>
           <Drawer.Backdrop className="fixed inset-0 z-50 min-h-dvh bg-overlay opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-450 ease-sheet data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:opacity-0 data-swiping:duration-0 motion-reduce:transition-none" />
           <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center px-1.5 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-1.5">
             {/* Base UI applies the live transform, including the offset of an interrupted return. */}
-            <Drawer.Popup className="relative isolate flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-t-[34px] rounded-b-[58px] alert-glass text-foreground shadow-[0_8px_40px_rgb(0_0_0/12%)] transition-transform duration-450 ease-sheet outline-none data-ending-style:transform-[translateY(calc(100%+0.75rem))] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:transform-[translateY(calc(100%+0.75rem))] data-swiping:duration-0 data-swiping:select-none motion-reduce:transition-none">
+            <Drawer.Popup className={cn(detents && 'h-full transform-[translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y,0px)))] pb-[max(0px,calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y,0px)))]', "relative isolate flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-t-[34px] rounded-b-[58px] alert-glass text-foreground shadow-[0_8px_40px_rgb(0_0_0/12%)] transition-transform duration-450 ease-sheet outline-none data-ending-style:transform-[translateY(calc(100%+0.75rem))] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:transform-[translateY(calc(100%+0.75rem))] data-swiping:duration-0 data-swiping:select-none motion-reduce:transition-none")}>
               <GlassSurface shape="sheet" source={glassSource} />
               {children}
             </Drawer.Popup>

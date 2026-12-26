@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Add01Icon, Delete02Icon, SourceCodeIcon, Tick02Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { GlassControls } from '@demo/glass-controls'
@@ -195,6 +196,9 @@ export default function ControlsPage() {
             Right
           </div>
         </div>
+      </Example>
+      <Example title="Sample apps" items="menu toolbar page-control">
+        <Link href="/examples" className="rounded-group bg-card p-4 text-primary">Mail, Files and Photos ›</Link>
       </Example>
     </DemoPage>
   )

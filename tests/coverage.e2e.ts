@@ -66,6 +66,26 @@ test('every registry item is shown', async ({ page, isMobile }) => {
   await expect(page.locator('[data-slot=glass-surface]').first()).toBeVisible()
   shown.add('floating-button')
   shown.add('glass-surface')
+  await page.goto('./examples/')
+  async function visible(...names: string[]) {
+    for (const name of names) {
+      await expect(page.locator(`[data-slot="${name}"]`).first()).toBeVisible()
+      shown.add(name)
+    }
+  }
+  await visible('toolbar')
+  await page.getByRole('radio', { name: 'Files' }).click()
+  await visible('menu', 'popover', 'popup-button')
+  await page.getByRole('button', { name: 'Actions', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Edit folder' }).click()
+  await expect(page.getByRole('dialog').getByRole('textbox')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await page.getByRole('button', { name: 'Actions', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Remove all' }).click()
+  await visible('empty-state')
+  await page.getByRole('radio', { name: 'Photos' }).click()
+  await visible('page-control', 'action-sheet', 'progress-view')
   expect([...shown].sort()).toEqual(registry.items.map((i) => i.name).sort())
 })
 

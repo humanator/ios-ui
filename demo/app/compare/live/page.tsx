@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { Actions } from './actions'
 import { tabs } from '@demo/demo-shell'
 import { TabBar } from '@/components/tab-bar'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -16,6 +17,7 @@ export default function Live() {
   }, [])
 
   if (!component) return null
+  if (component === 'actions') return <Actions />
   if (component === 'city') return (
     <FieldGroup inset className="mt-4">
       <Field orientation="responsive">

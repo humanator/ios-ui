@@ -6,6 +6,14 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Added anchored action sheets with an optional bottom presentation, menus
+  with submenus, pop-up buttons, popovers and grouped bottom toolbars.
+- Added progress indicators, empty states and page controls.
+- Added nested context actions, sheet detents, search scopes and tokens, an
+  alphabetical list index and velocity-sensitive swipe settling.
+- Added Mail, Files and Photos examples and paired native and Safari
+  confirmation captures in both appearances.
+
 ## 0.5.0
 
 - Improved desktop date and time fields for Australian English, including

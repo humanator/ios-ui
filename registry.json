@@ -426,7 +426,8 @@
       ],
       "registryDependencies": [
         "@ios/theme",
-        "@ios/glass-surface"
+        "@ios/glass-surface",
+        "@ios/menu"
       ],
       "files": [
         {
@@ -617,6 +618,142 @@
           "path": "registry/ios/blocks/page-shell.tsx",
           "type": "registry:component",
           "target": "components/page-shell.tsx"
+        }
+      ]
+    },
+    {
+      "name": "menu",
+      "type": "registry:ui",
+      "title": "Menu",
+      "description": "Anchored commands with submenus and separators.",
+      "dependencies": [
+        "@base-ui/react",
+        "@hugeicons/react"
+      ],
+      "registryDependencies": [
+        "@ios/theme",
+        "@ios/glass-surface"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popup-button",
+      "type": "registry:ui",
+      "title": "Popup button",
+      "description": "Single choice with a checked menu item.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@ios/theme",
+        "@ios/menu"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/popup-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Anchored glass panel with an adaptive arrow.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@ios/theme",
+        "@ios/glass-surface"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "action-sheet",
+      "type": "registry:ui",
+      "title": "Action sheet",
+      "description": "Modal actions and a separate cancel button.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@ios/theme"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/action-sheet.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "progress-view",
+      "type": "registry:ui",
+      "title": "Progress view",
+      "description": "Activity spinner or fractional progress.",
+      "registryDependencies": [
+        "@ios/theme"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/progress-view.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "Unavailable content with an optional recovery action.",
+      "registryDependencies": [
+        "@ios/theme"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/empty-state.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "page-control",
+      "type": "registry:ui",
+      "title": "Page control",
+      "description": "Scrubbable, zero-based page indicator.",
+      "registryDependencies": [
+        "@ios/theme"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/page-control.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toolbar",
+      "type": "registry:ui",
+      "title": "Toolbar",
+      "description": "Floating groups of bottom actions.",
+      "registryDependencies": [
+        "@ios/theme"
+      ],
+      "files": [
+        {
+          "path": "registry/ios/ui/toolbar.tsx",
+          "type": "registry:ui"
         }
       ]
     }

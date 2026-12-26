@@ -422,7 +422,7 @@ ${rows.join('\n')}` : 'No known differences in the measured properties.'}
 
 - A list's corner radius, because the library doesn't draw a whole list. Its row height and text size come from the
   app, not the component.
-- Swipe thresholds interpolate native samples. CSS approximates the spring without carrying velocity through interruptions.
+- Swipe thresholds interpolate native samples. Interrupted returns sample the visible offset and recent drag velocity. CSS approximates the spring between samples.
 - A select's open menu, because the phone draws it.
 - Extra badge styles, card accessories and validation messages are web extensions.
 - Sonner uses the reference app's glass status overlay. Its timing and stacking are specific to Sonner.
