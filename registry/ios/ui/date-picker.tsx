@@ -185,6 +185,8 @@ function DatePicker({ type = 'date', className, incrementLabel = 'Increment', de
       </span>
       {String(props.step).toLowerCase() !== 'any' && (
         <span data-slot="date-stepper"
+          // A surrounding label would refocus the field at its first segment.
+          onClick={event => event.preventDefault()}
           onPointerDown={event => {
             if (!event.isPrimary || event.button || props.disabled || props.readOnly) return
             stop()

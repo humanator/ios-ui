@@ -189,6 +189,28 @@ test.describe('desktop reference controls', () => {
     }
   })
 
+  test('stepping a field inside a label keeps the native segment selected', async ({ page }) => {
+    await page.goto('./forms/')
+    // Arrow Up changes whichever segment the browser itself has selected.
+    for (const [name, start, segment, stepped, typed] of [
+      ['departure', '2028-02-10T17:30', 'month', '2028-03-10T17:30', '2028-04-10T17:30'],
+      ['departure', '2028-02-10T17:30', 'minute', '2028-02-10T17:31', '2028-02-10T17:32'],
+      ['time', '17:30', 'minute', '17:31', '17:32'],
+    ]) {
+      const input = page.locator(`input[name=${name}]`)
+      const field = page.locator('label').filter({ has: input })
+      await input.fill(start)
+      await input.blur()
+      await field.locator(`[data-segment=${segment}]`).scrollIntoViewIfNeeded()
+      const box = (await field.locator(`[data-segment=${segment}]`).boundingBox())!
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+      await field.getByRole('button', { name: 'Increment' }).click()
+      await expect(input).toHaveValue(stepped)
+      await page.keyboard.press('ArrowUp')
+      await expect(input).toHaveValue(typed)
+    }
+  })
+
   test('Return activates the default alert action and sheet text starts selected', async ({ page }) => {
     await page.getByRole('button', { name: 'Alert', exact: true }).click()
     const panel = page.getByRole('dialog')
