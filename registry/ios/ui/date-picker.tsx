@@ -54,6 +54,7 @@ function DatePicker({ type = 'date', className, incrementLabel = 'Increment', de
   const inactive = useInactiveWindow()
   const desktop = useFinePointer()
   const [civil, setCivil] = useState('')
+  const [focused, setFocused] = useState(false)
   const segment = useRef<string | undefined>(undefined)
   const label = restingLabel(civil)
   useEffect(() => {
@@ -64,9 +65,13 @@ function DatePicker({ type = 'date', className, incrementLabel = 'Increment', de
       return
     }
     // WebKit can focus an internal date segment without bubbling focusin.
-    const sync = () => setCivil(input === document.activeElement ? '' : input.value)
+    const sync = () => {
+      setFocused(input === document.activeElement)
+      setCivil(input.value)
+    }
     const blur = () => {
       segment.current = undefined
+      setFocused(false)
       setCivil(input.value)
     }
     const reset = () => queueMicrotask(sync)
@@ -83,7 +88,8 @@ function DatePicker({ type = 'date', className, incrementLabel = 'Increment', de
       input.removeEventListener('blur', blur)
     }
   }, [desktop, props.lang, props.value, props.defaultValue, props.form, type])
-  // Only infer pointer selection from a segment the user could actually see.
+  // The label stays laid out but invisible over the focused native editor, whose
+  // segments line up with it, so clicking another segment there is seen too.
   // WebKit keeps its keyboard selection inside a closed shadow tree.
   function rememberSegment(event: PointerEvent<HTMLSpanElement>) {
     segment.current = undefined
@@ -167,12 +173,12 @@ function DatePicker({ type = 'date', className, incrementLabel = 'Increment', de
             'min-w-0 max-w-full text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 aria-invalid:ring-2 aria-invalid:ring-destructive',
             'touch:field-sizing-content touch:h-[2.125rem] touch:[&:not([type=date])]:h-9 touch:rounded-full touch:border-0 touch:bg-[rgb(120_120_128/12%)] touch:dark:bg-[rgb(119_119_129/24%)] touch:ps-3 touch:pe-1.5 touch:py-0 touch:text-[1.0625rem] touch:leading-[1.375rem] touch:focus:text-primary',
             'desktop:h-6 desktop:rounded-[6px] desktop:border-0 desktop:bg-(--mac-field) desktop:shadow-[0_0_0_1px_light-dark(#ddd,#3d3d3d)] desktop:px-px desktop:[&[type=datetime-local]]:px-0.5 desktop:tracking-[-0.05em] desktop:text-[0.8125rem] desktop:text-(--mac-label)',
-            label && 'peer desktop:[-webkit-text-fill-color:transparent] forced-colors:[-webkit-text-fill-color:currentColor]!',
+            label && !focused && 'peer desktop:[-webkit-text-fill-color:transparent] forced-colors:[-webkit-text-fill-color:currentColor]!',
             className
           )}
         />
         {label && (
-          <span aria-hidden data-slot="date-display" className="pointer-events-none absolute inset-0 content-center text-center overflow-hidden whitespace-pre text-[0.8125rem]/4 tabular-nums text-(--mac-label) peer-disabled:opacity-50 touch:hidden forced-colors:hidden">
+          <span aria-hidden data-slot="date-display" className={cn("pointer-events-none absolute inset-0 content-center text-center overflow-hidden whitespace-pre text-[0.8125rem]/4 tabular-nums text-(--mac-label) peer-disabled:opacity-50 touch:hidden forced-colors:hidden", focused && 'invisible')}>
             {label}
           </span>
         )}

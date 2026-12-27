@@ -168,6 +168,27 @@ test.describe('desktop reference controls', () => {
     }
   })
 
+  test('clicking another segment while the field has focus moves the stepper to it', async ({ page }) => {
+    for (const [name, start, steps] of [
+      ['date', '2026-06-12', [['month', '2026-07-12'], ['year', '2027-07-12'], ['day', '2027-07-13']]],
+      ['time', '10:30', [['hour', '11:30'], ['minute', '11:31'], ['period', '23:31']]],
+      ['datetime', '2026-06-12T10:30', [['minute', '2026-06-12T10:31'], ['month', '2026-07-12T10:31'], ['year', '2027-07-12T10:31'], ['hour', '2027-07-12T11:31']]],
+    ] as const) {
+      const cell = page.locator(`[data-case=${name}]`)
+      const input = cell.locator('input')
+      await input.fill(start)
+      await input.blur()
+      for (const [segment, value] of steps) {
+        const box = (await cell.locator(`[data-segment=${segment}]`).boundingBox())!
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+        await expect(input).toBeFocused()
+        await expect(cell.locator('[data-slot=date-display]')).toBeHidden()
+        await cell.getByRole('button', { name: 'Increment' }).click()
+        await expect(input).toHaveValue(value)
+      }
+    }
+  })
+
   test('Return activates the default alert action and sheet text starts selected', async ({ page }) => {
     await page.getByRole('button', { name: 'Alert', exact: true }).click()
     const panel = page.getByRole('dialog')
