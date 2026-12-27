@@ -11,6 +11,9 @@ Each release uses a matching package version and annotated Git tag.
 - Improved desktop date and time fields for Australian English, including
   pointer-selected stepper units. Updated alert focus, sheet text selection,
   sidebar material, switch and slider lenses, and context menu highlighting.
+- Fixed desktop date and time steppers ignoring a click on another segment while
+  the field already had focus, and moving the highlight back to the first segment
+  when the field is inside a label.
 
 - Matched desktop press and motion feedback to composited macOS 27.3 frames.
   Switches and sliders raise a clear lens, slider clicks glide into place,
