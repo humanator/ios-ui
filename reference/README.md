@@ -674,11 +674,23 @@ the left and right ends of the pill at y = 724pt with the toolbar open.
 Values are grey levels out of 255. The shader interpolates between the
 native endpoints using the filtered backdrop brightness. For HTML it shades
 the live blur with translucent black, leaving the reconstructed colour at
-the rim. The selected icon and label use the app tint directly. Native iOS
-also varies the ink over the backdrop. The web keeps the tint fixed, so
-the ink can differ over moving content. Without a readable texture the
-selection retains the CSS tint alone. The measurements above cover the
-resting selection with WebGL and default accessibility settings.
+the rim. Without a readable source, the selection retains the CSS tint
+and uses the unadjusted app accent.
+
+For the ink comparison, use the same solid backgrounds and tabs in Safari
+as in the native fixture. Sample the most frequent saturated blue pixels
+inside the icon and label, away from antialiased edges. These are rendered
+RGB values in the default blue, with standard accessibility settings.
+
+| Appearance and page | Native | Safari |
+| --- | --- | --- |
+| Light, Forms over black | 0, 93, 199 | 0, 94, 199 |
+| Light, Controls over white | 0, 130, 247 | 0, 130, 247 |
+| Dark, Forms over black | 6, 151, 255 | 6, 151, 255 |
+| Dark, Controls over white | 88, 226, 255 | 87, 226, 255 |
+
+The web fits a colour curve to these four samples. Its response to other
+tints, intermediate tones and patterned backgrounds is an approximation.
 
 ### Raised tab lens
 
@@ -691,10 +703,12 @@ Check the middle of the drag and the final position with both appearances.
 The native pill measured about 98 × 54pt at rest. During the slow drag the
 raised outline measured about 120 × 72pt. In Safari it was about 120 × 72pt
 on the same four-link layout. Both selected Controls after the leftward drag.
-The native lens distorts and magnifies the icon at the edge. The web lens
-scales the existing HTML icon and label together by up to 18% using the
-distance to the lens centre. It does not bend individual glyphs at the rim.
-The CSS fallback keeps icons and labels stationary. The shader is clipped
+Pause halfway between Forms and Lists. In both renderers parts of both
+icons turn blue and bend through the lens while the uncovered strokes
+keep their ordinary colour. The web samples a cached texture of the SVGs
+and labels. Canvas text metrics, the exact displacement and the coloured
+fringing at the native rim can differ. The CSS fallback keeps icons and
+labels stationary. The shader is clipped
 to the bar, so CSS supplies the raised outline and shadow beyond its bounds.
 
 For the speed comparison, drag 170pt in 2s, 600ms and 280ms, starting

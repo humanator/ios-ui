@@ -406,11 +406,11 @@ A touch lifts a separate lens that follows the drag between tab centres and
 springs to the nearest link on release. The links stay in place. Cancelling
 returns the lens to the previous selection. Reduce Motion disables the lift,
 stretch and spring. The lens works with CSS when WebGL is unavailable.
-The raised lens magnifies the live icon and label according to their distance
-from its centre. Magnification is capped by the space available for the label.
-The CSS fallback keeps the content stationary. Full shader quality adds curved
-refraction, directional highlights and a shadow along the lens edge.
-Links, labels and focus stay in HTML. `PageShell` automatically uses its main content
+The raised lens magnifies and bends individual strokes of icons and labels.
+A cached texture holds regular and selected artwork while the HTML links
+keep their accessible names, hit targets and focus rings. Wrapped labels and
+unsupported SVGs fall back to stationary HTML. Full shader quality adds
+directional highlights and a shadow along the lens edge. `PageShell` automatically uses its main content
 as the backdrop. For a standalone `TabBar`, set `glassSource` to the ID of a mounted
 content element outside the bar. Scroll the itinerary on the demo's Lists tab to try it.
 
@@ -429,14 +429,15 @@ the node budget, the bar keeps the CSS material and shader highlights for that f
 
 For long vertical HTML lists the renderer checks row order once per layout, then
 searches for rows within the glass and a 16px margin. More than 600 nodes in the
-strip still triggers fallback. The selected tab uses the app tint for its label
-and icon. The glass underneath adapts to local brightness using the
+strip still triggers fallback. The selected tab's glass and ink adapt to
+local brightness using the app tint and the
 [native selection measurements](reference/README.md#selected-tab-material).
 
 The renderer starts with a 60 Hz target and recognises faster scheduling after eight
 consecutive intervals under 11 ms. Intervals above 1.5 times the target add one miss,
 and good intervals remove one. Eight accumulated misses reduce sampling and another
-eight disable refraction. Each 90 consecutive good intervals restores one level.
+eight switch the backdrop to CSS blur. The moving lens can still bend its
+cached foreground. Each 90 consecutive good intervals restores one level.
 Idle and hidden periods reset the timing sample.
 
 For a canvas-backed map, illustration or pattern, pass its ID to `PageShell` or `TabBar`:

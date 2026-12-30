@@ -165,7 +165,7 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
                   highlighted && inactive && 'desktop:bg-(--mac-selection)'
                 )}
               >
-                <span data-slot="tab-content" className="pointer-events-none flex flex-col items-center gap-[3px]">
+                <span data-slot="tab-content" data-highlighted={highlighted || undefined} className="pointer-events-none flex flex-col items-center gap-[3px]">
                   <HugeiconsIcon icon={t.icon} strokeWidth={highlighted ? 2.25 : 1.75} className="size-[24px] desktop:hidden" />
                   {t.label}
                 </span>

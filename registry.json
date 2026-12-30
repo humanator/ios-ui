@@ -598,6 +598,11 @@
           "target": "components/tab-glass.ts"
         },
         {
+          "path": "registry/ios/blocks/tab-ink.ts",
+          "type": "registry:component",
+          "target": "components/tab-ink.ts"
+        },
+        {
           "path": "registry/ios/blocks/tab-lens.ts",
           "type": "registry:component",
           "target": "components/tab-lens.ts"

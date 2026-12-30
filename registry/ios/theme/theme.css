@@ -369,6 +369,13 @@
 }
 
 @media not ((hover: hover) and (pointer: fine)) {
+  /* Keep links, focus outlines and the raised lens shadow in the DOM.
+     Swap only after WebGL has drawn a complete foreground. */
+  [data-slot="tab-glass"][data-ink]:not([hidden]) + ul {
+    [data-slot="tab-content"] { opacity: 0; }
+    :is([data-slot="tab-selection"], [data-slot="tab-lens"]) { background-color: transparent; }
+  }
+
   /* iOS can expand a long press to the nearest selectable word outside
      the control. Scope suppression to the lifetime of a press. */
   body:has(:is([data-slot="glass-lens"], [data-slot="stepper"], [data-slot="context-menu"])[data-pressed]) {

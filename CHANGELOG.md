@@ -6,6 +6,9 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Added refraction of individual tab icon and label strokes under the moving
+  lens. Selected ink adapts to the brightness behind the glass.
+
 - Matched the selected tab's glass to iOS 27.3 brightness samples, restored
   the app tint for its label and icon, and calibrated lens stretch and
   compression against slow and fast drags.

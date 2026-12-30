@@ -291,7 +291,7 @@ function drawImage(c: CanvasRenderingContext2D, image: HTMLImageElement, w: numb
 
 // Rasterize only geometry. Never serialize subtrees containing text, external
 // references or foreignObject into an image.
-function drawIcon(c: CanvasRenderingContext2D, svg: SVGSVGElement, box: DOMRect, spend: () => boolean) {
+export function drawIcon(c: CanvasRenderingContext2D, svg: SVGSVGElement, box: DOMRect, spend: () => boolean, strokeWidth?: number) {
   const walker = document.createTreeWalker(svg, NodeFilter.SHOW_ELEMENT)
   let remaining = 64
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -328,7 +328,7 @@ function drawIcon(c: CanvasRenderingContext2D, svg: SVGSVGElement, box: DOMRect,
     if (style.stroke !== 'none') {
       c.globalAlpha = alpha * Number(style.strokeOpacity)
       c.strokeStyle = style.stroke
-      c.lineWidth = parseFloat(style.strokeWidth)
+      c.lineWidth = strokeWidth ?? parseFloat(style.strokeWidth)
       c.lineJoin = style.strokeLinejoin as CanvasLineJoin
       c.lineCap = style.strokeLinecap as CanvasLineCap
       c.stroke(path)

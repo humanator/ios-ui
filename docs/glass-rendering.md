@@ -1,8 +1,9 @@
 # Glass rendering
 
 Start with the browser's live backdrop blur. The shader adds refraction and
-highlights near the edge. Keep labels, icons, focus indicators and the sheet
-grabber in HTML above the effect so they stay sharp and interactive.
+highlights near the edge. Keep controls, focus indicators and the sheet
+grabber in HTML above the effect. The tab bar also renders a copy of the
+icons and labels through the moving lens.
 
 ## Choose the rendering path
 
@@ -77,6 +78,25 @@ as the lens lifts. It needs no pixel readback. A transparent or missing
 source leaves the CSS material in place. See the [native and Safari
 measurements](../reference/README.md#selected-tab-material) for the
 black and white reference values and limits of the approximation.
+
+### Tab icons and labels
+
+[Tab ink](../registry/ios/blocks/tab-ink.ts) lays out two rows in a single
+texture using the links' SVG geometry and the browser's text measurements.
+One row holds ordinary strokes and the other holds selected strokes. The
+shader picks the row at each pixel, so part of a letter can be magnified
+and tinted while the rest stays put. Selection and lens motion reuse the
+texture. Fonts, text, artwork, direction, palette and layout changes can
+invalidate it. The shader adjusts the app tint using the same filtered
+backdrop sample as the pill. No extra page capture or GPU readback is needed.
+
+The canvas takes over only the visible ink and pill fill. The original
+links keep their hit targets, accessible names and focus rings. Removing
+`data-ink` restores the HTML immediately. A wrapped label, unsupported SVG,
+missing WebGL or a lost context leaves the browser in charge of the text.
+The full renderer draws up to 3× and the reduced renderer up to 2×. During
+timing fallback a lifted lens still samples the cached icons over CSS blur.
+At rest that fallback returns to HTML.
 
 ## Diagnosing a coloured fringe
 

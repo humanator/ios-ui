@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { swipe } from './touch'
 
 const tabs = [
@@ -374,34 +374,69 @@ test('a normal one-tab drag visibly deforms the already lifted lens and relaxes 
   expect(Math.abs(result.drift)).toBeLessThan(1)
 })
 
-test('the lens magnifies live tab content while link geometry and accessible names stay fixed', async ({ page, isMobile }) => {
+// Inspect the composited icon pixels, including the CSS fallback. A DOM
+// transform alone cannot demonstrate curved refraction or local tint.
+async function iconPixels(page: Page) {
+  const box = (await page.locator('[data-slot=tab-bar]').boundingBox())!
+  const png = await page.screenshot({ clip: { x: box.x, y: box.y + 3, width: box.width, height: 33 } })
+  return page.evaluate(async data => {
+    const image = new Image()
+    image.src = 'data:image/png;base64,' + data
+    await image.decode()
+    const c = document.createElement('canvas')
+    c.width = image.width
+    c.height = image.height
+    const ctx = c.getContext('2d')!
+    ctx.drawImage(image, 0, 0)
+    const pixels = ctx.getImageData(0, 0, c.width, c.height).data
+    let left = c.width, right = 0, top = c.height, bottom = 0
+    let ink = [0, 0, 0]
+    for (let i = 0; i < pixels.length; i += 4) {
+      const [r, g, b] = [pixels[i], pixels[i + 1], pixels[i + 2]]
+      if (b - r < 80) continue
+      const x = (i / 4) % c.width, y = Math.floor(i / 4 / c.width)
+      left = Math.min(left, x)
+      right = Math.max(right, x)
+      top = Math.min(top, y)
+      bottom = Math.max(bottom, y)
+      if (b - r > ink[2] - ink[0]) ink = [r, g, b]
+    }
+    return { width: (right - left + 1) / devicePixelRatio, height: (bottom - top + 1) / devicePixelRatio, ink }
+  }, png.toString('base64'))
+}
+
+test('the lens refracts parts of adjacent icons without moving the links', async ({ page, isMobile }) => {
   test.skip(!isMobile)
-  await page.goto('./theme/')
+  await page.goto('./forms/')
   const nav = page.locator('[data-slot=tab-bar]')
-  await expect(nav.locator('canvas')).toBeVisible()
-  const theme = nav.getByRole('link', { name: 'Theme' })
+  await expect(nav.locator('canvas')).toHaveAttribute('data-ink', '')
   const forms = nav.getByRole('link', { name: 'Forms' })
-  const box = (await theme.boundingBox())!
-  const content = theme.locator('[data-slot=tab-content]')
-  const original = (await content.boundingBox())!
+  const lists = nav.getByRole('link', { name: 'Lists' })
+  const box = (await forms.boundingBox())!
+  const next = (await lists.boundingBox())!
+  const content = forms.locator('[data-slot=tab-content]')
+  const original = await content.boundingBox()
   const send = (type: string, x: number) => nav.dispatchEvent(type, {
     pointerId: 21, pointerType: 'touch', isPrimary: true, clientX: x, clientY: box.y + 25,
   })
-  await send('pointerdown', box.x + box.width / 2)
-  await expect.poll(async () => (await content.boundingBox())!.height).toBeGreaterThan(original.height * 1.12)
-  expect(await theme.boundingBox()).toEqual(box)
+  const centre = box.x + box.width / 2
+  const resting = await iconPixels(page)
+  await send('pointerdown', centre)
+  await expect.poll(async () => (await iconPixels(page)).height).toBeGreaterThan(resting.height * 1.10)
+  await send('pointermove', (centre + next.x + next.width / 2) / 2)
+  // Only the strokes inside the capsule turn blue. A whole-tab transform
+  // or tint would leave one blue icon, about 24 points wide.
+  await expect.poll(async () => (await iconPixels(page)).width).toBeGreaterThan(105)
+  expect(await content.boundingBox()).toEqual(original)
+  expect(await forms.boundingBox()).toEqual(box)
   await expect(nav.getByRole('link')).toHaveCount(4)
-  const next = (await forms.boundingBox())!
-  await send('pointermove', next.x + next.width / 2)
-  await expect.poll(async () => (await forms.locator('svg').boundingBox())!.height).toBeGreaterThan(27)
-  await expect(content).toHaveCSS('transform', 'none')
-  await expect(theme).toHaveAttribute('aria-current', 'page')
+  await expect(forms).toHaveAttribute('aria-current', 'page')
   await send('pointercancel', next.x)
   await expect(nav.locator('[data-slot=tab-lens]')).toBeHidden()
-  await expect(content).toHaveCSS('transform', 'none')
   await page.emulateMedia({ contrast: 'more' })
   await expect(nav.locator('canvas')).toBeHidden()
-  await send('pointerdown', box.x + box.width / 2)
+  await expect(content).toHaveCSS('opacity', '1')
+  await send('pointerdown', centre)
   await expect(nav.locator('[data-slot=tab-lens]')).toBeVisible()
   await expect(content).toHaveCSS('transform', 'none')
   await send('pointercancel', box.x)
@@ -430,9 +465,65 @@ test('selected glass follows the native black and white samples', async ({ page,
       return [pixels[0], pixels[44]]
     }, png.toString('base64'))
   }
+  const inks = colorScheme === 'dark' ? [[6, 151, 255], [88, 226, 255]] : [[0, 93, 199], [0, 130, 247]]
   const levels = colorScheme === 'dark' ? [10, 143] : [99, 235]
   for (const [i, colour] of ['black', 'white'].entries()) {
     await page.locator('main').evaluate((main, colour) => { main.style.background = colour }, colour)
     await expect.poll(async () => Math.max(...(await sample()).map(v => Math.abs(v - levels[i])))).toBeLessThanOrEqual(4)
+    await expect.poll(async () => {
+      const { ink } = await iconPixels(page)
+      return Math.max(...ink.map((v, channel) => Math.abs(v - inks[i][channel])))
+    }).toBeLessThanOrEqual(5)
   }
+})
+
+test('tab ink survives a drag, refreshes on tint changes and falls back for unsupported artwork', async ({ page, isMobile }) => {
+  test.skip(!isMobile)
+  await page.addInitScript(() => {
+    const proto = WebGL2RenderingContext.prototype
+    for (const method of ['texImage2D', 'texSubImage2D'] as const) {
+      Reflect.set(proto, method, new Proxy(proto[method], {
+        apply(target, gl, args) {
+          if (args.at(-1) instanceof HTMLCanvasElement && gl.getParameter(gl.ACTIVE_TEXTURE) === gl.TEXTURE1) {
+            const canvas = gl.canvas as HTMLCanvasElement
+            canvas.dataset.uploads = String(Number(canvas.dataset.uploads || 0) + 1)
+          }
+          return Reflect.apply(target, gl, args)
+        },
+      }))
+    }
+  })
+  await page.goto('./forms/')
+  const nav = page.locator('[data-slot=tab-bar]')
+  const glass = nav.locator('canvas')
+  await expect(glass).toHaveAttribute('data-ink', '')
+  const link = nav.getByRole('link', { name: 'Forms' })
+  const content = link.locator('[data-slot=tab-content]')
+  const box = (await link.boundingBox())!
+  const send = (type: string, dx: number) => nav.dispatchEvent(type, {
+    pointerId: 12, pointerType: 'touch', isPrimary: true, clientX: box.x + box.width / 2 + dx, clientY: box.y + 24,
+  })
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+  })
+  const uploads = await glass.getAttribute('data-uploads')
+  expect(Number(uploads)).toBeGreaterThan(0)
+  await send('pointerdown', 0)
+  await send('pointermove', -85)
+  await expect.poll(async () => (await iconPixels(page)).height).toBeGreaterThan(18)
+  await expect(glass).toHaveAttribute('data-uploads', uploads!)
+  await send('pointercancel', -85)
+  await expect(nav.locator('[data-slot=tab-lens]')).toBeHidden()
+  await page.evaluate(() => { document.documentElement.dataset.tint = 'red' })
+  await expect.poll(async () => Number(await glass.getAttribute('data-uploads'))).toBeGreaterThan(Number(uploads))
+  await expect.poll(async () => (await iconPixels(page)).width).toBeLessThan(1)
+  const svg = content.locator('svg')
+  await svg.evaluate(el => el.append(document.createElementNS('http://www.w3.org/2000/svg', 'mask')))
+  await expect(glass).not.toHaveAttribute('data-ink', '')
+  await expect(content).toHaveCSS('opacity', '1')
+  await svg.evaluate(el => el.querySelector('mask')!.remove())
+  await expect(glass).toHaveAttribute('data-ink', '')
+  await expect(content).toHaveCSS('opacity', '0')
 })
