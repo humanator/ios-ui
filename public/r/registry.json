@@ -34,6 +34,11 @@
           "target": "components/glass-background.ts"
         },
         {
+          "path": "registry/ios/blocks/glass-text.ts",
+          "type": "registry:component",
+          "target": "components/glass-text.ts"
+        },
+        {
           "path": "registry/ios/blocks/glass-backdrop.ts",
           "type": "registry:component",
           "target": "components/glass-backdrop.ts"

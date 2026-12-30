@@ -123,6 +123,8 @@ export function GlassSurface({ shape, source }: { shape: Shape; source?: string 
         if (!frame) frame = requestAnimationFrame(draw)
       }
       const backdrop = createGlassBackdrop(root!, schedule)
+      // The GPU texture is shared, but this surface owns its last 2D rim.
+      let last: { width: number; height: number; night: boolean; density: number } | undefined
       function draw() {
         frame = 0
         const box = host.getBoundingClientRect()
@@ -133,7 +135,15 @@ export function GlassSurface({ shape, source }: { shape: Shape; source?: string 
           return
         }
         const pixels = backdrop?.paint(box)
-        canvas.hidden = !pixels || !gpu!.draw(ctx!, pixels, box, shape, dark.matches)
+        const night = dark.matches, density = devicePixelRatio
+        if (!pixels) {
+          canvas.hidden = true
+          last = undefined
+        } else if (pixels.changed || !last || canvas.hidden || last.width !== box.width ||
+          last.height !== box.height || last.night !== night || last.density !== density) {
+          canvas.hidden = !gpu!.draw(ctx!, pixels.canvas, box, shape, night)
+          last = { width: box.width, height: box.height, night, density }
+        }
         // A tall alert scrolls internally. Keep its rim at the viewport edge.
         if (shape === 'alert') canvas.style.transform = `translateY(${host.scrollTop}px)`
       }

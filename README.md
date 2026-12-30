@@ -417,14 +417,17 @@ content element outside the bar. Scroll the itinerary on the demo's Lists tab to
 Browsers do not expose the composited page as a WebGL texture. The renderer reconstructs
 a narrow strip of solid backgrounds, rounded cards and text from layout measurements.
 The shader bends this strip at the rim and selection pill, leaving the browser's live
-blur in the centre. Wrapped text is approximated by line shapes. Media, gradients,
-pseudo-elements, transforms and overlapping layers can differ from the page. The
+blur in the centre. Wrapped text follows browser line breaks. The painter orders
+overlapping siblings by stacking level. Media, gradients, pseudo-elements,
+transforms and nested stacking contexts can differ from the page. The
 renderer skips form values and editable text. Mark a subtree with `data-glass-ignore`
 to exclude it or add that attribute to the source to keep only blur and highlights.
 
 Scroll, content changes, font loads and resizing invalidate the strip. For a change
 that occurs entirely in CSS, dispatch `new Event('glasschange')` on the source after
-the change. Work is limited to one update per animation frame. If traversal exceeds
+the change. Work is limited to one update per animation frame. Matching drawing
+inputs skip the texture upload. See [Glass rendering](docs/glass-rendering.md)
+for the comparison limits and media exceptions. If traversal exceeds
 the node budget, the bar keeps the CSS material and shader highlights for that frame.
 
 For long vertical HTML lists the renderer checks row order once per layout, then

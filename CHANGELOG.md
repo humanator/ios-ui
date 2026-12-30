@@ -6,6 +6,10 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Refracted wrapped text using browser line breaks and accounted for sibling
+  stacking, text direction, letter spacing and case in glass backdrops.
+- Skipped redundant HTML texture uploads and reused unchanged floating rims.
+
 - Added refraction of individual tab icon and label strokes under the moving
   lens. Selected ink adapts to the brightness behind the glass.
 

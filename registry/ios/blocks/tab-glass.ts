@@ -234,12 +234,11 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
         if (canvas.dataset.backdrop !== 'timing') canvas.dataset.backdrop = 'timing'
       } else if (backdrop) {
         if (dirty) {
-          strip = backdrop.paint(box)
+          const result = backdrop.paint(box)
+          strip = result?.canvas ?? null
           const status = strip ? 'html' : 'budget'
           if (canvas.dataset.backdrop !== status) canvas.dataset.backdrop = status
-          if (strip) {
-            upload(strip)
-          }
+          if (result?.changed) upload(result.canvas)
           dirty = false
         }
         if (strip) gl.uniform4f(source, -glassMargin, -glassMargin, strip.width, strip.height)

@@ -291,7 +291,8 @@ function drawImage(c: CanvasRenderingContext2D, image: HTMLImageElement, w: numb
 
 // Rasterize only geometry. Never serialize subtrees containing text, external
 // references or foreignObject into an image.
-export function drawIcon(c: CanvasRenderingContext2D, svg: SVGSVGElement, box: DOMRect, spend: () => boolean, strokeWidth?: number) {
+export function drawIcon(c: CanvasRenderingContext2D, svg: SVGSVGElement, box: DOMRect, spend: () => boolean, strokeWidth?: number,
+  record?: (...values: (string | number)[]) => void) {
   const walker = document.createTreeWalker(svg, NodeFilter.SHOW_ELEMENT)
   let remaining = 64
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -306,7 +307,14 @@ export function drawIcon(c: CanvasRenderingContext2D, svg: SVGSVGElement, box: D
     const data = node.getAttribute('d') ?? ''
     if (data.length > 8192) return false
     const path = new Path2D(data)
-    const n = (key: string) => Number(node.getAttribute(key))
+    record?.('svg', node.localName, data, matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f,
+      style.opacity, style.fill, style.fillOpacity, style.fillRule, style.stroke, style.strokeOpacity,
+      style.strokeWidth, style.strokeLinejoin, style.strokeLinecap)
+    const n = (key: string) => {
+      const value = Number(node.getAttribute(key))
+      record?.(value)
+      return value
+    }
     if (node instanceof SVGCircleElement) path.arc(n('cx'), n('cy'), n('r'), 0, Math.PI * 2)
     else if (node instanceof SVGRectElement) path.roundRect(n('x'), n('y'), n('width'), n('height'), n('rx'))
     else if (node instanceof SVGLineElement) {
@@ -314,7 +322,11 @@ export function drawIcon(c: CanvasRenderingContext2D, svg: SVGSVGElement, box: D
       path.lineTo(n('x2'), n('y2'))
     } else if (node instanceof SVGPolylineElement || node instanceof SVGPolygonElement) {
       if (node.points.length > 512) return false
-      for (const point of Array.from(node.points)) path.lineTo(point.x, point.y)
+      record?.(node.points.length)
+      for (const point of Array.from(node.points)) {
+        record?.(point.x, point.y)
+        path.lineTo(point.x, point.y)
+      }
       if (node instanceof SVGPolygonElement) path.closePath()
     } else if (!(node instanceof SVGPathElement)) return false
     c.save()
@@ -342,9 +354,12 @@ export function drawIcon(c: CanvasRenderingContext2D, svg: SVGSVGElement, box: D
 // the browser reclaim entries when a feed removes its rows.
 const images = new WeakMap<Element, HTMLImageElement[]>()
 
-export function createBackgroundPainter(invalidate: () => void) {
+export function createBackgroundPainter(invalidate: () => void, record: (...values: (number | string)[]) => void) {
   const events = new AbortController()
   function load(el: Element, index: number, src: string) {
+    // Identical URLs can contain different frames of an animated image.
+    // NaN deliberately never compares equal, including on the next paint.
+    record(NaN)
     if (!src) return
     const url = new URL(src, document.baseURI)
     if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return
@@ -365,6 +380,8 @@ export function createBackgroundPainter(invalidate: () => void) {
     const { width: w, height: h } = box
     if (style.backgroundImage !== 'none') {
       if (style.backgroundImage.length > 8192) return false
+      record('background', style.backgroundImage, style.backgroundSize, style.backgroundPosition,
+        style.backgroundRepeat, style.color)
       const layers = imagesOf(style)
       if (layers.length > 8) return false
       const sizes = splitTop(style.backgroundSize, ',')
@@ -387,7 +404,7 @@ export function createBackgroundPainter(invalidate: () => void) {
       const image = load(el, 0, el.currentSrc)
       return image && drawImage(c, image, w, h, style.objectFit, style.objectPosition)
     }
-    if (el instanceof SVGSVGElement) return drawIcon(c, el, box, spend)
+    if (el instanceof SVGSVGElement) return drawIcon(c, el, box, spend, undefined, record)
     return !el.matches('video,canvas,iframe')
   }
 

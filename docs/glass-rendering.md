@@ -41,9 +41,16 @@ Images load separately with anonymous CORS and invalidate the strip on load.
 Use cover, stretch (100% 100%) or non-repeating contain or intrinsic sizing
 for CSS images. Unavailable images, unsupported patterns, video, iframes
 and nested canvases leave a transparent region for the live CSS blur.
-Wrapped text, overlapping layers, transforms, gradient interpolation and
-complex SVGs can differ from the page. Keep form values and editable text out of the
-texture. Use `data-glass-ignore` to exclude a subtree, including any control
+The [text painter](../registry/ios/blocks/glass-text.ts) uses DOM ranges to find
+the visible line breaks. It draws each line with the computed font, direction,
+case and spacing where Canvas supports them. Mixed-direction runs on the same
+line are shaped together. The painter orders siblings by negative stacking
+level, normal flow, positioned content and positive stacking level. It honours
+flex and grid order within each level. Descendants that escape a parent's
+stacking order, complex bidi, hyphenation, vertical text, transforms, gradient
+interpolation and complex SVGs can still differ from the page.
+
+Keep form values and editable text out of the texture. Use `data-glass-ignore` to exclude a subtree, including any control
 that could otherwise sample itself.
 
 Scroll, resize, DOM mutations and font loading trigger updates. For a purely
@@ -56,10 +63,18 @@ changes. That can keep an idle page drawing indefinitely.
 Visible buttons and presentations share one detached WebGL 2 context.
 Each surface copies its transparent rim to a local 2D canvas. Work is
 coalesced per surface with `requestAnimationFrame`. For unchanged dimensions,
-both renderers update texture storage in place with `texSubImage2D`. An
-invalidated strip uploads in full because scrolling or a layout change can
-move every sample. Lens-only motion reuses the last clean tab texture. During motion, sample
-the current bounding rectangle. Check visual viewport changes when the
+both renderers update texture storage in place with `texSubImage2D`. The painter
+compares its ordered drawing inputs with the previous frame, including
+geometry, clipping, text runs, colours, gradients and SVG strokes. Equal
+inputs skip the upload and mipmap generation without reading pixels back.
+The tab bar retains its texture. Each floating surface reuses its own
+finished rim since another surface may have overwritten the shared texture.
+
+The painter still traverses and paints on invalidation. It retains at most
+32,768 comparison values per surface. Larger frames and potentially animated
+images always refresh. Font loads and budget fallback discard the comparison.
+An explicitly supplied canvas is uploaded on invalidation because its content
+can change in place. During motion, sample the current bounding rectangle. Check visual viewport changes when the
 keyboard moves a sheet.
 
 When a surface leaves view, is dismissed or the document is hidden, cancel
@@ -143,7 +158,8 @@ its own sampling and lighting parameters.
 
 ## Reading performance results
 
-The HTML painter allows 600 visited nodes per paint. Long ordered lists
+The HTML painter allows 600 visited nodes and 512 extra range probes for
+line breaks per paint. Exceeding either limit keeps the live CSS blur. Long ordered lists
 can skip offscreen rows, so total row count alone does not predict fallback.
 Over budget, surfaces keep CSS and the tab bar can retain shader highlights.
 The tab bar also adapts sampling to missed frames. See the
