@@ -891,3 +891,16 @@ WebKit automation covers increased contrast, reduced motion, viewport
 resizing and missing WebGL. On Forms, alternating five alerts and five
 sheets created ten detached renderer contexts and deleted ten programs
 on dismissal. These counts measure cleanup, not device GPU memory or FPS.
+
+## Paired toolbar glass
+
+Run `reference/run.sh <UDID> -glass-groups` and open `/ios-ui/glass/groups/`
+in Safari. Compare light and dark with the default text size. The first nine
+rows use gaps of 0, 4, 8, 12, 16, 20, 24, 32 and 40 points. On the iPhone 17
+simulator running iOS 27.3, two 96 × 48 capsules in a SwiftUI
+`GlassEffectContainer(spacing: 32)` had midpoint heights of approximately
+34, 30, 24 and 18 points in the first four rows. The tips touch in the
+fifth row and pull apart in the sixth. Tap the last row to change the gap.
+In Safari, use Split and Join, reverse mid-transition and cycle Stripes,
+Cards and Plain. The demo uses a 300 ms CSS transition as a test input.
+The native spring timing has not been matched.

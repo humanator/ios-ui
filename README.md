@@ -177,6 +177,13 @@ show a spinner. PageControl uses a zero-based page. ToolbarGroup wraps related
 actions, and a flexible spacer separates groups. Reserve space above persistent
 tabs with the toolbar's `className`.
 
+Use `<ToolbarPair first={<button>Edit</button>} second={<button>Done</button>} />`
+inside a Toolbar for two groups that blend as they move together. Set
+`gapClassName` on the spacer (default `w-2`). For example, transition its
+width between `w-0` and `w-10` with `motion-safe:transition-[width]`.
+The connection closes at half the `spacing` prop (default 32 CSS pixels,
+capped at the pair height).
+
 SearchBar accepts controlled `scopes` and removable `tokens`. SectionIndex
 in grouped-list links each letter to a section ID.
 

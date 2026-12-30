@@ -5,7 +5,9 @@ import UIKit
 struct Reference: App {
     var body: some Scene {
         WindowGroup {
-            if CommandLine.arguments.contains("-actions") {
+            if CommandLine.arguments.contains("-glass-groups") {
+                GlassGroupsReference()
+            } else if CommandLine.arguments.contains("-actions") {
                 ActionsReference()
             } else if CommandLine.arguments.contains("-haptics") {
                 NavigationStack { FeedbackReference() }
@@ -537,6 +539,32 @@ struct ActionsReference: View {
             }
         }.sheet(isPresented: $sheet) {
             List(0..<40) { Text("Row \($0)") }.presentationDetents([.medium, .large])
+        }
+    }
+}
+
+struct GlassGroupsReference: View {
+    @State private var expanded = false
+    var body: some View {
+        VStack(spacing: 20) {
+            ForEach([0, 4, 8, 12, 16, 20, 24, 32, 40], id: \.self) { gap in
+                pair(CGFloat(gap))
+            }
+            Button { withAnimation { expanded.toggle() } } label: {
+                pair(expanded ? 40 : 0)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.blue.ignoresSafeArea())
+    }
+
+    func pair(_ gap: CGFloat) -> some View {
+        GlassEffectContainer(spacing: 32) {
+            HStack(spacing: gap) {
+                ForEach(["Edit", "Done"], id: \.self) { title in
+                    Text(title).frame(width: 96, height: 48).glassEffect(.regular, in: Capsule())
+                }
+            }
         }
     }
 }

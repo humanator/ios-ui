@@ -174,3 +174,18 @@ status, power mode and frame-rate settings. Flag discrepancies.
 The worker experiment at `/ios-ui/stress/refresh/` measures submitted draws.
 To claim a displayed rate above 60 Hz, follow the
 [external camera protocol](../reference/README.md#refresh-experiment).
+
+## Paired toolbar glass
+
+ToolbarPair uses one live CSS backdrop clipped to two horizontal capsules.
+ResizeObserver follows the actual spacer width, including interrupted CSS
+transitions. The inner edges use a quadratic blend of horizontal distances
+before solving for the vertical extent of each circle. The same path draws
+the rim. Neither the bridge nor the rim receives pointer input.
+
+The [native comparison](../reference/README.md#paired-toolbar-glass) covers
+two equally tall groups. Ordinary ToolbarGroups stay independent. Very narrow
+groups, zero spacing and browsers without CSS path clipping retain separate
+CSS glass. The paired material approximates native tint with fixed fills per
+appearance. It lacks native edge refraction and adaptive lighting, so its
+brightness can differ on busy or very bright backgrounds.
