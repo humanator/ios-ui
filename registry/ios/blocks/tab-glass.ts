@@ -1,6 +1,6 @@
 import { createGlassQuality } from '@/components/glass-quality'
 import { createGlassBackdrop, glassMargin } from '@/components/glass-backdrop'
-import { createGlassProgram } from '@/components/glass-program'
+import { createGlassProgram, createGlassUpload } from '@/components/glass-program'
 
 const fragment = `#version 300 es
 precision highp float;
@@ -103,11 +103,11 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
     gl.useProgram(program)
     const texture = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, texture)
+    const upload = createGlassUpload(gl)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
-    gl.generateMipmap(gl.TEXTURE_2D)
+    upload(null)
     const uniform = (name: string) => gl.getUniformLocation(program, name)
     const size = uniform('size'), pill = uniform('pill'), source = uniform('source'), mode = uniform('dark')
     const lift = uniform('lift')
@@ -177,8 +177,7 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
           const status = strip ? 'html' : 'budget'
           if (canvas.dataset.backdrop !== status) canvas.dataset.backdrop = status
           if (strip) {
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, strip)
-            gl.generateMipmap(gl.TEXTURE_2D)
+            upload(strip)
           }
           dirty = false
         }
@@ -189,8 +188,7 @@ export function mountTabGlass(canvas: HTMLCanvasElement, sourceId?: string) {
         if (r.bottom > box.top && r.top < box.bottom && r.right > box.left && r.left < box.right) {
           if (dirty) {
             try {
-              gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, input)
-              gl.generateMipmap(gl.TEXTURE_2D)
+              upload(input)
               dirty = false
             } catch {
               // A cross-origin canvas cannot be read. Keep the CSS backdrop.

@@ -29,6 +29,11 @@
       ],
       "files": [
         {
+          "path": "registry/ios/blocks/glass-background.ts",
+          "type": "registry:component",
+          "target": "components/glass-background.ts"
+        },
+        {
           "path": "registry/ios/blocks/glass-backdrop.ts",
           "type": "registry:component",
           "target": "components/glass-backdrop.ts"

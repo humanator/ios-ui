@@ -25,3 +25,21 @@ export function createGlassProgram(gl: WebGL2RenderingContext, fragment: string)
   gl.deleteProgram(program)
   return null
 }
+
+// One uploader per bound texture. A null source releases presentation-sized
+// storage while keeping a complete transparent texture for the next draw.
+export function createGlassUpload(gl: WebGL2RenderingContext) {
+  let width = 0, height = 0
+  return (source: HTMLCanvasElement | null) => {
+    if (!source) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+    } else if (width === source.width && height === source.height) {
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source)
+    } else {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
+    }
+    width = source?.width ?? 1
+    height = source?.height ?? 1
+    gl.generateMipmap(gl.TEXTURE_2D)
+  }
+}

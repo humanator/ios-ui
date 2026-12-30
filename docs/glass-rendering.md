@@ -30,9 +30,18 @@ contrast and reduced transparency hide the track copy.
 
 Safari does not expose the composited page as a texture.
 [The backdrop painter](../registry/ios/blocks/glass-backdrop.ts) reconstructs
-solid fills, rounded cards and text in the surface bounds plus a 16 CSS pixel
-margin. Wrapped text, overlapping layers, transforms, gradients and media
-can differ from the page. Keep form values and editable text out of the
+the surface bounds plus a 16 CSS pixel margin. It paints solid fills, per-corner
+radii, text, linear and radial gradients, simple inline SVG geometry and
+same-origin HTTP(S) images. The [background helpers](../registry/ios/blocks/glass-background.ts)
+adapt gradient and position calculations from [liquid-glass](https://github.com/bilalgursen/liquid-glass/blob/64e8148/src/components/liquid-glass/dom-snapshot.ts)
+under the MIT license.
+
+Images load separately with anonymous CORS and invalidate the strip on load.
+Use cover, stretch (100% 100%) or non-repeating contain or intrinsic sizing
+for CSS images. Unavailable images, unsupported patterns, video, iframes
+and nested canvases leave a transparent region for the live CSS blur.
+Wrapped text, overlapping layers, transforms, gradient interpolation and
+complex SVGs can differ from the page. Keep form values and editable text out of the
 texture. Use `data-glass-ignore` to exclude a subtree, including any control
 that could otherwise sample itself.
 
@@ -45,7 +54,10 @@ changes. That can keep an idle page drawing indefinitely.
 
 Visible buttons and presentations share one detached WebGL 2 context.
 Each surface copies its transparent rim to a local 2D canvas. Work is
-coalesced per surface with `requestAnimationFrame`. During motion, sample
+coalesced per surface with `requestAnimationFrame`. For unchanged dimensions,
+both renderers update texture storage in place with `texSubImage2D`. An
+invalidated strip uploads in full because scrolling or a layout change can
+move every sample. Lens-only motion reuses the last clean tab texture. During motion, sample
 the current bounding rectangle. Check visual viewport changes when the
 keyboard moves a sheet.
 

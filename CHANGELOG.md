@@ -6,6 +6,10 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Reused glass texture storage on same-size updates and added refraction
+  over linear and radial gradients, same-origin images, simple inline SVG
+  icons and independently rounded corners.
+
 - Added anchored action sheets with an optional bottom presentation, menus
   with submenus, pop-up buttons, popovers and grouped bottom toolbars.
 - Added progress indicators, empty states and page controls.

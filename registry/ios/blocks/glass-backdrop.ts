@@ -1,3 +1,5 @@
+import { corners, createBackgroundPainter } from '@/components/glass-background'
+
 // Include neighbouring pixels for the blur kernel at the edge of the lens.
 export const glassMargin = 16
 
@@ -7,6 +9,9 @@ export function createGlassBackdrop(root: HTMLElement, invalidate: () => void) {
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
   if (!ctx?.roundRect) return null
+  const backgrounds = createBackgroundPainter(invalidate)
+  // Responsive images can select a source after the first paint.
+  root.addEventListener('load', invalidate, true)
   const range = document.createRange()
   // Prove the row order once per layout, then binary-search live bounds.
   // Grids, overlapping rows and reordered lists use the generic walker.
@@ -40,30 +45,41 @@ export function createGlassBackdrop(root: HTMLElement, invalidate: () => void) {
     // Bound work even in an unvirtualized feed. Fall back to the compositor
     // for the whole frame instead of leaving a partially painted strip.
     let budget = 600
+    const spend = () => --budget >= 0
     function visit(el: Element) {
       const r = el.getBoundingClientRect()
       if (r.height && !intersects(r)) return
-      if (--budget < 0) return
+      if (!spend()) return
       const style = getComputedStyle(el)
       if (style.display === 'none' || style.visibility !== 'visible' || style.opacity === '0') return
-      if (el.matches('script,style,template,svg,input,textarea,select,[contenteditable],[data-glass-ignore]')) return
+      if (el.matches('script,style,template,input,textarea,select,[contenteditable],[data-glass-ignore]')) return
       if (style.display !== 'contents' && (!r.height || !r.width)) return
       c.save()
       c.globalAlpha *= Number(style.opacity)
       if (r.width && r.height) {
         c.beginPath()
-        c.roundRect(r.left, r.top, r.width, r.height, parseFloat(style.borderTopLeftRadius) || 0)
+        c.roundRect(r.left, r.top, r.width, r.height, corners(style, r.width, r.height))
         if (style.backgroundColor !== 'rgba(0, 0, 0, 0)') {
           c.fillStyle = style.backgroundColor
           c.fill()
         }
         if (style.overflow !== 'visible') c.clip()
-        // Leave media and patterned backgrounds to the real backdrop.
-        if (style.backgroundImage !== 'none' || el.matches('img,video,canvas,iframe')) {
+        if (style.backgroundImage !== 'none' || el.matches('img,svg,video,canvas,iframe')) {
+          c.save()
           c.clip()
-          c.clearRect(r.left, r.top, r.width, r.height)
+          c.translate(r.x, r.y)
+          let painted = false
+          try {
+            painted = !!backgrounds.paint(c, el, style, r, spend)
+          } catch {
+            // Unsupported canvas colours and malformed assets use live CSS.
+          }
+          if (!painted) c.clearRect(0, 0, r.width, r.height)
           c.restore()
-          return
+          if (!painted || el instanceof SVGSVGElement) {
+            c.restore()
+            return
+          }
         }
       }
       if (el.children.length >= 48 && el.matches('ol,ul')) {
@@ -97,7 +113,7 @@ export function createGlassBackdrop(root: HTMLElement, invalidate: () => void) {
         if (budget < 0) break
         if (node instanceof Element) visit(node)
         else if (node instanceof Text && node.length < 4096 && node.data.trim()) {
-          if (--budget < 0) break
+          if (!spend()) break
           range.selectNodeContents(node)
           const lines = range.getClientRects()
           c.fillStyle = style.color
@@ -129,6 +145,8 @@ export function createGlassBackdrop(root: HTMLElement, invalidate: () => void) {
     paint: (box: DOMRect) => paint(box, ctx),
     dispose() {
       canvas.width = canvas.height = 0
+      backgrounds.dispose()
+      root.removeEventListener('load', invalidate, true)
       changes.disconnect()
       resize.disconnect()
       root.removeEventListener('glasschange', layoutChanged)

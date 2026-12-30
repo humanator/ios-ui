@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { createGlassProgram } from '@/components/glass-program'
+import { createGlassProgram, createGlassUpload } from '@/components/glass-program'
 import { createGlassBackdrop, glassMargin } from '@/components/glass-backdrop'
 
 type Shape = 'button' | 'sheet' | 'alert'
@@ -50,6 +50,7 @@ function createRenderer() {
   const texture = gl.createTexture()
   gl.useProgram(program)
   gl.bindTexture(gl.TEXTURE_2D, texture)
+  const upload = createGlassUpload(gl)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
@@ -70,8 +71,7 @@ function createRenderer() {
       gl.uniform2f(radii, shape === 'button' ? width / 2 : 34, shape === 'alert' ? 34 : 58)
       gl.uniform1f(dark, Number(night))
       gl.uniform1f(button, Number(shape === 'button'))
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
-      gl.generateMipmap(gl.TEXTURE_2D)
+      upload(source)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
       if (ctx.canvas.width !== w) ctx.canvas.width = w
       if (ctx.canvas.height !== h) ctx.canvas.height = h
@@ -81,7 +81,7 @@ function createRenderer() {
     },
     shrink() {
       buffer.width = buffer.height = 1
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+      upload(null)
     },
     dispose() {
       gl.deleteTexture(texture)
