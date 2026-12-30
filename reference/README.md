@@ -657,6 +657,27 @@ The original export labelled both runs as browser. It did not record the iOS
 standalone flag, power mode or frame-rate settings, so the reason for the
 60 Hz cadence remains undetermined.
 
+### Selected tab material
+
+On an iPhone 17 simulator running iOS 27.3, sample the selected tab at
+mid-height, clear of the symbol. In the native navigation fixture, Forms
+covers black and Controls covers white. In Safari, keep Forms selected,
+hide the children of `main` and fill the viewport with a horizontal
+gradient that switches from black to white at 60%. Sample 8pt inside
+the left and right ends of the pill at y = 724pt with the toolbar open.
+
+| Appearance | Native over black / white | Safari over black / white |
+| --- | --- | --- |
+| Light | 99 / 235 | 196 / 234 |
+| Dark | 10 / 143 | 8 / 61 |
+
+Values are grey levels out of 255. The web keeps a tighter range so
+selected text retains 4.5:1 contrast across the demo tints. The native
+material can become much darker in light appearance and much brighter
+in dark appearance. The HTML shader adjusts just the bevel to preserve
+the live CSS blur through the centre. A supplied canvas covers the face.
+No extra texture reads or pixel readback are needed.
+
 ### Raised tab lens
 
 On an iPhone 17 Simulator running iOS 27.3, start the native navigation fixture
@@ -666,13 +687,21 @@ with the bottom toolbar expanded. Repeat the leftward drag over 280ms.
 Check the middle of the drag and the final position with both appearances.
 
 The native pill measured about 98 × 54pt at rest. During the slow drag the
-raised outline measured about 120 × 72pt. In Safari it was about 116 × 71pt
+raised outline measured about 120 × 72pt. In Safari it was about 120 × 72pt
 on the same four-link layout. Both selected Controls after the leftward drag.
 The native lens distorts and magnifies the icon at the edge. The web lens
 scales the existing HTML icon and label together by up to 18% using the
 distance to the lens centre. It does not bend individual glyphs at the rim.
 The CSS fallback keeps icons and labels stationary. The shader is clipped
 to the bar, so CSS supplies the raised outline and shadow beyond its bounds.
+
+For the speed comparison, drag 170pt in 2s, 600ms and 280ms, starting
+from Forms or Controls. The middle of the slow native pull stayed close to
+120 × 72pt. The 600ms pull reached roughly 126 × 66pt and the 280ms pull
+roughly 133 × 60pt. These are outline estimates from 30fps recordings.
+Input dispatch adds time to the requested durations. The web uses the
+spring's speed so a reversal first relaxes the outline before stretching
+it in the other direction. A stationary hold returns to about 119 × 72px.
 
 The 3px drag threshold, resistance, velocity response and spring constants
 are approximations. Simulator captures establish shape and destination,

@@ -71,11 +71,24 @@ void main() {
     vec3 tint = mix(vec3(0.98), vec3(0.294), dark);
     if (html > 0.5) sampleColor.rgb /= max(sampleColor.a, 0.001);
     vec3 material = mix(sampleColor.rgb, tint, mix(0.45, 0.30, dark));
-    float weight = sampleColor.a * smoothstep(0.0, 5.0, min(min(local.x, local.y),
+    float coverage = sampleColor.a * smoothstep(0.0, 5.0, min(min(local.x, local.y),
                         min(source.z - local.x, source.w - local.y)));
     // Keep the browser's full-fidelity blur across the centre of HTML.
-    weight *= mix(1.0, max(rim * 0.85, lip * (0.45 + lift * 0.4)), html);
+    float weight = coverage * mix(1.0, max(rim * 0.85, lip * (0.45 + lift * 0.4)), html);
     color += vec4(material, 1.0) * weight * (1.0 - color.a);
+
+    // Native selection transmits more of the local light range than the
+    // bar. Use the filtered sample already in hand, leaving the foreground
+    // tint above this layer to bound label contrast even over a white page.
+    if (dp > 0.0) {
+      float luma = dot(sampleColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+      float bias = mix(1.0 - luma, luma, dark);
+      float amount = smoothstep(0.0, 1.0, bias) * mix(0.88, 0.76, dark);
+      float inside = smoothstep(0.0, 6.0, dp) * (1.0 - lift);
+      // Only a supplied canvas describes the entire face accurately.
+      inside *= 1.0 - html * smoothstep(7.0, 16.0, dp);
+      color = mix(color, vec4(vec3(dark), 1.0), coverage * inside * amount);
+    }
   }
   color *= smoothstep(-0.5, 0.5, d);
 }`

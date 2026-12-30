@@ -131,7 +131,7 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
           hidden
           aria-hidden
           data-slot="tab-lens"
-          className="peer pointer-events-none absolute left-0 top-0 h-[54px] rounded-full bg-[rgb(235_235_240/84%)] dark:bg-black/78 contrast-more:bg-[#e5e5ea] dark:contrast-more:bg-black desktop:hidden"
+          className="peer pointer-events-none absolute left-0 top-0 h-[54px] rounded-full bg-[rgb(231_231_231/83%)] dark:bg-black/74 contrast-more:bg-[#e5e5ea] dark:contrast-more:bg-black desktop:hidden"
           style={{ width: `calc((100% - 12px) / ${Math.max(1, tabs.length)} + 12px)` }}
         >
           <LensSurface />
@@ -140,7 +140,7 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
           <li
             aria-hidden
             data-slot="tab-selection"
-            className="peer-[:not([hidden])]:invisible peer-[:not([hidden])]:transition-none pointer-events-none absolute top-0 h-[54px] rounded-full bg-[rgb(235_235_240/84%)] dark:bg-black/78 contrast-more:bg-[#e5e5ea] dark:contrast-more:bg-black transition-[inset-inline-start,scale] duration-300 ease-sheet motion-reduce:transition-none desktop:hidden"
+            className="peer-[:not([hidden])]:invisible peer-[:not([hidden])]:transition-none pointer-events-none absolute top-0 h-[54px] rounded-full bg-[rgb(231_231_231/83%)] dark:bg-black/74 contrast-more:bg-[#e5e5ea] dark:contrast-more:bg-black transition-[inset-inline-start,scale] duration-300 ease-sheet motion-reduce:transition-none desktop:hidden"
             style={{
               width: `calc((100% - 12px) / ${tabs.length} + 12px)`,
               insetInlineStart: `calc((100% - 12px) * ${selected} / ${tabs.length})`,

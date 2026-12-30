@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from 'vitest'
 import { spring } from './glass-lens'
-import { createTabLens, rubberBand } from './tab-lens'
+import { createTabLens, rubberBand, tabDeformation } from './tab-lens'
 
 it('settles at the same position at 60 and 120 Hz and after a missed frame', () => {
   for (const hz of [60, 120]) {
@@ -53,4 +53,13 @@ it('keeps a quick tap raised through travel even when release precedes the first
     now.mockRestore()
     vi.unstubAllGlobals()
   }
+})
+
+it('keeps slow pulls round and limits stretch through reversal and flicks', () => {
+  expect(tabDeformation(0)).toBe(0)
+  expect(tabDeformation(85)).toBeLessThan(0.04)
+  expect(tabDeformation(280)).toBeCloseTo(0.22, 1)
+  expect(tabDeformation(610)).toBeCloseTo(0.58, 1)
+  expect(tabDeformation(-610)).toBe(tabDeformation(610))
+  expect(tabDeformation(2500)).toBeLessThan(1)
 })

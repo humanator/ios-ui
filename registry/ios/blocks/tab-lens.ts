@@ -6,6 +6,13 @@ export function rubberBand(x: number, left: number, right: number) {
   return edge + excess / (3 + Math.abs(excess) / 14)
 }
 
+// Fitted to 170pt pulls over 2s, 600ms and 280ms. Slow tracking keeps
+// the lifted outline nearly round at the ends. Faster pulls flatten it.
+export function tabDeformation(velocity: number) {
+  const speed = Math.abs(velocity) / 520
+  return speed * speed / (1 + speed * speed)
+}
+
 export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   // Sample the untransformed link boxes once. Only their contents move.
@@ -48,17 +55,15 @@ export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
       : spring(height.x, height.v, 0, dt - up)
     lift = Math.max(0, height.x)
     liftVelocity = height.v
-    // One tab in 300ms travels around 270px/s. Respond at that speed,
-    // saturate on flicks and let the shape relax more slowly than it loads.
-    const load = phase === 'drag' ? Math.tanh(Math.abs(velocity) / 430) : 0
+    const load = phase === 'drag' ? tabDeformation(velocity) : 0
     const response = load > stretch ? 36 : 16
     stretch += (load - stretch) * (1 - Math.exp(-dt * response))
     if (!held && now >= tapUntil && lift < 0.002 && Math.abs(x - target) < 0.1 && Math.abs(velocity) < 3) {
       hide()
       return
     }
-    const widthScale = 1 + lift * (0.19 + stretch * 0.26)
-    lens.style.transform = `translateX(${x - origin}px) translateX(-50%) scale(${widthScale}, ${1 + lift * (0.33 - stretch * 0.18)})`
+    const widthScale = 1 + lift * (0.23 + stretch * 0.20)
+    lens.style.transform = `translateX(${x - origin}px) translateX(-50%) scale(${widthScale}, ${1 + lift * (1 / 3 - stretch * 0.26)})`
     lens.style.setProperty('--lift', String(Math.min(1, lift)))
     lens.hidden = false
     const reach = radius * widthScale

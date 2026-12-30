@@ -6,6 +6,9 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Adjusted the selected tab's glass to local brightness and calibrated lens
+  stretch and compression against slow and fast iOS 27.3 drags.
+
 - Reused glass texture storage on same-size updates and added refraction
   over linear and radial gradients, same-origin images, simple inline SVG
   icons and independently rounded corners.

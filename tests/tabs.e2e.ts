@@ -350,9 +350,12 @@ test('a normal one-tab drag visibly deforms the already lifted lens and relaxes 
     await wait(400)
     const lifted = lens.getBoundingClientRect()
     let width = 0, height = Infinity
-    for (let i = 1; i <= 18; i++) {
-      send('pointermove', i * 4.5)
+    const start = performance.now()
+    let progress = 0
+    while (progress < 1) {
       await new Promise(requestAnimationFrame)
+      progress = Math.min(1, (performance.now() - start) / 300)
+      send('pointermove', progress * 81)
       const box = lens.getBoundingClientRect()
       width = Math.max(width, box.width)
       height = Math.min(height, box.height)
@@ -360,10 +363,13 @@ test('a normal one-tab drag visibly deforms the already lifted lens and relaxes 
     await wait(450)
     const held = lens.getBoundingClientRect()
     send('pointercancel', 81)
-    return { gain: width - lifted.width, squeeze: lifted.height - height, drift: held.width - lifted.width }
+    return { gain: width - lifted.width, squeeze: lifted.height - height, drift: held.width - lifted.width, held: held.width }
   })
-  expect(result.gain).toBeGreaterThan(8)
-  expect(result.squeeze).toBeGreaterThan(3)
+  expect(result.held).toBeCloseTo(119, 0)
+  expect(result.gain).toBeGreaterThan(2)
+  expect(result.gain).toBeLessThan(8)
+  expect(result.squeeze).toBeGreaterThan(1)
+  expect(result.squeeze).toBeLessThan(6)
   expect(Math.abs(result.drift)).toBeLessThan(1)
 })
 
@@ -398,4 +404,36 @@ test('the lens magnifies live tab content while link geometry and accessible nam
   await expect(nav.locator('[data-slot=tab-lens]')).toBeVisible()
   await expect(content).toHaveCSS('transform', 'none')
   await send('pointercancel', box.x)
+})
+
+test('the selected bevel responds to local luminance without replacing the HTML centre', async ({ page, isMobile, colorScheme }) => {
+  test.skip(!isMobile)
+  await page.goto('./forms/')
+  const glass = page.locator('[data-slot=tab-glass]')
+  await expect(glass).toHaveAttribute('data-backdrop', 'html')
+  await page.addStyleTag({ content: `
+    main { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important }
+    main > * { display: none !important }
+  ` })
+  const sample = (background: string) => glass.evaluate(async (canvas: HTMLCanvasElement, background) => {
+    const source = document.querySelector('main')!
+    source.style.background = background
+    const bar = canvas.getBoundingClientRect()
+    const pill = document.querySelector('[data-slot=tab-selection]')!.getBoundingClientRect()
+    const ctx = document.createElement('canvas').getContext('2d')!
+    // Read in the draw frame, before WebKit discards the WebGL buffer.
+    source.dispatchEvent(new Event('glasschange'))
+    await new Promise(requestAnimationFrame)
+    const alpha = (offset: number) => {
+      const x = (pill.x - bar.x + offset) * canvas.width / bar.width
+      ctx.clearRect(0, 0, 1, 1)
+      ctx.drawImage(canvas, Math.round(x), canvas.height / 2, 1, 1, 0, 0, 1, 1)
+      return ctx.getImageData(0, 0, 1, 1).data[3]
+    }
+    return [alpha(8), alpha(24)]
+  }, background)
+  const dark = colorScheme === 'dark'
+  await expect.poll(async () => (await sample(dark ? 'white' : 'black'))[0]).toBeGreaterThan(150)
+  expect(await sample(dark ? 'black' : 'white')).toEqual([0, 0])
+  expect((await sample(dark ? 'white' : 'black'))[1]).toBe(0)
 })

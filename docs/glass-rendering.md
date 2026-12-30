@@ -68,6 +68,16 @@ user releases the program, texture and context. Test both cases. The
 [repeated presentation measurements](../reference/README.md#floating-glass-and-presentations)
 count program deletions, which cannot establish GPU memory usage.
 
+## Selected tab
+
+The shader uses the brightness of the existing blurred sample to darken
+the selection over dark content in light mode and lighten it over bright
+content in dark mode. On HTML the adjustment fades out by 16px inside
+the selection. It also fades out as the lens lifts. The CSS tint keeps the
+label readable independently of the shader. See the [native and Safari
+measurements](../reference/README.md#selected-tab-material) for the remaining
+contrast difference.
+
 ## Diagnosing a coloured fringe
 
 A sharp blue or orange band just inside a rounded edge can look like the CSS
