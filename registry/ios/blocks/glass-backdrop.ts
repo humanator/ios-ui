@@ -3,6 +3,12 @@ import { corners, createBackgroundPainter } from '@/components/glass-background'
 // Include neighbouring pixels for the blur kernel at the edge of the lens.
 export const glassMargin = 16
 
+// WebKit reports a translated 154px sheet as 153.99994 to 154.00006px.
+// Ignore floating-point noise before rounding real fractional sizes up.
+export function glassExtent(size: number) {
+  return Math.ceil(size - 0.001) + glassMargin * 2
+}
+
 // Reconstruct only the strip behind the glass. No DOM copies, screenshots,
 // cross-origin pixels or form values. Transparent pixels keep the CSS blur.
 export function createGlassBackdrop(root: HTMLElement, invalidate: () => void) {
@@ -33,7 +39,7 @@ export function createGlassBackdrop(root: HTMLElement, invalidate: () => void) {
   function paint(box: DOMRect, c: CanvasRenderingContext2D) {
     const margin = glassMargin
     const left = box.left - margin, top = box.top - margin
-    const width = Math.ceil(box.width) + margin * 2, height = Math.ceil(box.height) + margin * 2
+    const width = glassExtent(box.width), height = glassExtent(box.height)
     if (canvas.width !== width) canvas.width = width
     if (canvas.height !== height) canvas.height = height
     c.clearRect(0, 0, width, height)
