@@ -429,8 +429,9 @@ the node budget, the bar keeps the CSS material and shader highlights for that f
 
 For long vertical HTML lists the renderer checks row order once per layout, then
 searches for rows within the glass and a 16px margin. More than 600 nodes in the
-strip still triggers fallback. The selected tab limits the tint's lightness over a
-translucent pill so the label stays readable as the background changes.
+strip still triggers fallback. The selected tab uses the app tint for its label
+and icon. The glass underneath adapts to local brightness using the
+[native selection measurements](reference/README.md#selected-tab-material).
 
 The renderer starts with a 60 Hz target and recognises faster scheduling after eight
 consecutive intervals under 11 ms. Intervals above 1.5 times the target add one miss,

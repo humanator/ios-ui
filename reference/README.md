@@ -668,15 +668,17 @@ the left and right ends of the pill at y = 724pt with the toolbar open.
 
 | Appearance | Native over black / white | Safari over black / white |
 | --- | --- | --- |
-| Light | 99 / 235 | 196 / 234 |
-| Dark | 10 / 143 | 8 / 61 |
+| Light | 99 / 235 | 99 / 234 |
+| Dark | 10 / 143 | 10 / 143 |
 
-Values are grey levels out of 255. The web keeps a tighter range so
-selected text retains 4.5:1 contrast across the demo tints. The native
-material can become much darker in light appearance and much brighter
-in dark appearance. The HTML shader adjusts just the bevel to preserve
-the live CSS blur through the centre. A supplied canvas covers the face.
-No extra texture reads or pixel readback are needed.
+Values are grey levels out of 255. The shader interpolates between the
+native endpoints using the filtered backdrop brightness. For HTML it shades
+the live blur with translucent black, leaving the reconstructed colour at
+the rim. The selected icon and label use the app tint directly. Native iOS
+also varies the ink over the backdrop. The web keeps the tint fixed, so
+the ink can differ over moving content. Without a readable texture the
+selection retains the CSS tint alone. The measurements above cover the
+resting selection with WebGL and default accessibility settings.
 
 ### Raised tab lens
 

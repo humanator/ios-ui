@@ -70,13 +70,13 @@ count program deletions, which cannot establish GPU memory usage.
 
 ## Selected tab
 
-The shader uses the brightness of the existing blurred sample to darken
-the selection over dark content in light mode and lighten it over bright
-content in dark mode. On HTML the adjustment fades out by 16px inside
-the selection. It also fades out as the lens lifts. The CSS tint keeps the
-label readable independently of the shader. See the [native and Safari
-measurements](../reference/README.md#selected-tab-material) for the remaining
-contrast difference.
+The CSS pill darkens the bar by 7% in light appearance and 22% in dark
+appearance. The shader uses the existing filtered sample to calculate how
+much more to shade the live blur across the pill. The correction fades
+as the lens lifts. It needs no pixel readback. A transparent or missing
+source leaves the CSS material in place. See the [native and Safari
+measurements](../reference/README.md#selected-tab-material) for the
+black and white reference values and limits of the approximation.
 
 ## Diagnosing a coloured fringe
 

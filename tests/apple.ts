@@ -212,11 +212,7 @@ export const CHECKS: readonly AppleCheck[] = [
   ),
   ...measure(
     { name: 'Selected tab', source: 'Tab Bars, iPhone', ...controls, target: '[data-slot=tab-bar] [aria-current=page]' },
-    { label: ['color', tint, {
-      ours: { light: 'oklch(from #0088ff min(l, 0.38) min(c, 0.14) h / 1)', dark: 'oklch(from #0091ff max(l, 0.81) min(c, 0.14) h / 1)' },
-      webForcesIt: false,
-      note: 'Bound selected tint lightness for small text over moving backgrounds.',
-    }] }
+    { label: ['color', tint] }
   ),
   ...measure(
     { name: 'Selection pill', source: 'iOS 27.2, TabView', ...controls, target: '[data-slot=tab-selection]' },

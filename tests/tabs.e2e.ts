@@ -235,7 +235,7 @@ test('a released pill stays at its destination while the route loads', async ({ 
   await expect(page.locator('[aria-current=page]')).toHaveText('Lists')
 })
 
-test('ordinary HTML changes the refracted rim while the centre stays transparent', async ({ page, isMobile }) => {
+test('ordinary HTML refracts at the rim and keeps the unselected centre transparent', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'touch glass')
   await page.goto('./lists/')
   const glass = page.locator('[data-slot=tab-glass]')
@@ -248,7 +248,8 @@ test('ordinary HTML changes the refracted rim while the centre stays transparent
   const row = list.locator('li').nth(1)
   await row.evaluate(el => { el.style.backgroundColor = 'red' })
   const sample = (offset: number) => page.screenshot({ clip: {
-    x: box.x + 107, y: box.y + offset, width: 12, height: 4,
+    // Stay clear of the Lists selection, which adapts to the row brightness.
+    x: box.x + 70, y: box.y + offset, width: 12, height: 4,
   } })
   const centre = await sample(25)
   const red = await sample(1)
@@ -406,34 +407,32 @@ test('the lens magnifies live tab content while link geometry and accessible nam
   await send('pointercancel', box.x)
 })
 
-test('the selected bevel responds to local luminance without replacing the HTML centre', async ({ page, isMobile, colorScheme }) => {
+test('selected glass follows the native black and white samples', async ({ page, isMobile, colorScheme }) => {
   test.skip(!isMobile)
   await page.goto('./forms/')
-  const glass = page.locator('[data-slot=tab-glass]')
-  await expect(glass).toHaveAttribute('data-backdrop', 'html')
+  await expect(page.locator('[data-slot=tab-glass]')).toHaveAttribute('data-backdrop', 'html')
   await page.addStyleTag({ content: `
     main { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important }
     main > * { display: none !important }
   ` })
-  const sample = (background: string) => glass.evaluate(async (canvas: HTMLCanvasElement, background) => {
-    const source = document.querySelector('main')!
-    source.style.background = background
-    const bar = canvas.getBoundingClientRect()
-    const pill = document.querySelector('[data-slot=tab-selection]')!.getBoundingClientRect()
-    const ctx = document.createElement('canvas').getContext('2d')!
-    // Read in the draw frame, before WebKit discards the WebGL buffer.
-    source.dispatchEvent(new Event('glasschange'))
-    await new Promise(requestAnimationFrame)
-    const alpha = (offset: number) => {
-      const x = (pill.x - bar.x + offset) * canvas.width / bar.width
-      ctx.clearRect(0, 0, 1, 1)
-      ctx.drawImage(canvas, Math.round(x), canvas.height / 2, 1, 1, 0, 0, 1, 1)
-      return ctx.getImageData(0, 0, 1, 1).data[3]
-    }
-    return [alpha(8), alpha(24)]
-  }, background)
-  const dark = colorScheme === 'dark'
-  await expect.poll(async () => (await sample(dark ? 'white' : 'black'))[0]).toBeGreaterThan(150)
-  expect(await sample(dark ? 'black' : 'white')).toEqual([0, 0])
-  expect((await sample(dark ? 'white' : 'black'))[1]).toBe(0)
+  const pill = (await page.locator('[data-slot=tab-selection]').boundingBox())!
+  const sample = async () => {
+    const png = await page.screenshot({ scale: 'css', clip: {
+      x: Math.round(pill.x + 8), y: Math.round(pill.y + 26), width: 12, height: 2,
+    } })
+    return page.evaluate(async data => {
+      const image = new Image()
+      image.src = 'data:image/png;base64,' + data
+      await image.decode()
+      const ctx = document.createElement('canvas').getContext('2d')!
+      ctx.drawImage(image, 0, 0)
+      const pixels = ctx.getImageData(0, 0, 12, 1).data
+      return [pixels[0], pixels[44]]
+    }, png.toString('base64'))
+  }
+  const levels = colorScheme === 'dark' ? [10, 143] : [99, 235]
+  for (const [i, colour] of ['black', 'white'].entries()) {
+    await page.locator('main').evaluate((main, colour) => { main.style.background = colour }, colour)
+    await expect.poll(async () => Math.max(...(await sample()).map(v => Math.abs(v - levels[i])))).toBeLessThanOrEqual(4)
+  }
 })

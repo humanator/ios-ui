@@ -77,17 +77,18 @@ void main() {
     float weight = coverage * mix(1.0, max(rim * 0.85, lip * (0.45 + lift * 0.4)), html);
     color += vec4(material, 1.0) * weight * (1.0 - color.a);
 
-    // Native selection transmits more of the local light range than the
-    // bar. Use the filtered sample already in hand, leaving the foreground
-    // tint above this layer to bound label contrast even over a white page.
+    // The CSS selection alone matches the bright end of the native range.
+    // Attenuate the live blur on darker backdrops without copying HTML
+    // detail into the face. Grey levels measured on iOS 27.3, black to white.
     if (dp > 0.0) {
-      float luma = dot(sampleColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-      float bias = mix(1.0 - luma, luma, dark);
-      float amount = smoothstep(0.0, 1.0, bias) * mix(0.88, 0.76, dark);
-      float inside = smoothstep(0.0, 6.0, dp) * (1.0 - lift);
-      // Only a supplied canvas describes the entire face accurately.
-      inside *= 1.0 - html * smoothstep(7.0, 16.0, dp);
-      color = mix(color, vec4(vec3(dark), 1.0), coverage * inside * amount);
+      float luma = clamp(dot(sampleColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0, 1.0);
+      float bar = mix(mix(130.0, 252.0, luma), mix(30.0, 183.0, luma), dark);
+      float canvasBar = 255.0 * mix(mix(luma, 0.98, 0.45), mix(luma, 0.294, 0.30), dark);
+      float base = mix(canvasBar, bar, html) * mix(0.93, 0.78, dark);
+      float target = mix(mix(99.0, 235.0, luma), mix(10.0, 143.0, luma), dark);
+      float shadeAmount = clamp(1.0 - target / base, 0.0, 1.0);
+      float inside = smoothstep(0.0, 2.0, dp) * (1.0 - lift);
+      color = mix(color, vec4(0.0, 0.0, 0.0, 1.0), coverage * inside * shadeAmount);
     }
   }
   color *= smoothstep(-0.5, 0.5, d);

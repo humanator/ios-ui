@@ -5,20 +5,11 @@ const rgb = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i
 const tab = (page: Page) => page.locator('[data-slot=tab-bar] [aria-current=page]')
 
 async function expectTint(page: Page, color: string) {
-  const expected = await page.evaluate(color => {
-    const probe = document.body.appendChild(document.createElement('div'))
-    const touch = !matchMedia('(hover: hover) and (pointer: fine)').matches
-    const limit = matchMedia('(prefers-color-scheme: dark)').matches ? 'max(l, 0.81)' : 'min(l, 0.38)'
-    probe.style.color = touch ? `oklch(from ${color} ${limit} min(c, 0.14) h / 1)` : color
-    const value = getComputedStyle(probe).color
-    probe.remove()
-    return value
-  }, color)
   if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
     const blue = ['rgb(0, 136, 255)', 'rgb(0, 145, 255)'].includes(color)
-    await expect(tab(page)).toHaveCSS('background-color', blue ? 'rgb(0, 123, 255)' : expected)
+    await expect(tab(page)).toHaveCSS('background-color', blue ? 'rgb(0, 123, 255)' : color)
     await expect(tab(page)).toHaveCSS('color', 'rgb(255, 255, 255)')
-  } else await expect(tab(page)).toHaveCSS('color', expected)
+  } else await expect(tab(page)).toHaveCSS('color', color)
 }
 
 test('blue is the default', async ({ page, colorScheme }) => {
@@ -114,7 +105,7 @@ test('Increase Contrast uses the native warning and secondary label colours', as
 })
 
 for (const mode of ['glass', 'contrast', 'transparency', 'no WebGL']) {
-  test(`selected tab contrast across all tints with ${mode}`, async ({ page, isMobile }) => {
+  test(`selected tab preserves system tints with ${mode}`, async ({ page, isMobile }) => {
     test.skip(!isMobile)
     if (mode === 'contrast') await page.emulateMedia({ contrast: 'more' })
     if (mode === 'transparency') await page.addInitScript(() => {
@@ -131,33 +122,17 @@ for (const mode of ['glass', 'contrast', 'transparency', 'no WebGL']) {
     const glass = page.locator('[data-slot=tab-glass]')
     if (mode === 'glass') await expect(glass).toHaveAttribute('data-backdrop', 'html')
     else await expect(glass).toBeHidden()
-    const ratios = await page.evaluate(tints => {
-      const ctx = document.createElement('canvas').getContext('2d')!
+    const colours = await page.evaluate(tints => {
       const ink = document.querySelector('[data-slot=tab-bar] [aria-current=page]')!
-      const pill = document.querySelector('[data-slot=tab-selection]')!
-      function luminance(color: string, base = '#fff') {
-        ctx.fillStyle = base
-        ctx.fillRect(0, 0, 1, 1)
-        ctx.fillStyle = color
-        ctx.fillRect(0, 0, 1, 1)
-        const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, v => {
-          const c = v / 255
-          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-        })
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b
-      }
-      return tints.flatMap(tint => {
+      return tints.map(tint => {
         document.documentElement.dataset.tint = tint.name
-        // Black and white bound every pixel of a patterned backdrop.
-        return ['#000', '#fff', '#ad4e1c', tint.light, tint.dark].flatMap(base => {
-          const bg = luminance(getComputedStyle(pill).backgroundColor, base)
-          return [ink, ink.querySelector('svg')!].map(node => {
-            const fg = luminance(getComputedStyle(node).color)
-            return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05)
-          })
-        })
+        return [ink, ink.querySelector('svg')!].map(node => getComputedStyle(node).color)
       })
     }, TINTS)
-    expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5)
+    const dark = await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches)
+    expect(colours).toEqual(TINTS.map(tint => {
+      const system = dark ? tint.dark : tint.light
+      return [rgb(system), rgb(system)]
+    }))
   })
 }
