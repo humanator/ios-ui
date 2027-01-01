@@ -35,7 +35,7 @@ run() {
 [ "$(npm --version | cut -d. -f1)" -ge 12 ] || fail "npm 12 or later is needed (npx -y npm@12 run test:install)"
 
 run "creating a blank app" npx --yes create-next-app@16.4.6 "$APP" --yes --typescript --tailwind --app --no-src-dir \
-  --no-eslint --import-alias '@/*' --use-npm --skip-install --disable-git
+  --eslint --import-alias '@/*' --use-npm --skip-install --disable-git
 cd "$APP"
 run "installing the blank app" npm install -E shadcn@4.24.1 tw-animate-css@1.5.0 clsx@2.1.1 tailwind-merge@3.7.0
 mkdir -p lib
@@ -92,6 +92,7 @@ grep -qF '@import "./ios.css";' app/globals.css || fail "globals.css doesn't imp
 ! grep -nF '.dark' app/*.css || fail "dark mode uses a .dark class"
 grep -qF 'prefers-color-scheme: dark' app/ios.css || fail "dark mode doesn't follow the device"
 
+run "linting installed lens and dialog" npx eslint components/glass-lens.tsx components/ui/dialog.tsx
 run "generating route types" npx next typegen
 run "type-checking" npx tsc --noEmit
 run "building" npx next build

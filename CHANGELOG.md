@@ -6,6 +6,10 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Fixed a compact title flash when returning to cached pages with AppHeader.
+- Fixed Next.js React lint errors in glass-lens and dialog. Disabling a drag
+  clears its preview and ignores the pending release.
+
 - Added ToolbarPair for two glass groups that merge and separate as their gap changes.
 
 - Refracted wrapped text using browser line breaks and accounted for sibling

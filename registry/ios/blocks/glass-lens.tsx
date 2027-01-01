@@ -100,7 +100,17 @@ export function useLensDrag(disabled: boolean, commit: (fraction: number) => voi
     setPosition(null)
     setDragging(false)
   }
-  useEffect(() => { if (disabled) cancel() }, [disabled])
+  // Reset the preview before a disabled render can commit.
+  if (disabled && (position !== null || dragging)) {
+    setPosition(null)
+    setDragging(false)
+  }
+  useLayoutEffect(() => {
+    if (disabled && active.current) {
+      suppress.current = true
+      active.current = null
+    }
+  }, [disabled])
   useEffect(() => {
     function blur() {
       if (active.current) suppress.current = true

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 /**
@@ -13,7 +13,7 @@ export function AppHeader({ title, subtitle, action }: { title: string; subtitle
   const largeTitle = useRef<HTMLHeadingElement>(null)
   const compactSubtitle = typeof subtitle === 'string' ? subtitle : null
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const toolbar = bar.current!
     const heading = largeTitle.current!
     const expanded = heading.parentElement!
@@ -21,15 +21,18 @@ export function AppHeader({ title, subtitle, action }: { title: string; subtitle
       // Drive both layers from the same scroll position. Reversals and
       // restored scroll positions must not wait for an opacity transition.
       const bounds = heading.getBoundingClientRect()
+      // Hidden cached pages have no layout. Keep the last valid title and edge.
+      const expandedHeight = expanded.offsetHeight
+      if (!bounds.height || !expandedHeight) return
       const overlap = toolbar.getBoundingClientRect().bottom - bounds.top
       // With a subtitle, iOS switches at 72pt (41pt title, 13pt subtitle
       // and 18pt clearance), in both scroll directions.
       const progress = compactSubtitle
-        ? Number(overlap >= expanded.offsetHeight + 18)
+        ? Number(overlap >= expandedHeight + 18)
         : Math.min(1, Math.max(0, overlap / bounds.height))
       // Fade the scroll edge as the heading passes underneath. The
       // compact title still switches at the same offset in either direction.
-      toolbar.style.setProperty('--edge', String(Math.min(1, Math.max(0, overlap / expanded.offsetHeight))))
+      toolbar.style.setProperty('--edge', String(Math.min(1, Math.max(0, overlap / expandedHeight))))
       toolbar.style.setProperty('--collapse', String(progress))
       expanded.style.setProperty('--collapse', String(progress))
     }

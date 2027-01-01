@@ -42,72 +42,79 @@ function DialogOverlay({
   )
 }
 
-function DialogContent({
+type DialogContentProps = DialogPrimitive.Popup.Props & {
+  showCloseButton?: boolean
+  /** The host application icon for macOS alerts. */
+  desktopIcon?: React.ReactNode
+  glassSource?: string | false
+}
+
+// Resolve the host icon when the portal mounts, including on subsequent opens.
+function DialogContent(props: DialogContentProps) {
+  return (
+    <DialogPortal>
+      <DialogOverlay />
+      <DialogPopup {...props} />
+    </DialogPortal>
+  )
+}
+
+function DialogPopup({
   className,
   children,
   showCloseButton = true,
   desktopIcon,
   glassSource,
   ...props
-}: DialogPrimitive.Popup.Props & {
-  showCloseButton?: boolean
-  /** The host application icon for macOS alerts. */
-  desktopIcon?: React.ReactNode
-  glassSource?: string | false
-}) {
+}: DialogContentProps) {
   const inactive = useInactiveWindow()
   const popup = React.useRef<HTMLDivElement>(null)
-  const [appIcon, setAppIcon] = React.useState<string>()
-  React.useEffect(() => {
-    if (desktopIcon !== undefined) return
-    setAppIcon(document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]')?.href)
-  }, [desktopIcon])
-  const icon = desktopIcon === undefined && appIcon
+  const appIcon = desktopIcon === undefined && typeof document !== 'undefined'
+    ? document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]')?.href
+    : undefined
+  const icon = appIcon
     ? <img src={appIcon} width={64} height={64} className="-translate-y-0.5" alt="" />
     : desktopIcon
   return (
-    <DialogPortal>
-      <DialogOverlay />
-      <DialogPrimitive.Popup
-        ref={popup}
-        initialFocus={() => {
-          if (desktopIcon === null || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return true
-          // Let Return invoke the default alert action rather than the first (often Cancel).
-          const panel = popup.current
-          if (panel?.querySelector('input, textarea, select, [contenteditable=true]')) return true
-          return panel?.querySelector<HTMLButtonElement>('[data-slot=dialog-footer] button[data-variant=default]:enabled') ?? true
-        }}
-        data-slot="dialog-content"
-        data-inactive={inactive || undefined}
-        className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-[320px] max-w-[calc(100%_-_2rem)] max-h-[calc(100dvh_-_2rem)] overflow-y-auto desktop:w-[260px] desktop:text-center -translate-x-1/2 -translate-y-1/2 gap-[20px] rounded-[34px] desktop:bg-(--mac-panel) touch:alert-glass p-[16px] text-sm desktop:gap-2 desktop:rounded-[18px] desktop:content-center desktop:p-4 desktop:text-[0.8125rem]/4 text-popover-foreground desktop:ring-1 desktop:ring-foreground/10 outline-none desktop:shadow-2xl transition-[scale,translate,opacity] duration-250 ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 touch:data-starting-style:scale-[1.16] desktop:[transition-duration:230ms,230ms,120ms] desktop:data-ending-style:duration-230 desktop:ease-in-out desktop:data-starting-style:-translate-y-[calc(50%+30px)] desktop:data-ending-style:-translate-y-[calc(50%+30px)] motion-reduce:transition-none",
-          icon && "desktop:[&>[data-slot=dialog-description]]:mt-0.5",
-          inactive && "desktop:[&_[data-slot=dialog-footer]_[data-variant=default]]:bg-(--mac-button) desktop:[&_[data-slot=dialog-footer]_[data-variant=default]]:text-(--mac-label)",
-          showCloseButton && "touch:[&_[data-slot=dialog-title]]:pr-8",
-          className
-        )}
-        {...props}
-      >
-        <GlassSurface shape="alert" source={glassSource} />
-        {icon && <div aria-hidden className="touch:hidden mx-auto grid h-[76px] place-items-center">{icon}</div>}
-        {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            render={
-              <Button
-                variant="ghost"
-                className="absolute top-2 right-2"
-                size="icon-sm"
-              />
-            }
-          >
-            <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-            <span className="sr-only">Close</span>
-          </DialogPrimitive.Close>
-        )}
-      </DialogPrimitive.Popup>
-    </DialogPortal>
+    <DialogPrimitive.Popup
+      ref={popup}
+      initialFocus={() => {
+        if (desktopIcon === null || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return true
+        // Let Return invoke the default alert action rather than the first (often Cancel).
+        const panel = popup.current
+        if (panel?.querySelector('input, textarea, select, [contenteditable=true]')) return true
+        return panel?.querySelector<HTMLButtonElement>('[data-slot=dialog-footer] button[data-variant=default]:enabled') ?? true
+      }}
+      data-slot="dialog-content"
+      data-inactive={inactive || undefined}
+      className={cn(
+        "fixed top-1/2 left-1/2 z-50 grid w-[320px] max-w-[calc(100%_-_2rem)] max-h-[calc(100dvh_-_2rem)] overflow-y-auto desktop:w-[260px] desktop:text-center -translate-x-1/2 -translate-y-1/2 gap-[20px] rounded-[34px] desktop:bg-(--mac-panel) touch:alert-glass p-[16px] text-sm desktop:gap-2 desktop:rounded-[18px] desktop:content-center desktop:p-4 desktop:text-[0.8125rem]/4 text-popover-foreground desktop:ring-1 desktop:ring-foreground/10 outline-none desktop:shadow-2xl transition-[scale,translate,opacity] duration-250 ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 touch:data-starting-style:scale-[1.16] desktop:[transition-duration:230ms,230ms,120ms] desktop:data-ending-style:duration-230 desktop:ease-in-out desktop:data-starting-style:-translate-y-[calc(50%+30px)] desktop:data-ending-style:-translate-y-[calc(50%+30px)] motion-reduce:transition-none",
+        icon && "desktop:[&>[data-slot=dialog-description]]:mt-0.5",
+        inactive && "desktop:[&_[data-slot=dialog-footer]_[data-variant=default]]:bg-(--mac-button) desktop:[&_[data-slot=dialog-footer]_[data-variant=default]]:text-(--mac-label)",
+        showCloseButton && "touch:[&_[data-slot=dialog-title]]:pr-8",
+        className
+      )}
+      {...props}
+    >
+      <GlassSurface shape="alert" source={glassSource} />
+      {icon && <div aria-hidden className="touch:hidden mx-auto grid h-[76px] place-items-center">{icon}</div>}
+      {children}
+      {showCloseButton && (
+        <DialogPrimitive.Close
+          data-slot="dialog-close"
+          render={
+            <Button
+              variant="ghost"
+              className="absolute top-2 right-2"
+              size="icon-sm"
+            />
+          }
+        >
+          <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+          <span className="sr-only">Close</span>
+        </DialogPrimitive.Close>
+      )}
+    </DialogPrimitive.Popup>
   )
 }
 
