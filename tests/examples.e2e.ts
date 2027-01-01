@@ -17,11 +17,14 @@ test('album deletion requires confirmation and cancellation keeps the current pa
   await expect(slider).toHaveAttribute('aria-valuetext', '1 / 3')
 })
 
-test('Files shares sort state across nested and radio menus', async ({ page }) => {
+test('Files shares sort state across nested and radio menus', async ({ page, isMobile }) => {
   await page.getByRole('radio', { name: 'Files' }).click()
   await page.getByRole('button', { name: 'Actions', exact: true }).click()
-  await page.getByRole('menuitem', { name: 'Sort by' }).click()
-  await page.getByRole('menuitem', { name: 'Size' }).click()
+  for (const name of ['Sort by', 'Size']) {
+    const item = page.getByRole('menuitem', { name })
+    if (isMobile) await item.tap()
+    else await item.click()
+  }
   await page.getByRole('button', { name: 'Sort by, Size' }).click()
   await expect(page.getByRole('menuitemradio', { name: 'Size' })).toHaveAttribute('aria-checked', 'true')
   await page.getByRole('menuitemradio', { name: 'Name' }).click()
@@ -54,7 +57,13 @@ test('editor opens at medium height on touch and saves the draft', async ({ page
   if (isMobile) {
     await expect.poll(async () => Math.round((await dialog.boundingBox())!.y / page.viewportSize()!.height * 10)).toBe(5)
   }
+  const content = dialog.locator('[data-sheet-scroll]')
+  if (isMobile) await expect(content).toHaveCSS('overflow-y', 'clip')
   await dialog.getByRole('textbox').fill('Work')
+  if (isMobile) {
+    await expect(content).toHaveCSS('overflow-y', 'auto')
+    await expect.poll(async () => (await dialog.boundingBox())!.y).toBeLessThan(100)
+  }
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('heading', { name: /Work/ })).toBeVisible()
 })
@@ -115,4 +124,62 @@ test('menu triggers recover after dismissal and skip blur with reduced motion', 
       await expect(trigger).toHaveCSS('filter', 'none')
     }
   }
+})
+
+test('nested touch tracking cancels, ignores releases outside and selects the final row', async ({ page, isMobile }) => {
+  test.skip(!isMobile)
+  await page.goto('./compare/live/?component=actions')
+  await page.getByRole('button', { name: 'Actions' }).tap()
+  await page.getByRole('menuitem', { name: 'Sort by' }).tap()
+  const size = page.getByRole('menuitem', { name: 'Size' })
+  await expect(size).toBeVisible()
+  const first = page.getByRole('menuitem', { name: 'Name' })
+  await first.evaluate(async el => {
+    await Promise.all(el.closest('[role=menu]')!.getAnimations().map(a => a.finished))
+  })
+  for (const end of ['cancel', 'outside', 'select']) {
+    const box = (await size.boundingBox())!
+    await first.evaluate((el, { box, end }) => {
+      const from = el.getBoundingClientRect()
+      const send = (type: string, x: number, y: number) => {
+        // WebKit exposes Touch but disallows its constructor.
+        const touch = { identifier: 1, target: el, clientX: x, clientY: y }
+        const event = new Event(type, { bubbles: true, cancelable: true })
+        el.dispatchEvent(Object.assign(event, { changedTouches: [touch], touches: type === 'touchend' ? [] : [touch] }))
+      }
+      send('touchstart', from.x + 20, from.y + 20)
+      send('touchmove', box.x + 20, box.y + 20)
+      send(end === 'cancel' ? 'touchcancel' : 'touchend', end === 'outside' ? 1 : box.x + 20, box.y + 20)
+    }, { box, end })
+    if (end !== 'select') {
+      await expect(size).toBeVisible()
+      await expect(page.locator('[data-tracked]')).toHaveCount(0)
+    }
+  }
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Sort by, Size' })).toBeVisible()
+})
+
+test('reopening during trigger recovery keeps the second menu active', async ({ page, isMobile }) => {
+  test.skip(!isMobile)
+  await page.goto('./compare/live/?component=actions')
+  const trigger = page.locator('[data-slot=menu]')
+  await trigger.tap()
+  await expect(trigger).toHaveCSS('opacity', '0')
+  await page.keyboard.press('Escape')
+  // Reopen as soon as the portal unmounts. Locator polling can miss the recovery.
+  const interrupted = await trigger.evaluate(async el => {
+    const deadline = performance.now() + 1500
+    while (document.querySelector('[role=menu]') && performance.now() < deadline) {
+      await new Promise(requestAnimationFrame)
+    }
+    const running = el.getAnimations().some(a => a.playState === 'running')
+    ;(el as HTMLElement).click()
+    return running
+  })
+  expect(interrupted).toBe(true)
+  await expect(trigger).toHaveCSS('opacity', '0')
+  await expect(page.getByRole('menu')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(trigger).toHaveCSS('filter', 'none')
 })

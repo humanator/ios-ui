@@ -109,3 +109,34 @@ The [frame samples](motion.json) preserve the activity traces for the
 original runs, final menu reruns and light-mode gestures. Each is a single
 simulator take. The data does not cover physical touch, interruption during
 a spring, nested menu tracking or scrolling at a detent boundary.
+
+## Follow-up gesture checks
+
+On 2 January 2027, used the iPhone 17 simulator in light mode and the same
+Files screens. These checks supplement the recordings above. Coordinates
+are in points from the top left. They describe simulator inputs only.
+
+- **Nested menu.** Open Actions → Sort by. Pan from Name to Size over
+  620 ms, from (85, 290) to (85, 373) in SwiftUI and from (74, 282) to
+  (74, 367) in Safari. Native selected Size and closed the menu. Safari
+  originally left Name selected and both menus open. After the fix Safari
+  selected Size and dismissed both menus. The submenu still uses a separate
+  panel in Safari. SwiftUI expands the existing panel.
+- **Scroll handoff.** Open Edit. Swipe the content from (199, 698) to
+  (199, 505). SwiftUI expanded with Row 0 at the top. Safari originally
+  stayed at medium height and scrolled to Row 15. After the fix it expanded
+  with Row 0 visible. In Safari, pan upward 265 pt from (199, 635) over
+  600 ms to scroll. Pan downward 435 pt from (199, 230) over 650 ms to
+  return to Row 0. The sheet stays large. A new downward pan of 315 pt
+  from (199, 230) over 850 ms returns it to medium. In SwiftUI, downward
+  swipes from a scrolled position also returned to the top before collapse.
+- **Reversing a drag.** At medium height, keep one contact at x=200.
+  Move through y=455, 205, 450, 450 at 0, 400, 780 and 850 ms, then release.
+  Both sheets returned to medium with Row 0 visible.
+
+[WebKit tests](../../../tests/examples.e2e.ts) cover cancellation, release
+outside a submenu, reopening during trigger recovery, and expanding the
+sheet for input focus. The list and tab suites separately exercise a new
+drag during spring settling and rapid changes of selection. These are
+automated browser checks, independent of the simulator gestures above.
+Physical iPhone validation remains outstanding.

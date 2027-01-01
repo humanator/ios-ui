@@ -19,10 +19,59 @@ export const menuTriggerMotion = 'touch:motion-safe:transition-[filter,opacity] 
 
 export const menuRow = 'relative flex min-h-[2.625rem] items-center gap-3.5 rounded-[21px] px-5 py-2 text-[1.0625rem]/[1.375rem] outline-none data-highlighted:bg-menu-highlight data-tracked:bg-menu-highlight data-disabled:text-placeholder desktop:min-h-6 desktop:gap-2 desktop:rounded-[7px] desktop:px-[11px] desktop:py-1 desktop:text-[0.8125rem]/4 desktop:data-highlighted:bg-primary desktop:data-highlighted:text-primary-foreground'
 
+// Use non-passive listeners so Safari cannot scroll the page or click the
+// original item after the finger has moved to a different command.
+function trackMenuTouches(node: HTMLElement | null) {
+  if (!node) return
+  const panel = node
+  let start: Touch | undefined
+  let tracked: HTMLElement | null = null
+  let moved = false
+  function reset() {
+    start = undefined
+    moved = false
+    tracked?.removeAttribute('data-tracked')
+    tracked = null
+  }
+  function down(event: TouchEvent) {
+    reset()
+    if (event.touches.length === 1 && panel.scrollHeight <= panel.clientHeight) start = event.touches[0]
+  }
+  function move(event: TouchEvent) {
+    const touch = event.changedTouches[0]
+    if (!start || touch.identifier !== start.identifier) return
+    moved ||= Math.hypot(touch.clientX - start.clientX, touch.clientY - start.clientY) > 10
+    if (!moved) return
+    if (event.cancelable) event.preventDefault()
+    tracked?.removeAttribute('data-tracked')
+    const item = document.elementFromPoint(touch.clientX, touch.clientY)?.closest<HTMLElement>('[role^="menuitem"]')
+    tracked = item && panel.contains(item) && !item.hasAttribute('data-disabled') ? item : null
+    tracked?.setAttribute('data-tracked', '')
+  }
+  function up(event: TouchEvent) {
+    if (moved) move(event)
+    const selected = tracked
+    reset()
+    selected?.click()
+  }
+  node.addEventListener('touchstart', down)
+  node.addEventListener('touchmove', move, { passive: false })
+  node.addEventListener('touchend', up, { passive: false })
+  node.addEventListener('touchcancel', reset)
+  return () => {
+    reset()
+    node.removeEventListener('touchstart', down)
+    node.removeEventListener('touchmove', move)
+    node.removeEventListener('touchend', up)
+    node.removeEventListener('touchcancel', reset)
+  }
+}
+
 export function MenuPanel({ children }: { children: ReactNode }) {
   return <M.Portal>
     <M.Positioner sideOffset={5} collisionPadding={8} className="z-[70]">
-      <M.Popup className="relative isolate max-h-(--available-height) w-[250px] max-w-[calc(100vw-16px)] origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-[34px] p-2.5 text-popover-foreground outline-none select-none touch:menu-glass desktop:w-max desktop:min-w-40 desktop:rounded-[10px] desktop:bg-(--mac-panel) desktop:p-[5px] desktop:shadow-md transition-[scale,opacity] duration-350 ease-menu data-starting-style:opacity-0 data-ending-style:opacity-0 touch:data-starting-style:scale-20 touch:data-ending-style:scale-20 motion-reduce:transition-none desktop:duration-170">
+      <M.Popup ref={trackMenuTouches}
+        className="relative isolate max-h-(--available-height) w-[250px] max-w-[calc(100vw-16px)] origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-[34px] p-2.5 text-popover-foreground outline-none select-none touch:menu-glass desktop:w-max desktop:min-w-40 desktop:rounded-[10px] desktop:bg-(--mac-panel) desktop:p-[5px] desktop:shadow-md transition-[scale,opacity] duration-350 ease-menu data-starting-style:opacity-0 data-ending-style:opacity-0 touch:data-starting-style:scale-20 touch:data-ending-style:scale-20 motion-reduce:transition-none desktop:duration-170">
         <GlassSurface shape="alert" />
         {children}
       </M.Popup>

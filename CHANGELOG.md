@@ -6,6 +6,9 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Fixed dragging between nested menu commands on touch screens. Sheets with
+  two heights now expand before their content scrolls.
+
 - Matched touch menu and pop-up button trigger recovery more closely to iOS 27.3. Reduced Motion skips the blur.
 
 - Fixed a compact title flash when returning to cached pages with AppHeader.
