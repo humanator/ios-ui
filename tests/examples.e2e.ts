@@ -98,3 +98,21 @@ test('confirmation anchors beside the source and dismisses outside', async ({ pa
   await expect(dialog).toBeHidden()
   await expect(trigger).toBeVisible()
 })
+
+test('menu triggers recover after dismissal and skip blur with reduced motion', async ({ page, isMobile }) => {
+  await page.goto('./compare/live/?component=actions')
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    await page.emulateMedia({ reducedMotion })
+    for (const slot of ['menu', 'popup-button']) {
+      const trigger = page.locator(`[data-slot="${slot}"]`)
+      await trigger.click()
+      await expect(page.getByRole('menu')).toBeVisible()
+      const animated = isMobile && reducedMotion === 'no-preference'
+      await expect(trigger).toHaveCSS('filter', animated ? 'blur(4px)' : 'none')
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('menu')).toBeHidden()
+      await expect(trigger).toHaveCSS('opacity', '1')
+      await expect(trigger).toHaveCSS('filter', 'none')
+    }
+  }
+})

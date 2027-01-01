@@ -6,6 +6,8 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Matched touch menu and pop-up button trigger recovery more closely to iOS 27.3. Reduced Motion skips the blur.
+
 - Fixed a compact title flash when returning to cached pages with AppHeader.
 - Fixed Next.js React lint errors in glass-lens and dialog. Disabling a drag
   clears its preview and ignores the pending release.

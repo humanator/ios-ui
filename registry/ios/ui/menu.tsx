@@ -14,6 +14,9 @@ export type MenuAction = {
 } & ({ run: () => void; children?: never } | { children: MenuEntry[]; run?: never })
 export type MenuEntry = MenuAction | 'separator'
 
+// The trigger resolves from blur after the menu has collapsed on iOS 27.3.
+export const menuTriggerMotion = 'touch:motion-safe:transition-[filter,opacity] touch:motion-safe:delay-100 touch:motion-safe:duration-[650ms,300ms] touch:motion-safe:ease-out touch:motion-safe:data-popup-open:delay-0 touch:motion-safe:data-popup-open:duration-100 touch:motion-safe:data-popup-open:opacity-0 touch:motion-safe:data-popup-open:blur-[4px]'
+
 export const menuRow = 'relative flex min-h-[2.625rem] items-center gap-3.5 rounded-[21px] px-5 py-2 text-[1.0625rem]/[1.375rem] outline-none data-highlighted:bg-menu-highlight data-tracked:bg-menu-highlight data-disabled:text-placeholder desktop:min-h-6 desktop:gap-2 desktop:rounded-[7px] desktop:px-[11px] desktop:py-1 desktop:text-[0.8125rem]/4 desktop:data-highlighted:bg-primary desktop:data-highlighted:text-primary-foreground'
 
 export function MenuPanel({ children }: { children: ReactNode }) {
@@ -41,7 +44,7 @@ export function MenuItems({ actions }: { actions: MenuEntry[] }) {
 
 export function Menu({ children, actions, label }: { children: ReactNode; actions: MenuEntry[]; label: string }) {
   return <M.Root>
-    <M.Trigger data-slot="menu" aria-label={label} className="min-h-11 min-w-11 text-primary active:opacity-50 desktop:min-h-6">{children}</M.Trigger>
+    <M.Trigger data-slot="menu" aria-label={label} className={cn(menuTriggerMotion, 'min-h-11 min-w-11 text-primary active:opacity-50 desktop:min-h-6')}>{children}</M.Trigger>
     <MenuPanel><MenuItems actions={actions} /></MenuPanel>
   </M.Root>
 }
