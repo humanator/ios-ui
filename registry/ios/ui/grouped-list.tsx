@@ -36,3 +36,22 @@ export function GroupedRow({ inset, className, ...props }: React.ComponentProps<
     />
   )
 }
+
+/** Pair each letter with the id of its section heading. */
+export function SectionIndex({ sections, label = 'Sections' }: { sections: { letter: string; id: string }[]; label?: string }) {
+  function seek(event: React.PointerEvent<HTMLElement>) {
+    const rect = event.currentTarget.getBoundingClientRect()
+    const i = Math.floor((event.clientY - rect.top) / rect.height * sections.length)
+    const section = sections[Math.max(0, Math.min(i, sections.length - 1))]
+    if (section) document.getElementById(section.id)?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }
+  return <nav aria-label={label} className="sticky top-1/4 float-end z-20 flex max-h-[60dvh] w-6 touch-none flex-col text-center text-xs font-semibold text-primary select-none"
+    onPointerDown={event => {
+      if (!event.isPrimary || event.button !== 0) return
+      event.currentTarget.setPointerCapture(event.pointerId)
+      seek(event)
+    }}
+    onPointerMove={event => { if (event.currentTarget.hasPointerCapture(event.pointerId)) seek(event) }}>
+    {sections.map(({ letter, id }) => <a className="min-h-0 flex-1" key={id} href={'#' + id}>{letter}</a>)}
+  </nav>
+}

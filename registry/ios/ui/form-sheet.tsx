@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useId, useRef, type ReactNode } from 'react'
+import { createContext, useContext, useId, useRef, useState, type ReactNode } from 'react'
 import { GlassSurface } from '@/components/glass-surface'
 import { Drawer } from '@base-ui/react/drawer'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 
+const sheetHeights = [0.5, 1]
 const DesktopContext = createContext(false)
 
 /**
@@ -17,8 +18,9 @@ const DesktopContext = createContext(false)
  * mouse. Put a FormSheetBody inside: it stays mounted until the sheet has finished closing, then
  * its state goes, so the form starts fresh next time.
  */
-export function FormSheet({ open, onOpenChange, children, glassSource }: { glassSource?: string | false; open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode }) {
+export function FormSheet({ open, onOpenChange, children, glassSource, detents = false }: { detents?: boolean; glassSource?: string | false; open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode }) {
   const desktop = useFinePointer()
+  const [expanded, setExpanded] = useState(false)
   if (desktop) {
     return (
       <DesktopContext value={true}>
@@ -29,13 +31,23 @@ export function FormSheet({ open, onOpenChange, children, glassSource }: { glass
     )
   }
   return (
-    <Drawer.Root open={open} onOpenChange={onOpenChange}>
+    <Drawer.Root snapPoints={detents ? sheetHeights : undefined} snapPoint={detents ? (expanded ? 1 : 0.5) : undefined}
+      onSnapPointChange={point => { if (point !== null) setExpanded(point === 1) }}
+      onOpenChangeComplete={visible => { if (!visible) setExpanded(false) }}
+      open={open} onOpenChange={onOpenChange}>
       <Drawer.VirtualKeyboardProvider>
         <Drawer.Portal>
           <Drawer.Backdrop className="fixed inset-0 z-50 min-h-dvh bg-overlay opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-450 ease-sheet data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:opacity-0 data-swiping:duration-0 motion-reduce:transition-none" />
           <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center px-1.5 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-1.5">
             {/* Base UI applies the live transform, including the offset of an interrupted return. */}
-            <Drawer.Popup className="relative isolate flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-t-[34px] rounded-b-[58px] alert-glass text-foreground shadow-[0_8px_40px_rgb(0_0_0/12%)] transition-transform duration-450 ease-sheet outline-none data-ending-style:transform-[translateY(calc(100%+0.75rem))] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:transform-[translateY(calc(100%+0.75rem))] data-swiping:duration-0 data-swiping:select-none motion-reduce:transition-none">
+            <Drawer.Popup
+              onFocusCapture={event => {
+                if (detents && event.target.closest('[data-sheet-scroll]')) setExpanded(true)
+              }}
+              className={cn(
+              // The first upward pan belongs to the sheet. Allow content scrolling only at full height.
+              detents && !expanded && '[&_[data-sheet-scroll]]:overflow-clip [&_[data-sheet-scroll]]:touch-none',
+              detents && 'h-full transform-[translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y,0px)))] pb-[max(0px,calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y,0px)))]', "relative isolate flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-t-[34px] rounded-b-[58px] alert-glass text-foreground shadow-[0_8px_40px_rgb(0_0_0/12%)] transition-transform duration-450 ease-sheet outline-none data-ending-style:transform-[translateY(calc(100%+0.75rem))] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:transform-[translateY(calc(100%+0.75rem))] data-swiping:duration-0 data-swiping:select-none motion-reduce:transition-none")}>
               <GlassSurface shape="sheet" source={glassSource} />
               {children}
             </Drawer.Popup>
@@ -117,7 +129,7 @@ export function FormSheetBody({
           </button>
         </div>
       </div>
-      <Drawer.Content className="min-h-0 overflow-y-auto overscroll-contain px-[16px] pb-8">
+      <Drawer.Content data-sheet-scroll="" className="min-h-0 overflow-y-auto overscroll-contain px-[16px] pb-8">
         {description && <Drawer.Description className="px-4 pb-3 text-[0.8125rem]/[1.125rem] text-muted-foreground">{description}</Drawer.Description>}
         <form {...form('flex flex-col gap-5')}>
           {children}

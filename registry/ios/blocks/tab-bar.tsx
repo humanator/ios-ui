@@ -131,7 +131,7 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
           hidden
           aria-hidden
           data-slot="tab-lens"
-          className="peer pointer-events-none absolute left-0 top-0 h-[54px] rounded-full bg-[rgb(235_235_240/84%)] dark:bg-black/78 contrast-more:bg-[#e5e5ea] dark:contrast-more:bg-black desktop:hidden"
+          className="peer pointer-events-none absolute left-0 top-0 h-[54px] rounded-full bg-black/7 dark:bg-black/22 contrast-more:bg-[#e5e5ea] dark:contrast-more:bg-black desktop:hidden"
           style={{ width: `calc((100% - 12px) / ${Math.max(1, tabs.length)} + 12px)` }}
         >
           <LensSurface />
@@ -140,7 +140,7 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
           <li
             aria-hidden
             data-slot="tab-selection"
-            className="peer-[:not([hidden])]:invisible peer-[:not([hidden])]:transition-none pointer-events-none absolute top-0 h-[54px] rounded-full bg-[rgb(235_235_240/84%)] dark:bg-black/78 contrast-more:bg-[#e5e5ea] dark:contrast-more:bg-black transition-[inset-inline-start,scale] duration-300 ease-sheet motion-reduce:transition-none desktop:hidden"
+            className="peer-[:not([hidden])]:invisible peer-[:not([hidden])]:transition-none pointer-events-none absolute top-0 h-[54px] rounded-full bg-black/7 dark:bg-black/22 contrast-more:bg-[#e5e5ea] dark:contrast-more:bg-black transition-[inset-inline-start,scale] duration-300 ease-sheet motion-reduce:transition-none desktop:hidden"
             style={{
               width: `calc((100% - 12px) / ${tabs.length} + 12px)`,
               insetInlineStart: `calc((100% - 12px) * ${selected} / ${tabs.length})`,
@@ -160,12 +160,12 @@ export function TabBar({ tabs, current, glassSource }: { tabs: readonly Tab[]; c
                 className={cn(
                   'flex h-[54px] flex-col items-center justify-center gap-[3px] rounded-full pt-[2px] text-[min(0.625rem,13px)]/[1.2] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   'desktop:h-6 desktop:w-auto desktop:rounded-[6px] desktop:px-[12.125px] desktop:pt-0 desktop:text-[0.8125rem]/4 desktop:font-normal',
-                  highlighted ? 'touch:tab-ink' : 'touch:text-[#1a1a1a] touch:dark:text-foreground desktop:hover:bg-muted',
+                  highlighted ? 'touch:text-tab-text' : 'touch:text-[#1a1a1a] touch:dark:text-foreground desktop:hover:bg-muted',
                   highlighted && !inactive ? 'desktop:bg-primary desktop:text-primary-foreground' : 'desktop:text-(--mac-label)',
                   highlighted && inactive && 'desktop:bg-(--mac-selection)'
                 )}
               >
-                <span data-slot="tab-content" className="pointer-events-none flex flex-col items-center gap-[3px]">
+                <span data-slot="tab-content" data-highlighted={highlighted || undefined} className="pointer-events-none flex flex-col items-center gap-[3px]">
                   <HugeiconsIcon icon={t.icon} strokeWidth={highlighted ? 2.25 : 1.75} className="size-[24px] desktop:hidden" />
                   {t.label}
                 </span>

@@ -3,18 +3,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ContextMenu as MenuPrimitive } from '@base-ui/react/context-menu'
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
+import { MenuItems, MenuPanel, menuRow, type MenuAction } from '@/components/ui/menu'
+import { HugeiconsIcon } from '@hugeicons/react'
 import { GlassSurface } from '@/components/glass-surface'
 import { placeContextMenu, type Box } from '@/lib/context-menu'
 import { cn } from '@/lib/utils'
 
-export interface ContextAction {
-  label: string
-  icon?: IconSvgElement
-  destructive?: boolean
-  disabled?: boolean
-  run: () => void
-}
+export type ContextAction = MenuAction
 
 // Measured on iOS 27.3 (see reference/README.md). The preview starts to lift, then the hold commits,
 // then the menu opens. Letting go after the commit opens it early.
@@ -251,6 +246,10 @@ export function ContextMenu({
   const choose = (index: number) => {
     const action = actions[index]
     if (!live.current || !action || action === 'separator' || action.disabled) return
+    if (action.children) {
+      popup?.querySelector<HTMLElement>(`[data-index="${index}"]`)?.click()
+      return
+    }
     hide()
     action.run()
   }
@@ -322,7 +321,7 @@ export function ContextMenu({
 
   // A second touch can also slide between actions before it lets go.
   const slideDown = (e: PointerEvent) => {
-    if (e.pointerType === 'mouse' || slide.current) return
+    if (e.pointerType === 'mouse' || slide.current || !popup?.contains(e.target as Node)) return
     slide.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }
     setTracked(actionAt(e))
   }
@@ -337,7 +336,11 @@ export function ContextMenu({
     if (!s || s.id !== e.pointerId) return
     slide.current = null
     // A tap that stays put gets its own click.
-    if (s.moved && e.type === 'pointerup') choose(actionAt(e))
+    if (s.moved && e.type === 'pointerup') {
+      // A synthetic click on the original item would undo a submenu opening.
+      if (e.cancelable) e.preventDefault()
+      choose(actionAt(e))
+    }
     setTracked(-1)
   }
 
@@ -501,6 +504,14 @@ export function ContextMenu({
                   action === 'separator' ? (
                     <MenuPrimitive.Separator key={i} className="mx-[24px] my-[10px] h-px bg-border desktop:-mx-1 desktop:my-1" />
                   ) : (
+                    action.children ? <MenuPrimitive.SubmenuRoot key={i}>
+                      <MenuPrimitive.SubmenuTrigger data-index={i} disabled={action.disabled} data-tracked={tracked === i || undefined}
+                        className={cn(menuRow, 'mx-2.5 desktop:mx-0')}>
+                        {action.icon && <HugeiconsIcon icon={action.icon} aria-hidden className="size-5 desktop:size-3.5" />}
+                        {action.label}<span aria-hidden className="ms-auto rtl:rotate-180">›</span>
+                      </MenuPrimitive.SubmenuTrigger>
+                      <MenuPanel><MenuItems actions={action.children} /></MenuPanel>
+                    </MenuPrimitive.SubmenuRoot> :
                     <MenuPrimitive.Item
                       key={i}
                       data-slot="context-menu-item"

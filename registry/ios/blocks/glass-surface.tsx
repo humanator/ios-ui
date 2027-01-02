@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { createGlassProgram } from '@/components/glass-program'
+import { createGlassProgram, createGlassUpload } from '@/components/glass-program'
 import { createGlassBackdrop, glassMargin } from '@/components/glass-backdrop'
 
 type Shape = 'button' | 'sheet' | 'alert'
@@ -50,6 +50,7 @@ function createRenderer() {
   const texture = gl.createTexture()
   gl.useProgram(program)
   gl.bindTexture(gl.TEXTURE_2D, texture)
+  const upload = createGlassUpload(gl)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
@@ -70,8 +71,7 @@ function createRenderer() {
       gl.uniform2f(radii, shape === 'button' ? width / 2 : 34, shape === 'alert' ? 34 : 58)
       gl.uniform1f(dark, Number(night))
       gl.uniform1f(button, Number(shape === 'button'))
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
-      gl.generateMipmap(gl.TEXTURE_2D)
+      upload(source)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
       if (ctx.canvas.width !== w) ctx.canvas.width = w
       if (ctx.canvas.height !== h) ctx.canvas.height = h
@@ -81,7 +81,7 @@ function createRenderer() {
     },
     shrink() {
       buffer.width = buffer.height = 1
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+      upload(null)
     },
     dispose() {
       gl.deleteTexture(texture)
@@ -123,6 +123,8 @@ export function GlassSurface({ shape, source }: { shape: Shape; source?: string 
         if (!frame) frame = requestAnimationFrame(draw)
       }
       const backdrop = createGlassBackdrop(root!, schedule)
+      // The GPU texture is shared, but this surface owns its last 2D rim.
+      let last: { width: number; height: number; night: boolean; density: number } | undefined
       function draw() {
         frame = 0
         const box = host.getBoundingClientRect()
@@ -133,7 +135,15 @@ export function GlassSurface({ shape, source }: { shape: Shape; source?: string 
           return
         }
         const pixels = backdrop?.paint(box)
-        canvas.hidden = !pixels || !gpu!.draw(ctx!, pixels, box, shape, dark.matches)
+        const night = dark.matches, density = devicePixelRatio
+        if (!pixels) {
+          canvas.hidden = true
+          last = undefined
+        } else if (pixels.changed || !last || canvas.hidden || last.width !== box.width ||
+          last.height !== box.height || last.night !== night || last.density !== density) {
+          canvas.hidden = !gpu!.draw(ctx!, pixels.canvas, box, shape, night)
+          last = { width: box.width, height: box.height, night, density }
+        }
         // A tall alert scrolls internally. Keep its rim at the viewport edge.
         if (shape === 'alert') canvas.style.transform = `translateY(${host.scrollTop}px)`
       }

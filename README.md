@@ -101,6 +101,8 @@ If the light `--tint-text` differs from `--tint`, set it again in the dark block
 | `navigation-stack` | List and detail navigation with interactive swipe back |
 | `pull-to-refresh` | Refresh a bounded touch scroller or use a keyboard-accessible button |
 | `search-bar` | Search a scrolling list with clear and close actions |
+| `action-sheet`, `menu`, `popup-button`, `popover` | Confirmation, nested commands, single choice and anchored content |
+| `progress-view`, `empty-state`, `page-control`, `toolbar` | Activity, unavailable content, page scrubbing and grouped actions |
 | `date-picker` | Compact native date, time and local date-time fields |
 | `button`, `badge`, `card`, `checkbox`, `collapsible`, `dialog`, `input`, `label`, `separator`, `sonner`, `textarea`, `native-select` | The base UI pieces, restyled |
 | `switch`, `slider`, `segmented-control` | Native form inputs with a shared glass thumb or selection |
@@ -126,6 +128,7 @@ npx shadcn add --yes @ios/theme @ios/button @ios/badge @ios/card @ios/checkbox @
   @ios/dialog @ios/field @ios/input @ios/label @ios/separator @ios/sonner @ios/textarea \
   @ios/native-select @ios/pull-to-refresh @ios/search-bar @ios/date-picker @ios/grouped-list @ios/form-sheet @ios/swipe-row @ios/swipe @ios/context-menu \
   @ios/floating-button @ios/glass-surface @ios/glass-lens @ios/switch @ios/slider @ios/stepper @ios/segmented-control \
+  @ios/action-sheet @ios/menu @ios/popup-button @ios/popover @ios/progress-view @ios/empty-state @ios/page-control @ios/toolbar \
   @ios/use-fine-pointer @ios/navigation-stack @ios/app-header @ios/tab-bar @ios/page-shell
 ```
 
@@ -134,6 +137,55 @@ Without `--overwrite`, shadcn skips any component file that already exists, so s
 Apple-look versions.
 
 Or add only what you use: each item installs the ones it depends on.
+
+### Menus and actions
+
+Open Controls → Sample apps or see the [Mail, Files and Photos examples](demo/app/examples/page.tsx).
+The examples use local state. Imported photos remain in the current browser tab.
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { Menu } from "@/components/ui/menu"
+import { PopupButton } from "@/components/ui/popup-button"
+
+export function SortControls() {
+  const options = ["Name", "Size"]
+  const [sort, setSort] = useState("Name")
+
+  return <>
+    <Menu label="Actions" actions={[
+      { label: "Sort by", children: options.map(label => ({ label, run: () => setSort(label) })) },
+      "separator",
+      { label: "Reset", run: () => setSort("Name") },
+    ]}>Actions</Menu>
+    <PopupButton label="Sort by" options={options} value={sort} onValueChange={setSort} />
+  </>
+}
+```
+
+Menu and ContextMenu share the same action tree. Supply either a leaf's
+`run` callback or a submenu's `children`. ActionSheet takes a trigger, title,
+optional message and actions. By default it anchors to the trigger, as in the
+[iOS 27.3 comparison](reference/measurements/actions/README.md). Pass
+`presentation="bottom"` for a separate cancel group. FormSheet accepts
+`detents` for half and full height on touch screens.
+
+ProgressView takes a label and a fraction from 0 to 1. Omit the value to
+show a spinner. PageControl uses a zero-based page. ToolbarGroup wraps related
+actions, and a flexible spacer separates groups. Reserve space above persistent
+tabs with the toolbar's `className`.
+
+Use `<ToolbarPair first={<button>Edit</button>} second={<button>Done</button>} />`
+inside a Toolbar for two groups that blend as they move together. Set
+`gapClassName` on the spacer (default `w-2`). For example, transition its
+width between `w-0` and `w-10` with `motion-safe:transition-[width]`.
+The connection closes at half the `spacing` prop (default 32 CSS pixels,
+capped at the pair height).
+
+SearchBar accepts controlled `scopes` and removable `tokens`. SectionIndex
+in grouped-list links each letter to a section ID.
 
 ### List and detail navigation
 
@@ -361,36 +413,41 @@ A touch lifts a separate lens that follows the drag between tab centres and
 springs to the nearest link on release. The links stay in place. Cancelling
 returns the lens to the previous selection. Reduce Motion disables the lift,
 stretch and spring. The lens works with CSS when WebGL is unavailable.
-The raised lens magnifies the live icon and label according to their distance
-from its centre. Magnification is capped by the space available for the label.
-The CSS fallback keeps the content stationary. Full shader quality adds curved
-refraction, directional highlights and a shadow along the lens edge.
-Links, labels and focus stay in HTML. `PageShell` automatically uses its main content
+The raised lens magnifies and bends individual strokes of icons and labels.
+A cached texture holds regular and selected artwork while the HTML links
+keep their accessible names, hit targets and focus rings. Wrapped labels and
+unsupported SVGs fall back to stationary HTML. Full shader quality adds
+directional highlights and a shadow along the lens edge. `PageShell` automatically uses its main content
 as the backdrop. For a standalone `TabBar`, set `glassSource` to the ID of a mounted
 content element outside the bar. Scroll the itinerary on the demo's Lists tab to try it.
 
 Browsers do not expose the composited page as a WebGL texture. The renderer reconstructs
 a narrow strip of solid backgrounds, rounded cards and text from layout measurements.
 The shader bends this strip at the rim and selection pill, leaving the browser's live
-blur in the centre. Wrapped text is approximated by line shapes. Media, gradients,
-pseudo-elements, transforms and overlapping layers can differ from the page. The
+blur in the centre. Wrapped text follows browser line breaks. The painter orders
+overlapping siblings by stacking level. Media, gradients, pseudo-elements,
+transforms and nested stacking contexts can differ from the page. The
 renderer skips form values and editable text. Mark a subtree with `data-glass-ignore`
 to exclude it or add that attribute to the source to keep only blur and highlights.
 
 Scroll, content changes, font loads and resizing invalidate the strip. For a change
 that occurs entirely in CSS, dispatch `new Event('glasschange')` on the source after
-the change. Work is limited to one update per animation frame. If traversal exceeds
+the change. Work is limited to one update per animation frame. Matching drawing
+inputs skip the texture upload. See [Glass rendering](docs/glass-rendering.md)
+for the comparison limits and media exceptions. If traversal exceeds
 the node budget, the bar keeps the CSS material and shader highlights for that frame.
 
 For long vertical HTML lists the renderer checks row order once per layout, then
 searches for rows within the glass and a 16px margin. More than 600 nodes in the
-strip still triggers fallback. The selected tab limits the tint's lightness over a
-translucent pill so the label stays readable as the background changes.
+strip still triggers fallback. The selected tab's glass and ink adapt to
+local brightness using the app tint and the
+[native selection measurements](reference/README.md#selected-tab-material).
 
 The renderer starts with a 60 Hz target and recognises faster scheduling after eight
 consecutive intervals under 11 ms. Intervals above 1.5 times the target add one miss,
 and good intervals remove one. Eight accumulated misses reduce sampling and another
-eight disable refraction. Each 90 consecutive good intervals restores one level.
+eight switch the backdrop to CSS blur. The moving lens can still bend its
+cached foreground. Each 90 consecutive good intervals restores one level.
 Idle and hidden periods reset the timing sample.
 
 For a canvas-backed map, illustration or pattern, pass its ID to `PageShell` or `TabBar`:

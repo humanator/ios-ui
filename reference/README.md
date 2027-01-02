@@ -657,6 +657,41 @@ The original export labelled both runs as browser. It did not record the iOS
 standalone flag, power mode or frame-rate settings, so the reason for the
 60 Hz cadence remains undetermined.
 
+### Selected tab material
+
+On an iPhone 17 simulator running iOS 27.3, sample the selected tab at
+mid-height, clear of the symbol. In the native navigation fixture, Forms
+covers black and Controls covers white. In Safari, keep Forms selected,
+hide the children of `main` and fill the viewport with a horizontal
+gradient that switches from black to white at 60%. Sample 8pt inside
+the left and right ends of the pill at y = 724pt with the toolbar open.
+
+| Appearance | Native over black / white | Safari over black / white |
+| --- | --- | --- |
+| Light | 99 / 235 | 99 / 234 |
+| Dark | 10 / 143 | 10 / 143 |
+
+Values are grey levels out of 255. The shader interpolates between the
+native endpoints using the filtered backdrop brightness. For HTML it shades
+the live blur with translucent black, leaving the reconstructed colour at
+the rim. Without a readable source, the selection retains the CSS tint
+and uses the unadjusted app accent.
+
+For the ink comparison, use the same solid backgrounds and tabs in Safari
+as in the native fixture. Sample the most frequent saturated blue pixels
+inside the icon and label, away from antialiased edges. These are rendered
+RGB values in the default blue, with standard accessibility settings.
+
+| Appearance and page | Native | Safari |
+| --- | --- | --- |
+| Light, Forms over black | 0, 93, 199 | 0, 94, 199 |
+| Light, Controls over white | 0, 130, 247 | 0, 130, 247 |
+| Dark, Forms over black | 6, 151, 255 | 6, 151, 255 |
+| Dark, Controls over white | 88, 226, 255 | 87, 226, 255 |
+
+The web fits a colour curve to these four samples. Its response to other
+tints, intermediate tones and patterned backgrounds is an approximation.
+
 ### Raised tab lens
 
 On an iPhone 17 Simulator running iOS 27.3, start the native navigation fixture
@@ -666,13 +701,23 @@ with the bottom toolbar expanded. Repeat the leftward drag over 280ms.
 Check the middle of the drag and the final position with both appearances.
 
 The native pill measured about 98 × 54pt at rest. During the slow drag the
-raised outline measured about 120 × 72pt. In Safari it was about 116 × 71pt
+raised outline measured about 120 × 72pt. In Safari it was about 120 × 72pt
 on the same four-link layout. Both selected Controls after the leftward drag.
-The native lens distorts and magnifies the icon at the edge. The web lens
-scales the existing HTML icon and label together by up to 18% using the
-distance to the lens centre. It does not bend individual glyphs at the rim.
-The CSS fallback keeps icons and labels stationary. The shader is clipped
+Pause halfway between Forms and Lists. In both renderers parts of both
+icons turn blue and bend through the lens while the uncovered strokes
+keep their ordinary colour. The web samples a cached texture of the SVGs
+and labels. Canvas text metrics, the exact displacement and the coloured
+fringing at the native rim can differ. The CSS fallback keeps icons and
+labels stationary. The shader is clipped
 to the bar, so CSS supplies the raised outline and shadow beyond its bounds.
+
+For the speed comparison, drag 170pt in 2s, 600ms and 280ms, starting
+from Forms or Controls. The middle of the slow native pull stayed close to
+120 × 72pt. The 600ms pull reached roughly 126 × 66pt and the 280ms pull
+roughly 133 × 60pt. These are outline estimates from 30fps recordings.
+Input dispatch adds time to the requested durations. The web uses the
+spring's speed so a reversal first relaxes the outline before stretching
+it in the other direction. A stationary hold returns to about 119 × 72px.
 
 The 3px drag threshold, resistance, velocity response and spring constants
 are approximations. Simulator captures establish shape and destination,
@@ -846,3 +891,16 @@ WebKit automation covers increased contrast, reduced motion, viewport
 resizing and missing WebGL. On Forms, alternating five alerts and five
 sheets created ten detached renderer contexts and deleted ten programs
 on dismissal. These counts measure cleanup, not device GPU memory or FPS.
+
+## Paired toolbar glass
+
+Run `reference/run.sh <UDID> -glass-groups` and open `/ios-ui/glass/groups/`
+in Safari. Compare light and dark with the default text size. The first nine
+rows use gaps of 0, 4, 8, 12, 16, 20, 24, 32 and 40 points. On the iPhone 17
+simulator running iOS 27.3, two 96 × 48 capsules in a SwiftUI
+`GlassEffectContainer(spacing: 32)` had midpoint heights of approximately
+34, 30, 24 and 18 points in the first four rows. The tips touch in the
+fifth row and pull apart in the sixth. Tap the last row to change the gap.
+In Safari, use Split and Join, reverse mid-transition and cycle Stripes,
+Cards and Plain. The demo uses a 300 ms CSS transition as a test input.
+The native spring timing has not been matched.

@@ -20,7 +20,12 @@ const DECIDES = 10
 const EDGE = 24
 // Sampled from the iOS 27.2 row's presentation layer at 50ms intervals.
 const SLIDE = 700
-const SETTLE = 'linear(0, .13, .36, .57, .72, .82, .89, .93, .96, .975, .985, .991, .995, .998, 1)'
+const samples = [0, .13, .36, .57, .72, .82, .89, .93, .96, .975, .985, .991, .995, .998, 1]
+const SETTLE = 'linear(' + samples.join(', ') + ')'
+
+function thenSettle(slope: number) {
+  return 'linear(' + samples.map((sample, i) => i === samples.length - 1 ? 1 : sample + slope * i * Math.exp(-0.8 * i)).join(', ') + ')'
+}
 
 /**
  * iOS swipe actions: right for `lead`, left for `trail`. A short swipe leaves the round button showing and
@@ -28,7 +33,8 @@ const SETTLE = 'linear(0, .13, .36, .57, .72, .82, .89, .93, .96, .975, .985, .9
  */
 export function SwipeRow({ lead, trail, children }: { lead?: SwipeAction; trail?: SwipeAction; children: ReactNode }) {
   const row = useRef<HTMLDivElement>(null)
-  const drag = useRef<{ id: number; x: number; y: number; from: number; swiping: boolean } | null>(null)
+  const drag = useRef<{ id: number; x: number; y: number; from: number; time: number; lastX: number; velocity: number; swiping: boolean } | null>(null)
+  const [easing, setEasing] = useState(SETTLE)
   const swiped = useRef(false)
   const [dx, setDx] = useState(0)
   const [dragging, setDragging] = useState(false)
@@ -61,7 +67,7 @@ export function SwipeRow({ lead, trail, children }: { lead?: SwipeAction; trail?
     swiped.current = false
     const atEdge = e.clientX < EDGE || e.clientX > window.innerWidth - EDGE
     if (e.pointerType === 'mouse' || atEdge) return
-    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: 0, swiping: false }
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: 0, time: e.timeStamp, lastX: e.clientX, velocity: 0, swiping: false }
   }
   const move = (e: PointerEvent) => {
     const d = drag.current
@@ -81,6 +87,12 @@ export function SwipeRow({ lead, trail, children }: { lead?: SwipeAction; trail?
       setDragging(true)
       setButtons(true)
     }
+    const elapsed = e.timeStamp - d.time
+    if (elapsed > 0) {
+      d.velocity = (e.clientX - d.lastX) / elapsed
+      d.lastX = e.clientX
+      d.time = e.timeStamp
+    }
     setDx(offset(d, e))
   }
   const end = (e: PointerEvent) => {
@@ -95,7 +107,13 @@ export function SwipeRow({ lead, trail, children }: { lead?: SwipeAction; trail?
       setDragging(false)
       const side = outcome === 'lead-open' ? 'lead' : outcome === 'trail-open' ? 'trail' : null
       const button = side && row.current?.querySelector<HTMLElement>(`[data-action="${side}"]`)
-      setDx(button ? (side === 'lead' ? 1 : -1) * (button.offsetWidth + 2 * GUTTER) : 0)
+      const target = button ? (side === 'lead' ? 1 : -1) * (button.offsetWidth + 2 * GUTTER) : 0
+      const distance = target - offset(d, e)
+      // Add a damped initial velocity to the sampled return. A pause discards stale motion.
+      const velocity = e.type === 'pointerup' && e.timeStamp - d.time < 80 ? d.velocity : 0
+      const slope = Math.abs(distance) > 1 ? Math.max(-0.5, Math.min(0.5, velocity * 50 / distance)) : 0
+      setEasing(slope ? thenSettle(slope) : SETTLE)
+      setDx(target)
       if (outcome === 'lead-run') lead!.run()
       if (outcome === 'trail-run') trail!.run()
     }
@@ -112,7 +130,10 @@ export function SwipeRow({ lead, trail, children }: { lead?: SwipeAction; trail?
         style={{
           transform: dx ? `translateX(${dx}px)` : undefined,
           transitionDuration: dragging ? undefined : `${SLIDE}ms, 300ms, 300ms`,
-          transitionTimingFunction: SETTLE,
+          transitionTimingFunction: easing,
+        }}
+        onTransitionEnd={event => {
+          if (event.target === event.currentTarget && event.propertyName === 'transform') setEasing(SETTLE)
         }}
         onPointerDown={start}
         onPointerMove={move}

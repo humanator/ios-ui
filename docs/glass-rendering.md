@@ -1,8 +1,9 @@
 # Glass rendering
 
 Start with the browser's live backdrop blur. The shader adds refraction and
-highlights near the edge. Keep labels, icons, focus indicators and the sheet
-grabber in HTML above the effect so they stay sharp and interactive.
+highlights near the edge. Keep controls, focus indicators and the sheet
+grabber in HTML above the effect. The tab bar also renders a copy of the
+icons and labels through the moving lens.
 
 ## Choose the rendering path
 
@@ -30,10 +31,26 @@ contrast and reduced transparency hide the track copy.
 
 Safari does not expose the composited page as a texture.
 [The backdrop painter](../registry/ios/blocks/glass-backdrop.ts) reconstructs
-solid fills, rounded cards and text in the surface bounds plus a 16 CSS pixel
-margin. Wrapped text, overlapping layers, transforms, gradients and media
-can differ from the page. Keep form values and editable text out of the
-texture. Use `data-glass-ignore` to exclude a subtree, including any control
+the surface bounds plus a 16 CSS pixel margin. It paints solid fills, per-corner
+radii, text, linear and radial gradients, simple inline SVG geometry and
+same-origin HTTP(S) images. The [background helpers](../registry/ios/blocks/glass-background.ts)
+adapt gradient and position calculations from [liquid-glass](https://github.com/bilalgursen/liquid-glass/blob/64e8148/src/components/liquid-glass/dom-snapshot.ts)
+under the MIT license.
+
+Images load separately with anonymous CORS and invalidate the strip on load.
+Use cover, stretch (100% 100%) or non-repeating contain or intrinsic sizing
+for CSS images. Unavailable images, unsupported patterns, video, iframes
+and nested canvases leave a transparent region for the live CSS blur.
+The [text painter](../registry/ios/blocks/glass-text.ts) uses DOM ranges to find
+the visible line breaks. It draws each line with the computed font, direction,
+case and spacing where Canvas supports them. Mixed-direction runs on the same
+line are shaped together. The painter orders siblings by negative stacking
+level, normal flow, positioned content and positive stacking level. It honours
+flex and grid order within each level. Descendants that escape a parent's
+stacking order, complex bidi, hyphenation, vertical text, transforms, gradient
+interpolation and complex SVGs can still differ from the page.
+
+Keep form values and editable text out of the texture. Use `data-glass-ignore` to exclude a subtree, including any control
 that could otherwise sample itself.
 
 Scroll, resize, DOM mutations and font loading trigger updates. For a purely
@@ -45,8 +62,19 @@ changes. That can keep an idle page drawing indefinitely.
 
 Visible buttons and presentations share one detached WebGL 2 context.
 Each surface copies its transparent rim to a local 2D canvas. Work is
-coalesced per surface with `requestAnimationFrame`. During motion, sample
-the current bounding rectangle. Check visual viewport changes when the
+coalesced per surface with `requestAnimationFrame`. For unchanged dimensions,
+both renderers update texture storage in place with `texSubImage2D`. The painter
+compares its ordered drawing inputs with the previous frame, including
+geometry, clipping, text runs, colours, gradients and SVG strokes. Equal
+inputs skip the upload and mipmap generation without reading pixels back.
+The tab bar retains its texture. Each floating surface reuses its own
+finished rim since another surface may have overwritten the shared texture.
+
+The painter still traverses and paints on invalidation. It retains at most
+32,768 comparison values per surface. Larger frames and potentially animated
+images always refresh. Font loads and budget fallback discard the comparison.
+An explicitly supplied canvas is uploaded on invalidation because its content
+can change in place. During motion, sample the current bounding rectangle. Check visual viewport changes when the
 keyboard moves a sheet.
 
 When a surface leaves view, is dismissed or the document is hidden, cancel
@@ -55,6 +83,35 @@ Closing a presentation shrinks the shared buffer if buttons remain. The last
 user releases the program, texture and context. Test both cases. The
 [repeated presentation measurements](../reference/README.md#floating-glass-and-presentations)
 count program deletions, which cannot establish GPU memory usage.
+
+## Selected tab
+
+The CSS pill darkens the bar by 7% in light appearance and 22% in dark
+appearance. The shader uses the existing filtered sample to calculate how
+much more to shade the live blur across the pill. The correction fades
+as the lens lifts. It needs no pixel readback. A transparent or missing
+source leaves the CSS material in place. See the [native and Safari
+measurements](../reference/README.md#selected-tab-material) for the
+black and white reference values and limits of the approximation.
+
+### Tab icons and labels
+
+[Tab ink](../registry/ios/blocks/tab-ink.ts) lays out two rows in a single
+texture using the links' SVG geometry and the browser's text measurements.
+One row holds ordinary strokes and the other holds selected strokes. The
+shader picks the row at each pixel, so part of a letter can be magnified
+and tinted while the rest stays put. Selection and lens motion reuse the
+texture. Fonts, text, artwork, direction, palette and layout changes can
+invalidate it. The shader adjusts the app tint using the same filtered
+backdrop sample as the pill. No extra page capture or GPU readback is needed.
+
+The canvas takes over only the visible ink and pill fill. The original
+links keep their hit targets, accessible names and focus rings. Removing
+`data-ink` restores the HTML immediately. A wrapped label, unsupported SVG,
+missing WebGL or a lost context leaves the browser in charge of the text.
+The full renderer draws up to 3× and the reduced renderer up to 2×. During
+timing fallback a lifted lens still samples the cached icons over CSS blur.
+At rest that fallback returns to HTML.
 
 ## Diagnosing a coloured fringe
 
@@ -101,7 +158,8 @@ its own sampling and lighting parameters.
 
 ## Reading performance results
 
-The HTML painter allows 600 visited nodes per paint. Long ordered lists
+The HTML painter allows 600 visited nodes and 512 extra range probes for
+line breaks per paint. Exceeding either limit keeps the live CSS blur. Long ordered lists
 can skip offscreen rows, so total row count alone does not predict fallback.
 Over budget, surfaces keep CSS and the tab bar can retain shader highlights.
 The tab bar also adapts sampling to missed frames. See the
@@ -116,3 +174,18 @@ status, power mode and frame-rate settings. Flag discrepancies.
 The worker experiment at `/ios-ui/stress/refresh/` measures submitted draws.
 To claim a displayed rate above 60 Hz, follow the
 [external camera protocol](../reference/README.md#refresh-experiment).
+
+## Paired toolbar glass
+
+ToolbarPair uses one live CSS backdrop clipped to two horizontal capsules.
+ResizeObserver follows the actual spacer width, including interrupted CSS
+transitions. The inner edges use a quadratic blend of horizontal distances
+before solving for the vertical extent of each circle. The same path draws
+the rim. Neither the bridge nor the rim receives pointer input.
+
+The [native comparison](../reference/README.md#paired-toolbar-glass) covers
+two equally tall groups. Ordinary ToolbarGroups stay independent. Very narrow
+groups, zero spacing and browsers without CSS path clipping retain separate
+CSS glass. The paired material approximates native tint with fixed fills per
+appearance. It lacks native edge refraction and adaptive lighting, so its
+brightness can differ on busy or very bright backgrounds.

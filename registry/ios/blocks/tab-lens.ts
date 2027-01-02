@@ -6,15 +6,15 @@ export function rubberBand(x: number, left: number, right: number) {
   return edge + excess / (3 + Math.abs(excess) / 14)
 }
 
+// Fitted to 170pt pulls over 2s, 600ms and 280ms. Slow tracking keeps
+// the lifted outline nearly round at the ends. Faster pulls flatten it.
+export function tabDeformation(velocity: number) {
+  const speed = Math.abs(velocity) / 520
+  return speed * speed / (1 + speed * speed)
+}
+
 export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  // Sample the untransformed link boxes once. Only their contents move.
-  let items: { content: HTMLElement; center: number; zoom: number }[] = []
-  let radius = 0
-  function clearZoom() {
-    for (const { content } of items) content.style.removeProperty('transform')
-    items = []
-  }
   let frame = 0, last = 0, origin = 0, anchor = 0, down = 0
   let x = 0, velocity = 0, target = 0, lift = 0, liftVelocity = 0
   let previous = 0, time = 0, speed = 0, stretch = 0
@@ -25,7 +25,6 @@ export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
     cancelAnimationFrame(frame)
     frame = 0
     phase = 'idle'
-    clearZoom()
     lens.hidden = true
     lens.style.removeProperty('--lift')
     lift = liftVelocity = velocity = stretch = speed = 0
@@ -48,26 +47,17 @@ export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
       : spring(height.x, height.v, 0, dt - up)
     lift = Math.max(0, height.x)
     liftVelocity = height.v
-    // One tab in 300ms travels around 270px/s. Respond at that speed,
-    // saturate on flicks and let the shape relax more slowly than it loads.
-    const load = phase === 'drag' ? Math.tanh(Math.abs(velocity) / 430) : 0
+    const load = phase === 'drag' ? tabDeformation(velocity) : 0
     const response = load > stretch ? 36 : 16
     stretch += (load - stretch) * (1 - Math.exp(-dt * response))
     if (!held && now >= tapUntil && lift < 0.002 && Math.abs(x - target) < 0.1 && Math.abs(velocity) < 3) {
       hide()
       return
     }
-    const widthScale = 1 + lift * (0.19 + stretch * 0.26)
-    lens.style.transform = `translateX(${x - origin}px) translateX(-50%) scale(${widthScale}, ${1 + lift * (0.33 - stretch * 0.18)})`
+    const widthScale = 1 + lift * (0.23 + stretch * 0.20)
+    lens.style.transform = `translateX(${x - origin}px) translateX(-50%) scale(${widthScale}, ${1 + lift * (1 / 3 - stretch * 0.26)})`
     lens.style.setProperty('--lift', String(Math.min(1, lift)))
     lens.hidden = false
-    const reach = radius * widthScale
-    for (const { content, center, zoom } of items) {
-      const distance = Math.min(1, Math.abs(center - x) / reach)
-      const influence = 1 - distance * distance * (3 - 2 * distance)
-      const scale = 1 + zoom * influence * lift
-      content.style.transform = scale > 1.001 ? `scale(${scale.toFixed(3)})` : ''
-    }
     if (Math.abs(x - target) > 0.02 || Math.abs(velocity) > 0.5 ||
         Math.abs(lift - Number(held)) > 0.001 || stretch > 0.001 || !held) {
       frame = requestAnimationFrame(tick)
@@ -85,16 +75,6 @@ export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
     if (!pill || reduced.matches) return
     const rect = pill.getBoundingClientRect()
     if (!rect.width) return
-    clearZoom()
-    radius = rect.width / 2
-    if (!nav.querySelector<HTMLCanvasElement>('[data-slot=tab-glass]')?.hidden) {
-      items = Array.from(nav.querySelectorAll<HTMLElement>('[data-slot=tab-content]'), content => {
-        const link = content.parentElement!.getBoundingClientRect()
-        // Leave room for the enlarged text and neighbouring labels.
-        const zoom = Math.max(0, Math.min(0.18, (link.width - 14) / content.offsetWidth - 1, 57 / content.offsetHeight - 1))
-        return { content, center: link.left + link.width / 2, zoom }
-      })
-    }
     origin = lens.parentElement!.getBoundingClientRect().left
     if (phase === 'idle') x = rect.left + rect.width / 2
     const regrab = phase === 'settle' && Math.abs(clientX - x) < rect.width / 2
@@ -102,7 +82,7 @@ export function createTabLens(nav: HTMLElement, lens: HTMLElement) {
     down = previous = clientX
     time = performance.now()
     speed = 0
-    tapUntil = !regrab && Math.abs(target - x) > radius ? time + 195 : 0
+    tapUntil = !regrab && Math.abs(target - x) > rect.width / 2 ? time + 195 : 0
     phase = 'press'
 
     cancelAnimationFrame(frame)

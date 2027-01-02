@@ -6,17 +6,13 @@ The target is iOS 27. We check 157 measurements on a 402px wide iPhone unless no
 The [native reference](../reference/README.md) takes precedence over [Apple’s iOS 27 Figma library](https://www.figma.com/design/lp0sMVyeP69IpVsYJQpM9f/iOS-and-iPadOS-27--Community-).
 See [tokens and component coverage](ios-27-figma.md) for kit differences and gaps.
 
-1 measurement differs.
-
-| What | Apple | Ours | Does the web force it? | Note |
-| --- | --- | --- | --- | --- |
-| Selected tab: label | #0088ff (light), #0091ff (dark) | oklch(from #0088ff min(l, 0.38) min(c, 0.14) h / 1) (light), oklch(from #0091ff max(l, 0.81) min(c, 0.14) h / 1) (dark) | No | Bound selected tint lightness for small text over moving backgrounds. |
+No known differences in the measured properties.
 
 ## What isn't compared
 
 - A list's corner radius, because the library doesn't draw a whole list. Its row height and text size come from the
   app, not the component.
-- Swipe thresholds interpolate native samples. CSS approximates the spring without carrying velocity through interruptions.
+- Swipe thresholds interpolate native samples. Interrupted returns sample the visible offset and recent drag velocity. CSS approximates the spring between samples.
 - A select's open menu, because the phone draws it.
 - Extra badge styles, card accessories and validation messages are web extensions.
 - Sonner uses the reference app's glass status overlay. Its timing and stacking are specific to Sonner.

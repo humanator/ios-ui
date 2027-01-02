@@ -71,15 +71,15 @@ popover and can vary the intrinsic width by locale.
 
 ## Component inventory
 
-The following kit families have no standalone registry equivalent. The grouping indicates
-where an existing control or the platform already covers part of the task.
+Registry coverage includes the following families. The native captures for
+[actions](../reference/measurements/actions/README.md) show the comparison scope.
 
 | Kit families | Current coverage |
 | --- | --- |
-| Action Sheets, Activity Views | FormSheet provides a container. No action sheet or share sheet component. |
-| Color Pickers, Empty States, Page Controls, Popovers, Sidebars | No dedicated components. |
-| Menus, Pop-up Buttons | ContextMenu covers contextual actions. NativeSelect delegates choice menus to the browser. No general anchored menu or pop-up button. |
-| Progress Indicators | PullToRefresh includes a spinner. No standalone circular indicator or determinate linear bar. |
+| Action Sheets, Activity Views | ActionSheet supports confirmations. No share sheet. |
+| Color Pickers, Empty States, Page Controls, Popovers, Sidebars | EmptyState, PageControl and Popover. No colour picker or dedicated sidebar. |
+| Menus, Pop-up Buttons | Menu, ContextMenu and PopupButton. NativeSelect delegates to the browser. |
+| Progress Indicators | ProgressView supports an indeterminate spinner and a determinate bar. |
 | System, App Icons, Face ID, Keyboards, Notifications, Status Bars and Menu Bars, Widgets, Windows | System surfaces and design assets. Sonner provides in-app feedback only. |
 
 Other families have registry counterparts, with these limits.
@@ -89,9 +89,9 @@ Other families have registry counterparts, with these limits.
 | Alerts, Sheets | Dialog and FormSheet. No dedicated iPad sheet layout. |
 | Buttons, Contextual Menus | Button, FloatingButton and ContextMenu. |
 | Date and Time Pickers | DatePicker uses browser inputs. No standalone inline calendar or wheel picker. |
-| Lists | GroupedList, SwipeRow, Separator, Badge and Collapsible. No alphabetical index bar. |
+| Lists | GroupedList, SwipeRow, Separator, Badge and Collapsible. SectionIndex supports scrubbing. |
 | Segmented Controls, Sliders, Steppers, Toggles | SegmentedControl, Slider, Stepper and Switch. |
-| Tab Bars, Toolbars | TabBar and AppHeader cover navigation. No general bottom toolbar or dedicated iPhone Duo variants. |
+| Tab Bars, Toolbars | TabBar and AppHeader cover navigation. Toolbar supports bottom actions. No dedicated iPhone Duo variants. |
 | Text Fields | Field, Input, Label, Textarea and SearchBar. |
 
 Examples, layout guides, product bezels, materials, typography and colour pages are

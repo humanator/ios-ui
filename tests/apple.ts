@@ -212,11 +212,7 @@ export const CHECKS: readonly AppleCheck[] = [
   ),
   ...measure(
     { name: 'Selected tab', source: 'Tab Bars, iPhone', ...controls, target: '[data-slot=tab-bar] [aria-current=page]' },
-    { label: ['color', tint, {
-      ours: { light: 'oklch(from #0088ff min(l, 0.38) min(c, 0.14) h / 1)', dark: 'oklch(from #0091ff max(l, 0.81) min(c, 0.14) h / 1)' },
-      webForcesIt: false,
-      note: 'Bound selected tint lightness for small text over moving backgrounds.',
-    }] }
+    { label: ['color', tint] }
   ),
   ...measure(
     { name: 'Selection pill', source: 'iOS 27.2, TabView', ...controls, target: '[data-slot=tab-selection]' },
@@ -422,7 +418,7 @@ ${rows.join('\n')}` : 'No known differences in the measured properties.'}
 
 - A list's corner radius, because the library doesn't draw a whole list. Its row height and text size come from the
   app, not the component.
-- Swipe thresholds interpolate native samples. CSS approximates the spring without carrying velocity through interruptions.
+- Swipe thresholds interpolate native samples. Interrupted returns sample the visible offset and recent drag velocity. CSS approximates the spring between samples.
 - A select's open menu, because the phone draws it.
 - Extra badge styles, card accessories and validation messages are web extensions.
 - Sonner uses the reference app's glass status overlay. Its timing and stacking are specific to Sonner.

@@ -6,6 +6,31 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+## 0.6.0
+
+- Added eight controls for menus, pop-up buttons, popovers, action sheets,
+  progress indicators, empty states, page controls and bottom toolbars.
+  Action sheets anchor to their trigger by default and can also open from
+  the bottom with a separate Cancel button.
+- Added nested context actions, search scopes and removable tokens, a
+  scrubbable alphabetical list index and velocity-sensitive swipe settling.
+  Sheets with medium and large heights expand before their content scrolls.
+- Fixed short menu drags selecting the starting command on iPhone. Long
+  menus still scroll vertically. Touch menu triggers return from blur on
+  dismissal unless Reduce Motion is enabled.
+- Added ToolbarPair for adjacent glass groups that merge and separate as
+  their spacing changes. Calibrated tab lens stretch and compression against
+  native drags. The selected icon and label retain the app tint and adapt
+  to the brightness behind the glass.
+- Improved glass refraction over tab icons, labels, wrapped text, gradients,
+  same-origin images, simple inline SVGs and individually rounded corners.
+  Reused texture storage and skipped unchanged uploads and rim draws.
+- Fixed a compact title flash on cached pages and Next.js React lint errors
+  in the glass lens and dialog. Disabling a drag clears its preview and
+  ignores the pending release.
+- Added Mail, Files and Photos examples, paired native and Safari captures
+  in both appearances, and iPhone 14 Pro gesture measurements.
+
 ## 0.5.0
 
 - Improved desktop date and time fields for Australian English, including
