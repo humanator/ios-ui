@@ -1,0 +1,237 @@
+[
+  {
+    "event": "release",
+    "totals": {
+      "alert": [
+        14,
+        0
+      ],
+      "sheet": [
+        0,
+        0
+      ]
+    },
+    "sort": "Sort by, Name",
+    "menus": 1
+  },
+  {
+    "event": "release",
+    "totals": {
+      "alert": [
+        56,
+        0
+      ],
+      "sheet": [
+        0,
+        0
+      ]
+    },
+    "sort": "Sort by, Name",
+    "menus": 2
+  },
+  {
+    "event": "touchend Name 75 304 304 304 Size 146 146 none true true",
+    "totals": {
+      "alert": [
+        118,
+        0
+      ],
+      "sheet": [
+        0,
+        0
+      ]
+    },
+    "sort": "Sort by, Size",
+    "menus": 2
+  },
+  {
+    "event": "release",
+    "totals": {
+      "alert": [
+        132,
+        0
+      ],
+      "sheet": [
+        0,
+        0
+      ]
+    },
+    "sort": "Sort by, Size",
+    "menus": 0
+  },
+  {
+    "event": "release",
+    "totals": {
+      "alert": [
+        132,
+        0
+      ],
+      "sheet": [
+        13,
+        1
+      ]
+    },
+    "sort": "Sort by, Size",
+    "top": 411.5,
+    "offset": 0,
+    "menus": 0
+  },
+  {
+    "event": "release",
+    "totals": {
+      "alert": [
+        132,
+        0
+      ],
+      "sheet": [
+        61,
+        1
+      ]
+    },
+    "sort": "Sort by, Size",
+    "top": 82,
+    "offset": 0,
+    "menus": 0
+  },
+  {
+    "event": "release",
+    "totals": {
+      "alert": [
+        132,
+        0
+      ],
+      "sheet": [
+        114,
+        1
+      ]
+    },
+    "sort": "Sort by, Size",
+    "top": 82,
+    "offset": 250,
+    "menus": 0
+  },
+  {
+    "event": "release",
+    "totals": {
+      "alert": [
+        132,
+        0
+      ],
+      "sheet": [
+        171,
+        1
+      ]
+    },
+    "sort": "Sort by, Size",
+    "top": 82,
+    "offset": 0,
+    "menus": 0
+  },
+  {
+    "event": "release",
+    "totals": {
+      "alert": [
+        132,
+        0
+      ],
+      "sheet": [
+        232,
+        1
+      ]
+    },
+    "sort": "Sort by, Size",
+    "top": 411.5,
+    "offset": 0,
+    "menus": 0
+  },
+  {
+    "event": "release",
+    "totals": {
+      "alert": [
+        132,
+        0
+      ],
+      "sheet": [
+        257,
+        4
+      ]
+    },
+    "sort": "Sort by, Size",
+    "menus": 0
+  },
+  {
+    "event": "release",
+    "totals": {
+      "alert": [
+        146,
+        0
+      ],
+      "sheet": [
+        257,
+        4
+      ]
+    },
+    "sort": "Sort by, Size",
+    "menus": 1
+  },
+  {
+    "event": "start filter,opacity",
+    "totals": {
+      "alert": [
+        170,
+        0
+      ],
+      "sheet": [
+        257,
+        4
+      ]
+    },
+    "sort": "Sort by, Size",
+    "menus": 0
+  },
+  {
+    "event": "release",
+    "totals": {
+      "alert": [
+        174,
+        0
+      ],
+      "sheet": [
+        257,
+        4
+      ]
+    },
+    "sort": "Sort by, Size",
+    "menus": 1
+  },
+  {
+    "event": "release",
+    "totals": {
+      "alert": [
+        184,
+        0
+      ],
+      "sheet": [
+        257,
+        4
+      ]
+    },
+    "sort": "Sort by, Size",
+    "menus": 1
+  },
+  {
+    "event": "release",
+    "totals": {
+      "alert": [
+        208,
+        0
+      ],
+      "sheet": [
+        257,
+        4
+      ]
+    },
+    "sort": "Sort by, Size",
+    "menus": 0
+  }
+]

@@ -24,6 +24,16 @@ export const menuRow = 'relative flex min-h-[2.625rem] items-center gap-3.5 roun
 function trackMenuTouches(node: HTMLElement | null) {
   if (!node) return
   const panel = node
+  // On iPhone, preventing touchmove after the tracking threshold is too late.
+  // Give Safari the scroll policy before contact and preserve long-menu scrolling.
+  function updateTouchAction() {
+    panel.style.touchAction = panel.scrollHeight > panel.clientHeight ? 'pan-y' : ''
+  }
+  const resize = new ResizeObserver(updateTouchAction)
+  resize.observe(panel)
+  const items = new MutationObserver(updateTouchAction)
+  items.observe(panel, { childList: true, subtree: true, characterData: true })
+  updateTouchAction()
   let start: Touch | undefined
   let tracked: HTMLElement | null = null
   let moved = false
@@ -60,6 +70,8 @@ function trackMenuTouches(node: HTMLElement | null) {
   node.addEventListener('touchcancel', reset)
   return () => {
     reset()
+    resize.disconnect()
+    items.disconnect()
     node.removeEventListener('touchstart', down)
     node.removeEventListener('touchmove', move)
     node.removeEventListener('touchend', up)
@@ -71,7 +83,7 @@ export function MenuPanel({ children }: { children: ReactNode }) {
   return <M.Portal>
     <M.Positioner sideOffset={5} collisionPadding={8} className="z-[70]">
       <M.Popup ref={trackMenuTouches}
-        className="relative isolate max-h-(--available-height) w-[250px] max-w-[calc(100vw-16px)] origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-[34px] p-2.5 text-popover-foreground outline-none select-none touch:menu-glass desktop:w-max desktop:min-w-40 desktop:rounded-[10px] desktop:bg-(--mac-panel) desktop:p-[5px] desktop:shadow-md transition-[scale,opacity] duration-350 ease-menu data-starting-style:opacity-0 data-ending-style:opacity-0 touch:data-starting-style:scale-20 touch:data-ending-style:scale-20 motion-reduce:transition-none desktop:duration-170">
+        className="relative isolate touch-none max-h-(--available-height) w-[250px] max-w-[calc(100vw-16px)] origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-[34px] p-2.5 text-popover-foreground outline-none select-none touch:menu-glass desktop:w-max desktop:min-w-40 desktop:rounded-[10px] desktop:bg-(--mac-panel) desktop:p-[5px] desktop:shadow-md transition-[scale,opacity] duration-350 ease-menu data-starting-style:opacity-0 data-ending-style:opacity-0 touch:data-starting-style:scale-20 touch:data-ending-style:scale-20 motion-reduce:transition-none desktop:duration-170">
         <GlassSurface shape="alert" />
         {children}
       </M.Popup>

@@ -6,6 +6,9 @@ Each release uses a matching package version and annotated Git tag.
 
 ## Unreleased
 
+- Fixed short menu drags selecting the starting command on iPhone. Long
+  menus still scroll vertically when the items exceed the available height.
+
 - Fixed dragging between nested menu commands on touch screens. Sheets with
   two heights now expand before their content scrolls.
 

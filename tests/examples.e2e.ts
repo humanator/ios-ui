@@ -133,6 +133,12 @@ test('nested touch tracking cancels, ignores releases outside and selects the fi
   await page.getByRole('menuitem', { name: 'Sort by' }).tap()
   const size = page.getByRole('menuitem', { name: 'Size' })
   await expect(size).toBeVisible()
+  const panel = page.getByRole('menu').filter({ has: size })
+  await expect(panel).toHaveCSS('touch-action', 'none')
+  await panel.evaluate(el => { el.style.maxHeight = '80px' })
+  await expect(panel).toHaveCSS('touch-action', 'pan-y')
+  await panel.evaluate(el => { el.style.removeProperty('max-height') })
+  await expect(panel).toHaveCSS('touch-action', 'none')
   const first = page.getByRole('menuitem', { name: 'Name' })
   await first.evaluate(async el => {
     await Promise.all(el.closest('[role=menu]')!.getAnimations().map(a => a.finished))

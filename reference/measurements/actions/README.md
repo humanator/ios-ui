@@ -139,4 +139,45 @@ outside a submenu, reopening during trigger recovery, and expanding the
 sheet for input focus. The list and tab suites separately exercise a new
 drag during spring settling and rapid changes of selection. These are
 automated browser checks, independent of the simulator gestures above.
-Physical iPhone validation remains outstanding.
+
+## Physical iPhone 14 Pro
+
+On 2 January 2027, ran XCUITest against the SwiftUI reference and the
+Safari Actions fixture from commit `37547a9` on iOS 27.3. The device was
+in portrait. These checks used automated touch input on hardware.
+
+Open Files → Actions → Sort by, then press Name for 100 ms, drag to Size
+at 150 pt/s and hold for another 100 ms before releasing. SwiftUI selected
+Size and closed the submenu. Before the fix, Safari dismissed the menu but retained Name. On a
+repeatable drag from (75, 279) to (75, 363), Safari reported a final
+client Y of 237 instead of 304. Setting touch-action on the panel after
+mounting still failed on this phone. With touch-action set in the initial
+CSS, the release hit Size at client Y 304 and the selected value became
+Size. The test also checks that constrained panels regain vertical panning.
+
+Open Edit and drag upward through the content. Row 0 was visible after
+the transition from medium to large. Its top changed from 437 to 94 pt
+in SwiftUI and from 472 to 143 pt in Safari. The Safari fixture includes
+a Done button and title above the rows. Compare the change in sheet state
+rather than absolute coordinates.
+
+In Safari, drag at x=196 pt from y=675 to 430 to expand. Drag from 600
+to 340 to scroll Row 0 out of view. Drag from 230 to 685 to return to
+the top. Row 0 returned to y=143 while Done remained at y=87. A second
+downward drag from 230 to 545 collapsed the sheet and returned Done to
+y=416. Use 450 pt/s with an 80 ms initial press and a 120 ms final hold.
+
+
+In the [instrumented Safari run](iphone-14-pro.json), the sheet scroll
+offset went from 0 to 250 CSS px and back to 0 before collapse. Reopening
+Actions during the trigger's filter and opacity transitions left one menu
+open. A final outside tap closed it. The monitor sampled release state
+after 750 ms, so adjacent taps can share a resulting state.
+
+The glass renderer combined CSS backdrop blur with a WebGL rim copied
+to a 2D canvas. Every 50 ms while the document was visible, the monitor
+counted mounted glass canvases by shape as [shown, hidden]. The menu
+(alert shape) had 0 hidden samples out of 208. The sheet had 4 out of
+261 (1.53%). Hidden means CSS alone at that sample, including initial
+setup and dismissal. These are sampled fallback rates, not display frame
+rates or measures of perceived smoothness.
