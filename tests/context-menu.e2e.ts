@@ -36,13 +36,19 @@ test.describe('with a finger', () => {
   test.skip(({ isMobile }) => !isMobile, 'holding is touch only')
 
   test('a short hold is still a tap', async ({ page }) => {
-    const finger = await hold(row(page), 280)
+    // The release has to land before the hold commits, however slow the runner is.
+    await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+    await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+    const finger = await hold(row(page), 0)
+    await page.clock.runFor(280)
     const preview = page.locator('[data-slot=context-menu-preview]')
     await expect(preview).toContainText('Harbour ferry')
     await finger.release()
     // Safari finds the tapped element a moment later, and drops the tap if a copy of it is still there.
     expect(await preview.evaluateAll((all) => all.map((el) => el.textContent).join(''))).toBe('')
     await expect(status(page)).toHaveText('Taps 1, last action none')
+    // Long enough for the preview to go, and for a menu that shouldn't open.
+    await page.clock.runFor(700)
     await expect(page.getByRole('menu')).toHaveCount(0)
     await expect(page.locator('[data-slot=context-menu-preview]')).toHaveCount(0)
   })
