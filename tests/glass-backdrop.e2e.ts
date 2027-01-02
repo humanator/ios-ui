@@ -42,7 +42,16 @@ test('glass uploads reconstructed pixels and reuses storage while scrolling', as
   await tiles.evaluateAll(nodes => nodes.forEach(node => {
     node.setAttribute('style', node.getAttribute('style') + ';border-radius:0;background:radial-gradient(circle,blue 4px,red 5px)')
   }))
-  await expect.poll(sample).toEqual(['texSubImage2D', red, blue, red])
+  // On macOS CI, WebKit's radial gradient varies by one RGB level.
+  // Compare RGB deltas while keeping alpha and the upload method exact.
+  await expect.poll(async () => {
+    const [method, ...pixels] = (await sample()) ?? []
+    return [method, ...pixels.map((pixel: number[], i: number) => {
+      const expected = [red, blue, red][i]
+      const delta = Math.max(...pixel.slice(0, 3).map((value, j) => Math.abs(value - expected[j])))
+      return { withinOneLevel: delta <= 1, alpha: pixel[3] }
+    })]
+  }).toEqual(['texSubImage2D', ...Array(3).fill({ withinOneLevel: true, alpha: 255 })])
   await tiles.evaluateAll(nodes => nodes.forEach(node => {
     node.innerHTML = '<svg width="20" height="20" viewBox="0 0 10 10"><path fill="lime" d="M0 0H10V10H0Z"/></svg>'
   }))
